@@ -91,8 +91,11 @@ integrasi database dan login.
 
 Verifikasi lokal terbaru: **58 tes backend, 4 tes API client, 7 skenario browser**
 lulus; smoke HTTPS memakai profile `render` dan koneksi JDBC TLS juga lulus.
-Detail bukti ada di [verifikasi](verifikasi.md). Build Docker dan jalur rewrite
-Vercel sebenarnya tetap perlu dibuktikan pada runner/layanan cloud.
+Detail bukti ada di [verifikasi](verifikasi.md). [GitHub Actions run 1](https://github.com/Fathir-Ahmad-Fabiansyah/projekpbo/actions/runs/47129929464)
+pada commit `32043b4` juga lulus: 58 tes backend dengan PostgreSQL Testcontainers,
+build image Docker, pemeriksaan format, 4 tes API client dan build frontend.
+Jalur rewrite Vercel dan layanan Render sebenarnya tetap perlu diuji setelah
+akun hosting terhubung.
 
 ## Batas layanan gratis
 
