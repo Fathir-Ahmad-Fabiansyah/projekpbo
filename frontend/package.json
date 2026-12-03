@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build",
-    "check": "prettier --check src index.html package.json playwright.config.js vite.config.js vercel.ts e2e",
+    "check": "prettier --check src index.html package.json playwright.config.js vite.config.js vercel.json e2e",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "node --test src/api/client.test.js",
     "test:e2e": "playwright test",

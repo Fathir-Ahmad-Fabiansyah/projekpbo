@@ -28,7 +28,7 @@ hanya override pengembangan; hapus variabel itu pada Vercel.
 | Render (alternatif awal) | [render.yaml](../../render.yaml), kedua resource `plan: free`, Singapore; tidak dipakai pada akun pengguna |
 | Java 21 di Docker | [Dockerfile](../../backend/Dockerfile), context hanya `backend/`, tanpa `.env`/cache/data |
 | Parameter cloud Java | [application-render.properties](../../backend/src/main/resources/application-render.properties) |
-| Proxy Vercel | [vercel.ts](../../frontend/vercel.ts), dibaca saat konfigurasi deployment |
+| Proxy Vercel | [vercel.json](../../frontend/vercel.json), tujuan Railway tersedia langsung saat impor |
 | Proxy lokal | [vite.config.js](../../frontend/vite.config.js) |
 | Pemeriksaan GitHub | [verify.yml](../../.github/workflows/verify.yml): backend + Testcontainers, build Docker, pemeriksaan/build frontend |
 
@@ -60,14 +60,11 @@ Untuk web Vercel (Hobby):
    `main`. Pilih Root Directory **frontend** dan Framework Preset **Vite**.
 2. Gunakan Install Command `npm ci`, Build Command `npm run build` dan Output
    Directory `dist`. Node 24 sudah dipakai pada verifikasi GitHub sebelumnya.
-3. Tambahkan environment **FOUNDLY_BACKEND_ORIGIN** dengan nilai:
-
-   ```text
-   https://foundly-api-production-520149d3.up.railway.app
-   ```
-
-   Jangan tambahkan `/api`. Hapus `VITE_API_URL` bila ada. Kredensial PostgreSQL
-   hanya berada pada Railway; tidak dimasukkan ke Vercel/React.
+3. Alamat Railway sudah tercantum pada `rewrites[0].destination` dalam
+   `frontend/vercel.json`. Tidak perlu environment untuk alamat API. Variabel lama
+   `FOUNDLY_BACKEND_ORIGIN` tidak lagi dibaca dan dapat dihapus. Hapus `VITE_API_URL`
+   bila ada; build menolaknya agar browser tetap memakai proxy satu origin.
+   Kredensial PostgreSQL hanya berada pada Railway; tidak dimasukkan ke Vercel/React.
 4. Deploy. Setelah domain Production Vercel tersedia, ubah **hanya** nilai
    `FRONTEND_ORIGIN` di Variables **foundly-api** menjadi origin HTTPS web Vercel
    tersebut, tanpa path atau garis miring akhir. Deploy perubahan backend.
@@ -75,9 +72,13 @@ Untuk web Vercel (Hobby):
 5. Uji web dan jalankan `npm run test:cloud` menggunakan domain Vercel aktual.
    Login/CSRF belum boleh diklaim lulus sebelum langkah ini benar-benar diuji.
 
-`frontend/vercel.ts` menerima origin HTTPS Railway `*.up.railway.app` dan Render
-`*.onrender.com`. Ia tetap menolak port, path, query, fragment dan kredensial.
-Untuk screenshot/provider lain yang berbeda domain, jangan mengarang URL.
+Pada impor Vercel, konfigurasi TypeScript sebelumnya mendapat error
+`rewrites[0] missing required property destination`, walaupun ekspor Node lokal
+berisi destination. Konfigurasi sekarang memakai JSON statis dengan tujuan HTTPS
+Railway yang sudah diverifikasi, tanpa interpolasi environment. Jika URL backend
+berubah, perbarui destination tersebut dan pertahankan akhiran `/api/:path*`.
+Validasi `VITE_API_URL` produksi berada pada `vite.config.js`. Hanya satu file
+konfigurasi Vercel dipakai; `vercel.ts` dihapus.
 
 Railway trial memakai kredit US$5, maksimal 30 hari atau sampai kredit habis.
 Ini bukan jaminan server aktif sebulan penuh. Tetap pada Trial/Free sesuai pilihan
@@ -95,9 +96,9 @@ pengguna; tidak mengaktifkan paket berbayar. Lihat [ketentuan Railway](https://d
    dahulu. Isi `FRONTEND_ORIGIN` dengan origin HTTPS Vercel yang tepat, tanpa path
    atau garis miring di akhir. Jangan memakai wildcard atau URL contoh.
 3. Tunggu backend berhasil build dan Flyway menerapkan PostgreSQL V1–V3. Catat URL
-   HTTPS backend yang benar dari Render. Di Vercel, isi environment Production
-   **FOUNDLY_BACKEND_ORIGIN** dengan URL tersebut, tanpa `/api`, path, kredensial,
-   atau query. Hapus **VITE_API_URL** bila ada, kemudian deploy web.
+   HTTPS backend yang benar dari Render. Ubah `rewrites[0].destination` pada
+   `frontend/vercel.json` menjadi origin Render tersebut diikuti `/api/:path*`.
+   Hapus **VITE_API_URL** bila ada, kemudian deploy web.
 4. Pastikan domain web akhir sama dengan `FRONTEND_ORIGIN`. Jika berubah, perbarui
    di Render dan deploy backend kembali. Preview Vercel memiliki domain berbeda;
    pengujian login dilakukan pada domain Production yang sudah diizinkan.
@@ -165,4 +166,4 @@ Rujukan konfigurasi: [Blueprint Render](https://render.com/docs/blueprint-spec),
 [Docker Render](https://render.com/docs/docker),
 [koneksi/TLS PostgreSQL Render](https://render.com/docs/postgresql-creating-connecting),
 [rewrite Vercel](https://vercel.com/docs/routing/rewrites) dan
-[konfigurasi vercel.ts](https://vercel.com/docs/project-configuration/vercel-ts).
+[konfigurasi vercel.json](https://vercel.com/docs/project-configuration/vercel-json).

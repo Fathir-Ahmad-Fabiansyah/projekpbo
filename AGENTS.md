@@ -119,6 +119,14 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 3 Desember 2026 — Perbaikan validasi rewrite pada impor Vercel
+
+- Screenshot pengguna menunjukkan impor `main`/`frontend` ditolak dengan `Invalid request: rewrites[0] missing required property destination`. Ekspor `vercel.ts` sebelumnya sudah dievaluasi Node lokal, tetapi pemeriksaan lokal itu tidak membuktikan proses impor Vercel menerima konfigurasi dinamis tersebut. Penyebab internal parser/importer tidak diklaim sudah terbukti.
+- Mengganti `frontend/vercel.ts` dengan satu `frontend/vercel.json` statis. Destination ditulis lengkap ke origin HTTPS Railway yang sudah berhasil diperiksa, dengan suffix `/api/:path*`; header API `private, no-store`, preset Vite, perintah build/install dan folder dist dipertahankan. `FOUNDLY_BACKEND_ORIGIN` tidak lagi diperlukan; jika origin backend berganti, destination JSON perlu diperbarui.
+- Pengecekan `VITE_API_URL` saat build dipindahkan ke `vite.config.js` menggunakan loadEnv agar browser produksi tetap menggunakan `/api` satu origin. Override URL untuk pengembangan lokal tetap tersedia. Memperbarui perintah pemeriksaan format dan panduan aktif. Tidak mengubah source Java, migrasi, database, tampilan, cookie atau CSRF.
+- Pemeriksaan format, 4 tes API client dan build frontend normal lulus. Build dengan `VITE_API_URL` lintas origin sengaja diuji dan ditolak oleh guard baru. Seluruh properti yang dipakai dalam JSON lulus terhadap definisi field pada schema resmi Vercel, dan salinan config tanpa destination ditolak (mereproduksi bentuk error pengguna). Schema resmi lengkap tidak lolos meta-validasi draft-04 karena exclusiveMinimum numerik pada field fungsi eksperimental yang tidak dipakai; pemeriksaan memakai definisi asli untuk seluruh field konfigurasi kita, tanpa mengubah constraint-nya. Ini bukan klaim bahwa proses impor Vercel sudah diuji langsung.
+- Perbaikan source dan panduan dikirim ke GitHub sesuai izin sebelumnya. Java/backend/database tidak berubah; tidak mengulang suite backend untuk perubahan konfigurasi frontend ini. Impor/deployment Vercel serta uji login web cloud belum dinyatakan berhasil; langkah berikutnya adalah membuka ulang impor dengan source terbaru, lalu menetapkan FRONTEND_ORIGIN Railway ke domain web yang benar.
+
 ### 3 Desember 2026 — Backend Railway Online dan penyesuaian Vercel
 
 - Pengguna beralih dari Render karena alur akunnya meminta kartu; memilih trial Railway dengan kredit US$5/maksimal 30 hari. Neon sempat direkomendasikan sebagai opsi, tetapi screenshot aktual menunjukkan PostgreSQL `foundly-db` dan `foundly-api` berada pada project Railway yang sama. Database tersebut dipertahankan, tidak membuat database pengganti. Batas kredit/trial bukan jaminan layanan gratis selalu aktif.
