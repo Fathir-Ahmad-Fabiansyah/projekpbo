@@ -1,5 +1,7 @@
 package id.ac.upnvj.foundly.model;
 
+import id.ac.upnvj.foundly.exception.KonflikProsesException;
+import org.springframework.security.access.AccessDeniedException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -36,6 +38,12 @@ public class Laporan {
     @Version
     @Column(nullable = false)
     private long version;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "penerima_penitipan_id")
+    private Pengguna penerimaPenitipan;
+    private LocalDateTime diterimaAt;
+    @Column(length = 500)
+    private String lokasiPenitipan;
 
     protected Laporan() { }
 
@@ -45,6 +53,13 @@ public class Laporan {
                 || kampus == null || kampus.isBlank() || area == null || area.isBlank()
                 || detailLokasi == null || detailLokasi.isBlank()) {
             throw new IllegalArgumentException("Data laporan wajib lengkap.");
+        }
+        if (kampus.trim().length() > 120 || area.trim().length() > 120 || detailLokasi.trim().length() > 500) {
+            throw new IllegalArgumentException("Kampus dan area maksimal 120 karakter; detail lokasi maksimal 500 karakter.");
+        }
+        // API memakai waktu lokal WIB, termasuk saat zona komputer server berbeda.
+        if (waktuKejadian.isAfter(LocalDateTime.now(ZONA_JAKARTA))) {
+            throw new IllegalArgumentException("Waktu kejadian tidak boleh di masa depan (WIB).");
         }
         this.pelapor = pelapor;
         this.jenis = jenis;
@@ -65,6 +80,60 @@ public class Laporan {
     }
     @PreUpdate
     void sebelumPerbarui() { updatedAt = LocalDateTime.now(ZONA_JAKARTA); }
+
+    public void terimaPenitipan(Pengguna petugas, String lokasi) {
+        petugas.pastikanPetugas();
+        pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.MENUNGGU_PENITIPAN);
+        if (lokasi == null || lokasi.isBlank() || lokasi.trim().length() > 500) {
+            throw new IllegalArgumentException("Lokasi penitipan wajib diisi, maksimal 500 karakter.");
+        }
+        penerimaPenitipan = petugas;
+        diterimaAt = LocalDateTime.now(ZONA_JAKARTA);
+        lokasiPenitipan = lokasi.trim();
+        status = StatusLaporan.TERSEDIA;
+    }
+
+    public void pastikanDapatDiklaim(Pengguna pengaju) {
+        pengaju.pastikanAktif();
+        pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.TERSEDIA);
+        if (pelapor.samaDengan(pengaju)) {
+            throw new KonflikProsesException("Pelapor temuan tidak dapat mengklaim laporannya sendiri.");
+        }
+    }
+
+    public void pastikanKehilanganPendukung(Pengguna pengaju) {
+        if (!pelapor.samaDengan(pengaju)) {
+            throw new AccessDeniedException("Laporan kehilangan pendukung harus milik pengaju.");
+        }
+        pastikanStatus(JenisLaporan.KEHILANGAN, StatusLaporan.AKTIF);
+    }
+
+    public void tungguPenyerahan() {
+        pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.TERSEDIA);
+        status = StatusLaporan.MENUNGGU_PENYERAHAN;
+    }
+
+    public void bukaKembaliSetelahPembatalan() {
+        pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.MENUNGGU_PENYERAHAN);
+        status = StatusLaporan.TERSEDIA;
+    }
+
+    public void selesaikanPenemuan() {
+        pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.MENUNGGU_PENYERAHAN);
+        status = StatusLaporan.SELESAI;
+    }
+
+    public void selesaikanKehilangan() {
+        pastikanStatus(JenisLaporan.KEHILANGAN, StatusLaporan.AKTIF);
+        status = StatusLaporan.SELESAI;
+    }
+
+    private void pastikanStatus(JenisLaporan jenisWajib, StatusLaporan statusWajib) {
+        if (jenis != jenisWajib || status != statusWajib) {
+            throw new KonflikProsesException("Laporan harus berjenis " + jenisWajib
+                    + " dengan status " + statusWajib + ". Status saat ini: " + status + ".");
+        }
+    }
     public Long getId() { return id; }
     public JenisLaporan getJenis() { return jenis; }
     public StatusLaporan getStatus() { return status; }
@@ -74,4 +143,7 @@ public class Laporan {
     public String getArea() { return area; }
     public String getDetailLokasi() { return detailLokasi; }
     public LocalDateTime getWaktuKejadian() { return waktuKejadian; }
+    public Pengguna getPenerimaPenitipan() { return penerimaPenitipan; }
+    public LocalDateTime getDiterimaAt() { return diterimaAt; }
+    public String getLokasiPenitipan() { return lokasiPenitipan; }
 }

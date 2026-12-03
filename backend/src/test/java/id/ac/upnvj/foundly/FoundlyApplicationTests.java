@@ -5,12 +5,8 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.*;
-import org.testcontainers.junit.jupiter.*;
-import org.testcontainers.mysql.MySQLContainer;
 import tools.jackson.databind.*;
 
 import java.net.*;
@@ -20,19 +16,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class FoundlyApplicationTests {
-    @Container
-    static final MySQLContainer mysql = new MySQLContainer("mysql:8.4.13")
-            .withStartupTimeout(Duration.ofMinutes(5));
-
-    @DynamicPropertySource
-    static void databasePengujian(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", mysql::getJdbcUrl);
-        registry.add("spring.datasource.username", mysql::getUsername);
-        registry.add("spring.datasource.password", mysql::getPassword);
-    }
+class FoundlyApplicationTests extends DatabaseIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -110,6 +94,24 @@ class FoundlyApplicationTests {
     }
 
     @Test
+    void akunAktifMembacaDataTerkiniDanMenolakAkunYangDinonaktifkan() throws Exception {
+        Long id = registrasiDanLogin();
+        jdbc.update("update pengguna set nama=?,peran='PETUGAS' where id=?", "Nama terkini", id);
+
+        HttpResponse<String> terbaru = request("GET", "/api/auth/me", null, false);
+        assertThat(terbaru.statusCode()).isEqualTo(200);
+        JsonNode akun = json.readTree(terbaru.body());
+        assertThat(akun.get("nama").asText()).isEqualTo("Nama terkini");
+        assertThat(akun.get("peran").asText()).isEqualTo("PETUGAS");
+        assertThat(terbaru.body()).doesNotContain("password", "passwordHash");
+
+        jdbc.update("update pengguna set aktif=false where id=?", id);
+        HttpResponse<String> nonaktif = request("GET", "/api/auth/me", null, false);
+        assertThat(nonaktif.statusCode()).isEqualTo(403);
+        assertThat(nonaktif.body()).doesNotContain("Nama terkini", "password", "stackTrace");
+    }
+
+    @Test
     void passwordSalahMenghasilkan401TanpaMembuatSessionLogin() throws Exception {
         String email = emailUnik();
         registrasi("Pengguna Salah Password", email, "rahasia123");
@@ -126,6 +128,21 @@ class FoundlyApplicationTests {
         HttpResponse<String> response = request("POST", "/api/laporan",
                 payloadLaporan("PENEMUAN", "UMUM", "Barang tanpa login"), true);
         assertThat(response.statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void waktuKejadianMenggunakanWibWalauZonaServerBerbeda() throws Exception {
+        registrasiDanLogin();
+        String waktuWib = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Jakarta"))
+                .minusMinutes(1).withNano(0).toString();
+        String payload = payloadLaporan("PENEMUAN", "UMUM", "Waktu WIB")
+                .replace("2026-01-01T10:00:00", waktuWib);
+        HttpResponse<String> dibuat = request("POST", "/api/laporan", payload, true);
+        assertThat(dibuat.statusCode()).as(dibuat.body()).isEqualTo(201);
+
+        long id = json.readTree(dibuat.body()).get("id").asLong();
+        assertThat(jdbc.queryForObject("select waktu_kejadian from laporan where id=?",
+                java.time.LocalDateTime.class, id)).isEqualTo(java.time.LocalDateTime.parse(waktuWib));
     }
 
     @ParameterizedTest
@@ -156,6 +173,13 @@ class FoundlyApplicationTests {
         assertThat(detail.body()).doesNotContain("ciriPrivat", "RAHASIA-UJI", "pelapor");
         assertThat(jdbc.queryForObject("select b.ciri_privat from barang b join laporan l on l.barang_id=b.id where l.id=?",
                 String.class, id)).isEqualTo("RAHASIA-UJI");
+
+        HttpResponse<String> daftar = request("GET",
+                "/api/laporan?kategori=" + kategori.name() + "&kataKunci=Uji%20" + kategori.name(), null, false);
+        assertThat(daftar.statusCode()).isEqualTo(200);
+        JsonNode hasil = json.readTree(daftar.body());
+        assertThat(hasil.get("totalElements").asLong()).isEqualTo(1);
+        assertThat(hasil.get("data").get(0).get("id").asLong()).isEqualTo(id);
     }
 
     @Test
@@ -165,13 +189,46 @@ class FoundlyApplicationTests {
         request("POST", "/api/laporan", payloadLaporan("KEHILANGAN", "UMUM", nama), true);
         request("POST", "/api/laporan", payloadLaporan("PENEMUAN", "UMUM", nama), true);
 
-        JsonNode hasil = json.readTree(request("GET",
-                "/api/laporan?jenis=KEHILANGAN&kataKunci=pencarianunik&size=1", null, false).body());
+        HttpResponse<String> response = request("GET",
+                "/api/laporan?jenis=KEHILANGAN&kataKunci=pencarianunik&size=1", null, false);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        JsonNode hasil = json.readTree(response.body());
         assertThat(hasil.get("totalElements").asLong()).isEqualTo(1);
         assertThat(hasil.get("data").get(0).get("status").asText()).isEqualTo("AKTIF");
         assertThat(hasil.toString()).doesNotContain("ciriPrivat", "RAHASIA-UJI", "pelapor");
+        HttpResponse<String> tanpaJenis = request("GET", "/api/laporan?kataKunci=pencarianunik&size=1", null, false);
+        assertThat(tanpaJenis.statusCode()).as(tanpaJenis.body()).isEqualTo(200);
+        assertThat(json.readTree(tanpaJenis.body()).get("totalElements").asLong()).isEqualTo(2);
         JsonNode privat = json.readTree(request("GET", "/api/laporan?kataKunci=RAHASIA-UJI", null, false).body());
         assertThat(privat.get("totalElements").asLong()).isZero();
+    }
+
+    @Test
+    void pencarianMenggabungkanKategoriKampusAreaDanPaginasi() throws Exception {
+        registrasiDanLogin();
+        String nama = "FilterLokasiUnik";
+        String cocok = payloadLaporan("PENEMUAN", "ELEKTRONIK", nama);
+        for (String payload : new String[] {
+                cocok.replace("Pondok Labu", "Limo"),
+                cocok.replace("Kantin", "Perpustakaan"),
+                cocok.replace("ELEKTRONIK", "UMUM"),
+                cocok.replace("PENEMUAN", "KEHILANGAN"),
+                cocok}) {
+            assertThat(request("POST", "/api/laporan", payload, true).statusCode()).isEqualTo(201);
+        }
+        HttpResponse<String> terakhir = request("POST", "/api/laporan", cocok, true);
+        assertThat(terakhir.statusCode()).isEqualTo(201);
+
+        String path = "/api/laporan?jenis=PENEMUAN&kategori=ELEKTRONIK&kataKunci=" + nama
+                + "&kampus=%20LABU%20&area=kant&size=1";
+        HttpResponse<String> response = request("GET", path, null, false);
+        assertThat(response.statusCode()).isEqualTo(200);
+        JsonNode hasil = json.readTree(response.body());
+        assertThat(hasil.get("totalElements").asLong()).isEqualTo(2);
+        assertThat(hasil.get("data").size()).isEqualTo(1);
+        assertThat(hasil.get("data").get(0).get("id").asLong())
+                .isEqualTo(json.readTree(terakhir.body()).get("id").asLong());
+        assertThat(response.body()).doesNotContain("ciriPrivat", "RAHASIA-UJI", "pelapor");
     }
 
     @ParameterizedTest
@@ -199,7 +256,7 @@ class FoundlyApplicationTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"?page=-1", "?size=0", "?size=101", "?jenis=SALAH", "/abc", "/0"})
+    @ValueSource(strings = {"?page=-1", "?size=0", "?size=101", "?jenis=SALAH", "?kategori=SALAH", "/abc", "/0"})
     void parameterLaporanTidakValidMenghasilkan400(String parameter) throws Exception {
         assertThat(request("GET", "/api/laporan" + parameter, null, false).statusCode()).isEqualTo(400);
     }

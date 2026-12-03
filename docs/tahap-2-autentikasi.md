@@ -1,5 +1,9 @@
 # Tahap 2: autentikasi dan kepemilikan laporan
 
+> Catatan historis V2. Alur penitipan/klaim/penyerahan dan GUI web ditambahkan pada
+> V3 untuk UAS 21 November 2026. Urutan pekerjaan lama di akhir dokumen merupakan
+> rencana saat V2; prioritas terbaru ada di [matriks UAS](uas/matriks-kepatuhan.md).
+
 Tahap ini mengimplementasikan migrasi V2, akun pengguna, autentikasi Spring Security
 dengan session cookie, serta hubungan setiap laporan dengan akun pembuatnya. Tahap 1
 tetap dijelaskan di [tahap-1.md](tahap-1.md), sedangkan rancangan seluruh tabel target

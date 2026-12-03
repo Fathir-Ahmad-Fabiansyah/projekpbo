@@ -1,0 +1,45 @@
+# Buat resource baru khusus Foundly. Tidak mengubah database/layanan lama.
+services:
+  - type: web
+    name: foundly-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: DB_HOST
+        fromDatabase:
+          name: foundly-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: foundly-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: foundly-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: foundly-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: foundly-db
+          property: password
+databases:
+  - name: foundly-db
+    databaseName: foundly
+    user: foundly
+    postgresMajorVersion: "18"
+    plan: free
+    region: singapore
+    ipAllowList: []

@@ -1,0 +1,28 @@
+{
+  "name": "foundly-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "check": "prettier --check src index.html package.json playwright.config.js vite.config.js vercel.ts e2e",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "node --test src/api/client.test.js",
+    "test:e2e": "playwright test",
+    "test:cloud": "node e2e/check-cloud.mjs",
+    "slides:pdf": "node e2e/export-slides.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "prettier": "3.6.2",
+    "vite": "8.3.8"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

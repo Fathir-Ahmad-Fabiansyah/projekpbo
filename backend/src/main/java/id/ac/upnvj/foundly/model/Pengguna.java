@@ -1,5 +1,7 @@
 package id.ac.upnvj.foundly.model;
 
+import id.ac.upnvj.foundly.exception.AkunTidakAktifException;
+import org.springframework.security.access.AccessDeniedException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -43,6 +45,9 @@ public class Pengguna {
                 || passwordHash == null || passwordHash.isBlank()) {
             throw new IllegalArgumentException("Nama, email, dan password hash wajib diisi.");
         }
+        if (nama.trim().length() > 120 || passwordHash.length() > 255) {
+            throw new IllegalArgumentException("Nama maksimal 120 karakter dan password hash maksimal 255 karakter.");
+        }
         this.nama = nama.trim();
         this.email = normalisasiEmail(email);
         this.passwordHash = passwordHash;
@@ -51,7 +56,37 @@ public class Pengguna {
     }
 
     public static String normalisasiEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Email wajib diisi.");
+        }
+        String hasil = email.trim().toLowerCase(Locale.ROOT);
+        if (hasil.length() > 255) {
+            throw new IllegalArgumentException("Email maksimal 255 karakter.");
+        }
+        return hasil;
+    }
+
+    /** Dipakai bootstrap lokal resmi, tidak dipanggil oleh registrasi publik. */
+    public static Pengguna petugasResmi(String nama, String email, String passwordHash) {
+        Pengguna petugas = new Pengguna(nama, email, passwordHash);
+        petugas.peran = PeranPengguna.PETUGAS;
+        return petugas;
+    }
+
+    public void pastikanAktif() {
+        if (!aktif) { throw new AkunTidakAktifException(); }
+    }
+
+    public void pastikanPetugas() {
+        pastikanAktif();
+        if (peran != PeranPengguna.PETUGAS) {
+            throw new AccessDeniedException("Tindakan ini hanya untuk petugas.");
+        }
+    }
+
+    public boolean samaDengan(Pengguna pengguna) {
+        // Getter juga bekerja ketika salah satu akun adalah lazy proxy dari JPA.
+        return pengguna != null && (this == pengguna || getId() != null && getId().equals(pengguna.getId()));
     }
 
     @PrePersist

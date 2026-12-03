@@ -1,6 +1,6 @@
 # proyekOOPSMT3 — Foundly
 
-Catatan keputusan proyek, diperbarui 6 November 2026. Dokumen ini menjadi konteks untuk melanjutkan pekerjaan di Codex. Fondasi backend serta tahap awal laporan dan konfigurasi MySQL Docker sudah dibuat. Hasil verifikasi terbaru tercatat pada riwayat perubahan.
+Catatan keputusan proyek, diperbarui 3 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
 
 ## Konteks dan tujuan
 
@@ -14,14 +14,15 @@ Instruksi konteks awal pengguna: pekerjaan berada dalam proyek yang lebih luas b
 - Produk: aplikasi web barang hilang dan barang temuan dengan verifikasi kepemilikan.
 - Lingkup awal: lingkungan UPN “Veteran” Jakarta.
 - Frontend: React dan CSS.
+- `TARGET_GUI = WEB_FINAL`. Pengguna mengonfirmasi dosen mengizinkan web untuk UAS FIK UPNVJ semester ganjil 2026/2027. Penyesuaian dari naskah desktop ke web final; tidak ada bukti izin tertulis yang diberikan dan tidak dibuat-buat.
 - Backend: Java dengan Spring Boot, menyediakan REST API.
 - Java 21 dikonfirmasi dan disetujui langsung oleh pengguna pada 6 November 2026.
-- Database: MySQL.
+- Database aktif: PostgreSQL 18, disetujui pengguna pada 3 Desember 2026 untuk arah hosting Render. MySQL merupakan implementasi sebelumnya; data dan SQL historisnya dipertahankan. Perpindahan data MySQL lama merupakan pekerjaan terpisah dari penyiapan skema PostgreSQL baru.
 - Pengguna menyetujui MySQL lokal lewat Docker dan mengizinkan menjalankan Docker serta membangun backend/database bertahap. Gunakan container/volume khusus Foundly; proyek Docker lain tidak diubah.
-- Akses database yang direncanakan: Spring Data JPA.
+- Akses database: Spring Data JPA (sudah digunakan sejak V1).
 - API dapat diuji dengan Postman sebelum dihubungkan ke frontend.
 - Autentikasi menggunakan Spring Security session cookie, BCrypt, CSRF protection, dan CORS ber-credential untuk React. Implementasi V2 beserta panduan uji ada di `docs/tahap-2-autentikasi.md`.
-- Pengguna meminta menyimpan konteks ini dahulu; jangan menganggap permintaan menyimpan sebagai perintah membangun seluruh aplikasi sekarang.
+- Permintaan lama hanya menyimpan konteks telah diperluas oleh instruksi implementasi UAS pada 21 November 2026. Pada 3 Desember pengguna mengizinkan integrasi hosting dan secara eksplisit meminta seluruh source dimasukkan ke `Fathir-Ahmad-Fabiansyah/projekpbo` di GitHub. Commit/push ke repository tersebut kini diizinkan; source/perubahan lokal tetap dipertahankan. Akses akun Render/Vercel masih perlu dihubungkan sebelum deployment cloud dapat dilaksanakan.
 
 ## Lokasi dan radius
 
@@ -64,7 +65,7 @@ Empat pilar wajib tampak jelas dan benar-benar digunakan dalam alur aplikasi:
 
 Nama class di atas merupakan contoh desain, bukan skema final yang wajib dipaksakan. Gunakan pewarisan ketika ada hubungan dan perilaku yang masuk akal; jangan membuat subclass yang hanya berbeda nama untuk memenuhi checklist.
 
-Sediakan rencana DemoPBO.java yang dapat dijalankan dari terminal memakai class domain yang sama dengan backend. Tujuannya menunjukkan constructor, inheritance, polymorphism, interface, dan exception tanpa perlu membuka React.
+`demo/DemoPBO.java` kini tersedia dan dapat dijalankan dari executable JAR tanpa server/database. Ia memakai domain produksi dan menunjukkan constructor, inheritance, polymorphism, interface PasswordEncoder, collection, encapsulation dan exception. Perintah ada di `docs/uas/menjalankan.md`.
 
 Setiap konsep perlu dapat dipetakan ke file, method, dan skenario demonstrasi. Hindari class contoh yang tidak pernah dipakai pada aplikasi. Pemakaian framework saja tidak cukup sebagai bukti penguasaan seluruh materi PBO.
 
@@ -73,7 +74,7 @@ Setiap konsep perlu dapat dipetakan ke file, method, dan skenario demonstrasi. H
 - Empat pilar OOP disebutkan langsung oleh pengguna.
 - Pengguna menyebut materi sebelumnya sebagai implement/implements; interface perlu tercakup.
 - MODUL PRAKTIKUM 11.pdf telah dibaca: Exception Handling dan Custom Exception, termasuk try-catch-finally, beberapa catch, checked/unchecked exception, throw dan throws.
-- Modul dan rubrik lain belum tersedia. Jangan menjamin seluruh materi satu semester sudah tercakup sebelum mencocokkannya dengan silabus/modul lengkap.
+- Rubrik UAS lengkap diberikan pengguna pada 21 November 2026 dan dipetakan pada `docs/uas/matriks-kepatuhan.md`. Modul praktikum lain/silabus lengkap belum tersedia; cakupan materi di luar butir rubrik tidak dijamin.
 - Contoh materi tambahan dalam tabel merupakan rancangan cakupan, bukan klaim bahwa semua topik tersebut sudah diajarkan.
 
 ## Arah implementasi saat pengguna meminta lanjut
@@ -81,14 +82,16 @@ Setiap konsep perlu dapat dipetakan ke file, method, dan skenario demonstrasi. H
 - Pisahkan controller, service, model/domain, repository, DTO, dan exception sesuai kebutuhan.
 - Controller menangani request/response; service menjalankan proses aplikasi; domain menyimpan perilaku dan aturan; repository mengakses data.
 - Mulai dari API GET sederhana, koneksi MySQL dan CRUD, lalu alur klaim, pengujian API, dan integrasi React.
-- Pastikan frontend benar-benar memanggil backend Java dan data tersimpan di MySQL.
+- Pastikan frontend benar-benar memanggil backend Java dan data tersimpan di PostgreSQL (database aktif sejak 3 Desember 2026).
 - Fondasi menggunakan JDK 21, Spring Boot 4.1.2, dan Maven Wrapper. Dependensi awal: Spring Web MVC, Validation, dan starter pengujian terkait.
 - Hindari penambahan AI, integrasi peta, aplikasi mobile, atau fitur besar lain tanpa kebutuhan yang disepakati.
 - Jelaskan kode dengan bahasa Indonesia yang sederhana dan konkret agar pengguna mampu mendemokan dan mempertanggungjawabkannya saat UAS.
 
 ## Langkah berikutnya yang belum dikerjakan
 
-V1 laporan dan V2 akun/session/kepemilikan laporan sudah diimplementasikan serta terverifikasi. Berikutnya V3 untuk penyempurnaan laporan dan lampiran, V4 untuk saran kecocokan, lalu klaim/bukti dan penyerahan. Endpoint update laporan, fungsi petugas, frontend, dan deployment belum dibuat. Dokumentasi implementasi ada di `docs/tahap-1.md` dan `docs/tahap-2-autentikasi.md`.
+SQL/data MySQL lama dipertahankan. Database aktif sejak 3 Desember adalah PostgreSQL 18 dengan migrasi V1/V2/V3 terpisah; data MySQL belum diimpor. Alur inti UAS tetap mencakup penitipan, klaim berbukti teks, pemeriksaan/keputusan, pembatalan, penyerahan atomik dan riwayat. Java 21, domain PBO, kontrak API serta React + CSS dipertahankan. Pengujian PostgreSQL lulus 58 backend, 4 API client dan 7 browser. Panduan aktif ada di `docs/uas/` dan README; dokumen tahap 1/2 adalah sejarah tahapan.
+
+Berikutnya yang belum selesai: nama/NIM dan kontribusi aktual anggota, finalisasi laporan/slide kelompok, rekaman presentasi seluruh anggota dan pengumpulan LeADS. Rencana produk upload/lampiran, saran komunitas/strategi pencocokan, filter waktu, update umum laporan, daftar lokasi resmi, unit penitipan resmi, serta deployment tetap belum diimplementasikan. Nomor migrasi lanjutan mengikuti nomor terakhir yang tersedia saat pekerjaan dimulai, bukan memaksakan urutan V4–V6 rencana lama.
 
 ## Cara kerja yang diminta pengguna
 
@@ -115,6 +118,95 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - ERD target sudah dibuat di `docs/erd.md`. Diagram class konseptual masih berada di percakapan dan belum memiliki file final tersendiri.
 
 ## Riwayat perubahan
+
+### 3 Desember 2026 — Integrasi lokal dan persiapan Render/Vercel, pengiriman GitHub
+
+- Pengguna meminta integrasi lebih dahulu, penyempurnaan tampilan belakangan. Target memakai React yang sudah ada di Vercel dan backend Java 21/PostgreSQL di Render Free. Pengguna kemudian secara eksplisit mengizinkan commit/push ke `Fathir-Ahmad-Fabiansyah/projekpbo`. Repository tujuan diperiksa masih kosong, dan akses pemilik terverifikasi. Remote lama akan dipertahankan sebagai referensi; tidak melakukan merge/force push.
+- Menambahkan Dockerfile multi-stage JDK/JRE 21, build context allowlist, profile `render` dengan bind `0.0.0.0`, port environment, TLS PostgreSQL dan cookie Secure, serta Blueprint dengan backend/database `plan: free` dalam region yang sama. Database tidak membuka koneksi eksternal; kredensial dirujuk dari Render, tidak ditanam pada frontend.
+- Browser kini memakai `/api` pada origin web. Proxy Vite meneruskan request lokal ke Java; `frontend/vercel.ts` menyiapkan rewrite ke origin HTTPS Render dari `FOUNDLY_BACKEND_ORIGIN`, tanpa cache API. Konfigurasi Vercel menolak URL berkredensial/path serta `VITE_API_URL` yang dapat memisahkan origin cookie. CSRF, SameSite=Lax, domain PBO, API dan tampilan dipertahankan.
+- Verifikasi source ini pada Java 21/PostgreSQL 18: `clean verify` offline dengan server UTC lulus 58 tes (0 gagal/error/skip), 4 tes API client dan build/check frontend lulus. Tujuh skenario Chrome lulus melalui proxy satu origin (31,6 detik), termasuk alur penyerahan dan pemeriksaan CORS/CSRF/hostname. Bukti tersimpan di `docs/uas/bukti/integrasi/`.
+- Profile `render` dijalankan dari JAR dengan JDBC `sslmode=require` menuju instance PostgreSQL uji yang diberi TLS sementara. Lima koneksi JDBC teramati memakai TLS; smoke Chrome HTTPS pada build frontend lulus (cookie Secure/HttpOnly/Lax, CSRF, refresh, simpan laporan, privasi dan logout). Konfigurasi TLS uji dipulihkan, proses profile dan preview HTTPS dihentikan. Simulasi Java MaxRAM 512 MiB memiliki working set 379 MiB setelah smoke; ini bukan jaminan kapasitas/beban Render.
+- Menambahkan panduan `docs/uas/deploy-render-vercel.md`, smoke `npm run test:cloud`, serta workflow GitHub untuk backend/Testcontainers, build Docker dan frontend. Docker tidak tersedia lokal; build image dan eksekusi workflow belum dinyatakan lulus. Alat/data `.local/`, `.env`, JDK portabel dan cache tidak dipublikasikan. Password contoh arsip setup MySQL diganti placeholder; data MySQL tetap dipertahankan. Paket source kini mengikutkan konfigurasi deploy dan skrip menjalankan. `demo-lokal.ps1` memakai `.Kill()` sesudah pemeriksaan identitas proses karena `Stop-Process` menghasilkan error pada environment ini.
+- `render.yaml` lulus validasi JSON Schema resmi Render (draft 2020-12); konfigurasi `vercel.ts` berhasil dievaluasi Node dengan origin uji. Akses akun Render/Vercel belum terhubung, sehingga resource cloud belum dibuat dan URL publik belum tersedia. Bootstrap petugas cloud perlu dijalankan sekali lalu profil/kredensial bootstrap dinonaktifkan sebelum penggunaan normal. Render Free Postgres berakhir 30 hari setelah dibuat. Status pengiriman GitHub ditambahkan setelah push diverifikasi.
+
+### 3 Desember 2026 — Peralihan database ke PostgreSQL
+
+- Pengguna menyetujui PostgreSQL untuk rencana Render dan meminta perubahan SQL terlebih dahulu, sambil mempertahankan Java 21, konsep PBO/rubrik, aturan bisnis serta kontrak API/frontend. Tidak mengubah layanan cloud atau melakukan commit/push/publikasi.
+- Menambahkan SQL PostgreSQL V1/V2/V3 di db/postgresql dan mengarahkan Flyway hanya ke lokasi tersebut. Mengganti dependency JDBC/Flyway/Testcontainers ke PostgreSQL, identity/timestamp/index/ALTER serta trigger simulasi rollback. Partial unique index mempertahankan satu persetujuan per temuan dan satu klaim aktif per pengaju. Compose memakai volume PostgreSQL baru. SQL MySQL lama tidak diedit; ini database PostgreSQL baru, bukan klaim data MySQL sudah dipindahkan.
+- Semua class domain, DTO, service, controller, exception, serta signature method/parameter API tetap sama. Dari 62 hash file produksi/SQL lama, 60 sama; hanya query LaporanRepository dan teks nama database pada DemoPBO berubah. Query lama sempat gagal pada COUNT dengan filter null PostgreSQL (42P18); COALESCE membetulkan inferensi tipe tanpa mengubah filter. Tes HTTP diperkuat agar kegagalan query terdeteksi langsung.
+- PostgreSQL 18.7 portabel resmi disiapkan di .local melalui ZIP EDB (komponen runtime saja, ukuran/CRC 1.539 file diperiksa), server loopback 15432 dan datadir terpisah. Skrip test-postgres.ps1 memeriksa identitas proses; demo-lokal.ps1 memakai postgres-demo-config.json baru. Helper backend memilih/memeriksa JDK 21, bukan JDK 27 historis. .env/MySQL lama dipertahankan. Backend MySQL lama sempat mengunci JAR; hanya proses demo Foundly dengan executable dan waktu mulai yang cocok dihentikan agar JAR baru bisa dibentuk.
+- Clean verify pada Java 21/PostgreSQL 18.7/JVM UTC berhasil: 58 tes, 0 gagal/error/skip, 48,017 detik; JAR terbentuk. Rincian 16 domain, 26 HTTP, 15 alur, 1 upgrade PostgreSQL. Seluruh 57 skenario sebelumnya tetap ada dan satu tes baru memeriksa constraint klaim aktif langsung di DB dan pengajuan setelah batal. Konflik bersamaan, version dan rollback tetap diuji. Default Testcontainers PostgreSQL sudah dikompilasi, belum dieksekusi karena Docker tidak tersedia.
+- DemoPBO exit 0. Check/build frontend dan 4 tes API client lulus; 7 skenario Chrome dengan Java/PostgreSQL nyata lulus (29,1 detik). Data awal uji disiapkan lewat API pada DB demo baru agar katalog/paginasi independen dari data MySQL historis. Bukti baru disimpan di docs/uas/bukti/postgresql; screenshot November dipertahankan.
+- Restart backend dan PostgreSQL memakai data yang sama menghasilkan snapshot identik: 10 laporan, 4 klaim, 8 bukti, 1 penyerahan beserta seluruh status/Flyway V1–V3. Health UP, login petugas 200 dan katalog terbaca kembali. README, ERD, panduan, laporan, matriks, penjelasan kode dan verifikasi diperbarui. HTML/PDF slide menyebut PostgreSQL; 10 slide dan navigasinya diverifikasi. ZIP source lama belum dibuat ulang.
+- Render belum dibuat/diaktifkan; TLS dan integrasi cookie/CSRF lintas Vercel/Render masih memerlukan verifikasi cloud. Langkah berikutnya: review frontend oleh pengguna, lalu persiapan dan uji deploy Render/Vercel. Nama/NIM/kontribusi/video/pengumpulan tetap tindakan kelompok.
+- Pemeriksaan akhir: sintaks PowerShell, git diff --check, tautan Markdown lokal dan jumlah 10 halaman PDF valid. Backend/Vite/PostgreSQL uji milik pekerjaan ini dihentikan, port 8081/5173/15432 tidak mendengarkan; data dipertahankan. MySQL lama port 13317 sudah aktif saat awal pekerjaan dan tetap dibiarkan aktif. Backend MySQL lama yang dihentikan untuk membangun JAR tidak dinyalakan kembali dengan driver baru; panduan aktif sekarang memakai skrip PostgreSQL. Tidak commit/push/merge/publikasi atau mengubah database/proses proyek lain.
+
+### 27 November 2026 — Frontend React berdasarkan desain Figma
+
+- Pengguna meminta melanjutkan implementasi frontend sesudah akses Figma berhasil. File rbIK49XQSjpxrnYq10XION dapat dibaca melalui koneksi Figma; seluruh layar utama dan screenshot diambil dengan design-to-code. Memeriksa 147 node interaktif serta tiga titik awal alur melalui data reactions; ini pemeriksaan koneksi prototype, bukan klaim telah menjalankan Present di browser cloud. Browser cloud tetap tidak tersedia pada sesi ini.
+- Arah visual mengikuti Figma: zaitun/krem, judul Playfair Display, teks DM Sans, navigasi horizontal, katalog dan panel petugas. Panduan anti-slop digunakan sebagai filter selama implementasi. Statistik dan status memakai data API; foto ilustrasi beranda dibedakan dari data barang. Tidak mengarang unit penitipan resmi, identitas petugas, atau statistik.
+- Implementasi tetap React + CSS pada frontend yang sudah ada, dengan API Java/session/CSRF yang sama. Menambahkan beranda dan alur sistem, menyusun ulang akun/katalog/form/detail/klaim/laporan saya/petugas/riwayat sesuai Figma. Bukti teks 1–5, pemisahan data privat dan proses Java dipertahankan. Foto laporan/upload, NIM/NIP, filter waktu, dan role penemu terpisah belum didukung backend; tidak membuat kontrol palsu atau role tambahan. Tidak commit/push/publikasi dan tidak mengganti Java.
+- Empat gambar ilustrasi dan enam SVG asli Figma serta enam file font dilayani lokal; lisensi font ikut disimpan. Tidak memakai URL aset Figma sementara pada runtime. Foto laporan diberi penanda kategori, avatar memakai inisial akun dan angka ringkasan memakai total API. Frame detail kosong memakai isi Main terpisah; aksi petugas menjalankan pemeriksaan backend, bukan reaction Figma yang menuju status pengguna.
+- Tes menemukan race perpindahan tab petugas yang membaca data klaim lama sebagai penitipan dan merusak render. useLoad/useCollection kini mengikat data dengan path/versi request dan membatalkan request lama. Router menangani query pada route yang sama; menu mobile mengembalikan fokus ketika Escape. Kontras bantuan radio diperbaiki dari 4,26:1 ke 5,06:1.
+- Verifikasi frontend akhir pada Chrome lokal/Java 21/MySQL 8.4.13: check format dan build lulus, 4 tes API client serta 7 skenario browser lulus (29,4 detik, 0 gagal/skip). Cakupan: full flow hingga penyerahan, klaim duplikat/privasi, penolakan/pembatalan, bukti tambah/hapus, pencarian/reset/paginasi, clipboard/FAQ/navigasi, dua hostname/CSRF/cookie, keadaan gagal/expired serta desktop/mobile. Publik diperiksa pada 320/390/768/1440px, proses privat tambahan pada 320px. Audit render sembilan route tanpa uncaught JavaScript error. Suite backend 57 tes tidak diulang pada pekerjaan frontend; memakai JAR hasil verifikasi backend sebelumnya.
+- Bukti baru ada di docs/uas/bukti/figma; screenshot lama dipertahankan. README, panduan, laporan, matriks dan verifikasi diperbarui, termasuk penyesuaian terhadap Figma dan Delivery Gate anti-slop. Present browser cloud belum diuji. Nama/NIM/kontribusi, finalisasi slide/laporan, rekaman semua anggota dan pengumpulan tetap pekerjaan manusia. ZIP/PDF slide lama belum dibuat ulang.
+- Pemeriksaan akhir: git diff --check dan tautan Markdown lokal lulus. Backend demo/MySQL uji dihentikan melalui skrip pemeriksaan identitas proses; Vite dihentikan melalui sesi terminal milik pekerjaan ini. Port 8081/5173/13317 tidak mendengarkan, data dipertahankan. Tidak mengubah versi Java, commit, push, merge atau publikasi. Langkah berikutnya adalah peninjauan kelompok dan finalisasi artefak UAS.
+
+### 27 November 2026 — Penyempurnaan backend berdasarkan PDF UAS
+
+- Pengguna meminta melengkapi backend terlebih dahulu. Instruksi ini mengizinkan perubahan source backend; frontend yang sudah ada dipertahankan. Tidak mengganti Java 21, commit, push, merge, atau publikasi.
+- PDF UAS dua halaman dibaca langsung pada audit sebelumnya. Fokus rubrik backend: class domain/relasi, minimal tiga SOLID, encapsulation/inheritance/polymorphism, abstract class/interface, exception handling dan collection. Kebutuhan GUI, kontribusi kelompok, dan video tetap pekerjaan terpisah; izin web tetap berdasarkan konfirmasi pengguna.
+- Pemeriksaan lanjutan menemukan batas panjang serta waktu kejadian belum dijaga seluruhnya oleh constructor domain; GET /api/auth/me masih mengembalikan snapshot akun saat login. Tes regresi sebelum perbaikan membuktikan lima kegagalan (empat validasi domain dan satu identitas akun lama), bukan tes yang dilewati.
+- Constructor Barang, Laporan, dan Pengguna kini memeriksa batas panjang sebelum object dapat dipakai. Laporan memeriksa waktu masa depan dalam Asia/Jakarta; pemeriksaan waktu dipindahkan dari annotation DTO yang mengikuti zona server. Normalisasi email menolak null/kosong dan hasil lebih dari 255 karakter. PenggunaService.akunAktif membaca akun aktif dari database untuk GET /api/auth/me; akun nonaktif mendapat 403. Authority session tetap membutuhkan login ulang untuk hak baru.
+- Source akhir pada JDK 21/MySQL 8.4.13: clean verify offline dengan user.timezone=UTC berhasil, 57 tes lulus, 0 gagal/error/skip (16 domain, 26 HTTP, 14 alur, 1 upgrade). Seluruh 49 skenario lama dipertahankan; 8 skenario baru mencakup batas domain, akun terkini/nonaktif dan waktu WIB saat server UTC. JAR berhasil dibentuk. Tidak mengubah migrasi atau database pengembangan.
+- Memperbarui matriks kepatuhan, laporan, penjelasan constructor, kontrak API dan catatan verifikasi. Hasil frontend/browser tetap historis 21 November; pekerjaan GUI final, identitas/kontribusi anggota dan video belum diselesaikan oleh pekerjaan backend ini. Paket ZIP lama belum memuat perubahan 27 November.
+- DemoPBO dari JAR akhir berhasil (exit 0), termasuk tiga override, penolakan bukti kosong, status selesai dan penolakan penyerahan ulang. MySQL uji dihentikan kembali melalui skrip pemeriksaan identitas proses; data dipertahankan. Port 8081/5173/13317 tidak mendengarkan pada akhir pekerjaan. Diff dan tautan Markdown lokal diperiksa; Java 21 dan migrasi V1/V2 dipertahankan. Langkah berikutnya adalah penyusunan/review frontend; source ZIP perlu dibuat ulang saat artefak pengumpulan difinalisasi.
+
+### 21 November 2026 — Implementasi UAS web dan verifikasi alur inti
+
+- Audit lokal: branch `main`, HEAD `ea912bf`, bukan commit review `92deb0f`. Perubahan filter laporan pada controller/repository/service/test, README, AGENTS, serta skrip Windows/JDK lokal sudah ada sebelum pekerjaan ini dan dipertahankan.
+- Enam class domain, interface keamanan/repository, collection, dan pemanggilan polymorphic pada `LaporanResponse.dari()` sudah tersedia. Frontend, klaim/bukti, penerimaan penitipan, dan penyerahan belum ada saat audit.
+- Rubrik lengkap kini diberikan pengguna. Minimal tiga layar web, tiga prinsip SOLID, class diagram, dokumentasi dan demo perlu dipetakan ke bukti aktual. Tenggat dari naskah pengguna: 18 Desember 2026 pukul 23.59 WIB; video/pembagian anggota memerlukan tindakan manusia.
+- Menambahkan matriks audit awal `docs/uas/matriks-kepatuhan.md`. Mengabaikan dependensi frontend dan direktori `.local/` untuk alat/data uji terisolasi. Tidak mengubah V1/V2 atau database pengembangan.
+- Verifikasi awal belum lulus: Maven sandbox mengarah ke cache yang tidak dapat ditulis; setelah lokasi cache diperjelas, `clean verify` offline menemukan POM/dependensi plugin cache tidak lengkap. Docker belum ditemukan. Ini kendala lingkungan, bukan hasil tes lulus.
+- Prioritas berdasarkan prompt baru: alur penitipan → klaim berbukti teks → pemeriksaan → keputusan → penyerahan dan GUI. Upload/lampiran, saran komunitas, serta filter lanjutan tetap rencana produk dan bukan syarat eksplisit rubrik.
+- Implementasi awal alur inti ditulis: entity `Klaim`, `BuktiKlaim`, `Penyerahan`, method transisi laporan/klaim, DTO privat petugas, service/controller/repository, dan migrasi baru V3. V1/V2 tidak diedit. Bukti saat ini teks 1–5 entri; metadata penitipan privat tersimpan pada laporan.
+- Semua penulis klaim mengunci laporan temuan terlebih dahulu (`PESSIMISTIC_WRITE`), disertai version dan generated unique index untuk satu persetujuan/temuan serta satu klaim aktif/pengaju. Penyerahan dan penutupan klaim lain berada dalam satu transaksi. Status tes/migrasi masih menunggu eksekusi, belum dinyatakan lulus.
+- Bootstrap petugas memakai profile opt-in `bootstrap-petugas` dan kredensial environment, tanpa password bawaan atau endpoint promosi publik. Role/keaktifan untuk proses privat dibaca kembali dari database.
+- JDK 21 Azul dan MySQL 8.4.13 portabel disiapkan pada `.local/` yang diabaikan Git. Instance uji terpisah di loopback port 13317; MariaDB/proses lain yang sudah berjalan tidak diubah. Jalur Testcontainers `clean verify` memang gagal karena Docker tidak ada, tanpa skip tes.
+- Tes database kini mendukung opt-in `FOUNDLY_TEST_DB_URL` dengan nama baru `foundly_uas_test_<unik>`. Default tetap MySQL Testcontainers. Isi skenario lama dipertahankan; 24 tes HTTP lama (termasuk perubahan filter lokal) + 10 tes domain baru telah lulus pada JDK 21/MySQL 8.4.13 (34, nol gagal/error/skip). Ini verifikasi antara, bukan hasil suite final.
+- Frontend React + CSS ditambahkan pada `frontend/`, dengan Vite sebagai pilihan implementasi (bukan aturan dosen), API client cookie/CSRF, layar akun, daftar/filter, formulir laporan, detail/klaim, aktivitas, petugas dan riwayat. Build frontend awal sudah lulus setelah koreksi sintaks; uji browser nyata masih menunggu.
+- Demo terminal `DemoPBO` memakai domain produksi dan interface `PasswordEncoder` yang memang dipakai aplikasi. Tidak menambahkan interface bisnis pajangan atau strategi pencocokan tanpa fitur nyata.
+- Verifikasi lengkap backend dengan Java 21: `mvnw.cmd -U -B ... clean verify` berhasil, 49 tes lulus, 0 gagal/error/skip, executable JAR terbentuk. Tes mencakup upgrade V1→V2→V3 dengan data lama, konflik persetujuan/penyerahan bersamaan, unique constraint, optimistic version, dan rollback insert penyerahan melalui trigger gagal pada database uji.
+- Tes menemukan perbandingan identitas akun melalui field pada lazy proxy JPA yang keliru menolak kehilangan pendukung. `Pengguna.samaDengan()` diperbaiki memakai getter ID; alur HTTP lengkap kemudian lulus. Record login/registrasi menyembunyikan kredensial pada toString.
+- Frontend memiliki 4 tes API client lulus dan 4 skenario Chrome headless lulus dengan backend/MySQL nyata, termasuk laporan→penitipan→klaim→keputusan→penyerahan, validasi, privasi, sesi berakhir, CORS credentials, cookie HttpOnly/SameSite, CSRF, dan kedua hostname. Label form diperbaiki untuk memisahkan nama dari bantuan dengan htmlFor/aria-describedby. Screenshot data fiktif disimpan pada `docs/uas/bukti/`.
+- Menambahkan laporan UAS, class diagram implementasi, panduan menjalankan, kontrak API inti, dan bahan belajar sintaks Java di `docs/uas/`. Nama/NIM/kontribusi aktual anggota belum tersedia; bagian tersebut tetap berlabel perlu diisi, bukan data rekaan. README/ERD/dokumen tahap lama diselaraskan dengan V3 tanpa menghapus riwayat atau roadmap lampiran/saran.
+- Menghentikan dan menyalakan ulang backend demo serta MySQL uji dengan data yang sama. Snapshot SQL identik (2 laporan, 1 klaim, 2 bukti, 1 penyerahan, status akhir dan Flyway V1–V3); GET setelah restart menghasilkan UP/SELESAI tanpa ciri privat. Tidak menghapus database/volume. Sesi server tetap memerlukan login ulang sesuai rancangan MVP.
+- Setelah restart, 4 tes browser diulang: seluruhnya lulus (15,8 detik). Pemeriksaan format, 4 tes API client, dan build frontend juga lulus pada source final. Slide HTML dan PDF disiapkan; navigasi tombol/keyboard dieksekusi melalui Chrome. Slide dan skenario video adalah bahan kelompok, bukan rekaman seluruh anggota yang sudah selesai.
+- Menambahkan skrip paket source dengan allowlist folder/file agar cache/JDK, target, dependensi, .env dan data demo tidak ikut. Nilai password pengembangan lama pada riwayat Markdown disembunyikan; catatan keputusan historis tetap dipertahankan. Tidak melakukan commit/push/merge/publikasi.
+- Verifikasi dokumen: tautan Markdown lokal tidak rusak; PDF sepuluh halaman tersedia; `git diff --check` lulus. POM Java 21 serta isi V1/V2 tetap sama dengan HEAD. Nama/NIM/kontribusi dan video tetap tindakan manusia.
+- Status layanan akhir: backend demo dan MySQL uji dihentikan melalui skrip dengan pemeriksaan identitas proses; Vite dihentikan melalui sesi terminal milik pekerjaan ini. Data uji/demo tetap tersimpan, tidak ada database atau volume yang dihapus. Layanan lama/proyek lain tidak dihentikan.
+- `scripts/paket-uas.ps1` berhasil membuat ZIP lokal berisi 122 berkas source/dokumen. Pemeriksaan isi membuktikan Maven Wrapper/lockfile/slide ikut dan tidak ada .env asli, .local, JDK, target, node_modules, atau dist. Port 8081/5173/13317 sudah tidak mendengarkan pada akhir pekerjaan. ZIP tetap lokal di `.local/`; bukan pengumpulan LeADS atau publikasi.
+
+### 19 November 2026 — Filter daftar laporan publik
+
+- Menambahkan parameter opsional `kategori`, `kampus`, dan `area` pada `GET /api/laporan` agar pengguna bisa mempersempit pencarian barang. Kampus dan area mencocokkan sebagian teks tanpa membedakan huruf besar dan kecil. Filter dapat digabung dengan jenis, kata kunci, dan paginasi.
+- Filter kategori memakai tipe subclass `Barang` yang sudah dipetakan JPA. Filter lokasi memakai kolom publik yang sudah ada. Migrasi database tidak diperlukan dan kontrak respons publik tetap melindungi ciri privat serta identitas pelapor.
+- Memperluas tes integrasi untuk tiga kategori, kombinasi filter, paginasi, dan input kategori tidak valid. Kompilasi backend dan tes berhasil secara offline. Uji HTTP pada MariaDB XAMPP sementara yang terpisah memverifikasi tiga kategori, dua halaman hasil gabungan, pencarian lama, privasi respons, dan penolakan input tidak valid. Suite MySQL Testcontainers belum dijalankan karena Docker tidak tersedia di Windows ini.
+- Menambahkan contoh request di `readme.md`. Filter waktu kejadian dan lampiran masih menjadi bagian pekerjaan V3 berikutnya.
+
+### 12 November 2026 — Penyiapan environment lokal Windows (offline)
+
+- Menyiapkan environment lokal di Windows untuk menjalankan backend Spring Boot Foundly sesuai permintaan pengguna, tanpa commit maupun push.
+- Memeriksa ketersediaan tool di sistem pengguna: JDK 27 lokal berada di `oracleJdk-27/` dalam repositori, IntelliJ IDEA 2026.2.1 tersedia dengan JBR 25 dan Maven 3.9.16 terbundel, XAMPP tersedia di `C:\xampp` dengan MariaDB/MySQL 10.4.32, sedangkan Docker Desktop tidak terpasang di sistem Windows ini.
+- Mengatasi kendala Maven Wrapper (`mvnw.cmd`) yang sebelumnya gagal akibat isolasi jaringan (mencoba mengunduh distribusi Maven): menyalin distribusi Maven terbundel dari IntelliJ IDEA ke cache Maven Wrapper (`~/.m2/wrapper/dists/apache-maven-3.10.0/...`). Hasilnya `mvnw.cmd` kini dapat berjalan sepenuhnya offline dengan JDK 27 lokal.
+- Menyiapkan konfigurasi file `.env` di root proyek dari template `.env.example`: mengatur `PORT=8081`, `DB_PORT=3306` (port bawaan XAMPP MySQL), password lokal (nilainya disembunyikan dari catatan), `FRONTEND_ORIGIN=http://localhost:5173`, dan `SESSION_COOKIE_SECURE=false`. File `.env` berada dalam `.gitignore` dan tidak terlacak Git.
+- Menyediakan file pembantu eksekusi lokal di Windows tanpa di-commit:
+  - `run-backend.bat`: batch script praktis yang otomatis mendeteksi `oracleJdk-27`, menetapkan `JAVA_HOME`, dan menjalankan `mvnw.cmd spring-boot:run`.
+  - `run-backend.ps1`: script PowerShell setara untuk pengguna terminal PowerShell.
+  - `setup-mysql.sql`: script DDL/DCL untuk membuat database `foundly` dan user `foundly` dengan hak akses penuh bila pengguna menggunakan MySQL XAMPP.
+- Verifikasi: kompilasi kode utama (`mvn compile`) dan kompilasi pengujian (`mvn test-compile`) berhasil 100% offline dengan status BUILD SUCCESS (0 failure, 0 error). Status Git dipastikan bersih dari commit maupun push.
+- Keterbatasan: MySQL service belum aktif secara otomatis karena batasan akses sandbox; pengguna perlu menyalakan MySQL lewat XAMPP Control Panel dan mengeksekusi `setup-mysql.sql` satu kali sebelum menjalankan backend.
 
 ### 6 November 2026 — V2 autentikasi session dan kepemilikan laporan
 

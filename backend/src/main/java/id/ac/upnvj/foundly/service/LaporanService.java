@@ -37,8 +37,20 @@ public class LaporanService {
         return LaporanResponse.dari(repository.findById(id)
                 .orElseThrow(() -> new LaporanTidakDitemukanException(id)));
     }
-    public DaftarLaporanResponse cari(JenisLaporan jenis, String kataKunci, int page, int size) {
-        Page<Laporan> hasil = repository.cari(jenis, kataKunci.trim(),
+    public HalamanResponse<LaporanResponse> milikSaya(Long penggunaId, int page, int size) {
+        penggunaRepository.findByIdAndAktifTrue(penggunaId).orElseThrow(AkunTidakAktifException::new);
+        return HalamanResponse.dari(repository.findByPelaporId(penggunaId,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))).map(LaporanResponse::dari));
+    }
+    public DaftarLaporanResponse cari(JenisLaporan jenis, KategoriBarang kategori, String kataKunci,
+                                     String kampus, String area, int page, int size) {
+        Class<? extends Barang> tipeBarang = switch (kategori) {
+            case null -> null;
+            case ELEKTRONIK -> BarangElektronik.class;
+            case KARTU_IDENTITAS -> KartuIdentitas.class;
+            case UMUM -> BarangUmum.class;
+        };
+        Page<Laporan> hasil = repository.cari(jenis, tipeBarang, kataKunci.trim(), kampus.trim(), area.trim(),
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id")));
         return new DaftarLaporanResponse(hasil.map(LaporanResponse::dari).getContent(),
                 page, size, hasil.getTotalElements());

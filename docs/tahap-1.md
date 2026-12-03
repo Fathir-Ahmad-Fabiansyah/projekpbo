@@ -1,5 +1,10 @@
 # Tahap 1: laporan tersimpan di MySQL
 
+> Catatan historis V1. Status terbaru pada 21 November 2026: V3 menambahkan
+> penitipan, klaim berbukti teks, pemeriksaan/keputusan dan penyerahan; React sudah
+> terhubung. Gunakan [dokumen UAS](uas/matriks-kepatuhan.md) untuk cakupan terkini.
+> Pernyataan “belum” di uraian tahap ini menjelaskan keadaan V1/V2 saat ditulis.
+
 Dokumen ini menjelaskan cakupan historis implementasi V1. V2 autentikasi dan
 kepemilikan laporan sudah tersedia dan dijelaskan di
 [tahap-2-autentikasi.md](tahap-2-autentikasi.md). Rancangan database target

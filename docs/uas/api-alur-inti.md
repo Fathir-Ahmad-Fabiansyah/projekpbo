@@ -1,0 +1,66 @@
+# API alur inti Foundly
+
+Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/login yang tetap membutuhkan CSRF tetapi belum login. GET `/api/auth/csrf` mengembalikan headerName/token; cookie jar harus dipertahankan. ID pelapor/pengaju/petugas diambil dari session, tidak dipercaya dari body.
+
+| Method / URL | Akses | Fungsi |
+| --- | --- | --- |
+| GET `/api/health` | Publik | Memeriksa server UP |
+| GET `/api/auth/csrf` | Publik | Mengambil token CSRF terikat session |
+| POST `/api/auth/register` | Publik + CSRF | Membuat PENGGUNA dengan BCrypt, tidak menerima role petugas |
+| POST `/api/auth/login` | Publik + CSRF | Login, rotasi session ID |
+| GET `/api/auth/me` | Login | Mengambil ID dari session, lalu membaca identitas dan peran terkini akun aktif dari database; akun nonaktif mendapat 403 |
+| POST `/api/auth/logout` | Login + CSRF | Menghapus session/cookie |
+| GET `/api/laporan` | Publik | Filter jenis/kategori/kataKunci/kampus/area dan page/size |
+| GET `/api/laporan/{id}` | Publik | Data publik dan panduan subclass |
+| POST `/api/laporan` | Login | Membuat laporan dan barang dengan status awal domain |
+| GET `/api/akun/laporan` | Login | Hanya laporan milik sendiri |
+| GET `/api/petugas/laporan?status=...` | Petugas | Antrean temuan dengan DTO privat |
+| GET `/api/petugas/laporan/{id}` | Petugas | Ciri privat, pelapor, dan penitipan untuk pemeriksaan |
+| POST `/api/petugas/laporan/{id}/terima` | Petugas | Menerima penitipan sehingga TERSEDIA |
+| POST `/api/klaim` | Login | Mengajukan klaim dengan 1–5 bukti teks |
+| GET `/api/klaim` | Login | Klaim milik sendiri, termasuk bukti privat |
+| GET `/api/klaim/{id}` | Pengaju/petugas | Detail klaim privat |
+| GET `/api/petugas/klaim?status=...` | Petugas | Antrean pemeriksaan |
+| POST `/api/petugas/klaim/{id}/periksa` | Petugas | Mengambil pemeriksaan DIAJUKAN → DALAM_PEMERIKSAAN |
+| POST `/api/petugas/klaim/{id}/keputusan` | Pemeriksa klaim | Menyetujui/menolak; penolakan wajib alasan |
+| POST `/api/klaim/{id}/batal` | Pengaju sebelum keputusan; petugas setelah disetujui | Pembatalan dengan alasan |
+| POST `/api/petugas/klaim/{id}/serahkan` | Petugas | Mencatat penyerahan dan seluruh penutupan terkait secara atomik |
+| GET `/api/penyerahan` | Login | Riwayat milik pengaju, atau seluruh riwayat untuk petugas |
+
+Daftar baru memiliki `data`, `page`, `size`, `totalElements`. Default page 0, size 20, maksimal 100. `status` opsional pada antrean petugas, bukan status yang dapat dikirim pada pembuatan laporan. Waktu API adalah LocalDateTime WIB.
+
+Constructor domain juga menjaga panjang data: nama barang/pengguna serta kampus/area maksimal 120 karakter; deskripsi publik/ciri privat maksimal 2000; detail lokasi maksimal 500; email/password hash maksimal 255. Panjang teks domain dihitung setelah trim, kecuali password hash yang dipertahankan persis. DTO tetap membatasi panjang input HTTP sebelum trim. Ini mencegah object domain tidak valid terbentuk melalui pemanggilan Java langsung.
+
+Waktu kejadian yang melebihi waktu sekarang ditolak oleh constructor `Laporan` dengan zona `Asia/Jakarta`, termasuk bila server berjalan dalam UTC. DTO memeriksa kehadiran dan format waktu; aturan waktu bisnis tidak lagi bergantung pada zona default validator. Input masa depan tetap mendapat 400 tanpa menyimpan barang/laporan.
+
+GET `/api/auth/me` tidak mengubah authority yang tersimpan di session. Bila role diubah secara administratif, login ulang diperlukan untuk memperoleh authority baru. Service privat tetap memeriksa role/keaktifan terkini sehingga pencabutan akses tidak menunggu login ulang. Tidak ada endpoint publik untuk mengubah role atau mengaktifkan akun.
+
+Contoh penerimaan:
+
+```json
+{"lokasiPenitipan":"Ruang petugas FIK, lemari A"}
+```
+
+Contoh pengajuan (angka disesuaikan data nyata):
+
+```json
+{
+  "laporanTemuanId": 10,
+  "laporanKehilanganId": null,
+  "bukti": ["Ciri tersembunyi milik saya", "Bukti pembelian siap diperiksa langsung"]
+}
+```
+
+Contoh keputusan setelah mulai pemeriksaan:
+
+```json
+{"disetujui":false,"alasan":"Nomor seri pendukung berbeda dari barang fisik."}
+```
+
+Contoh penyerahan:
+
+```json
+{"catatan":"Identitas penerima diperiksa langsung."}
+```
+
+Pembuatan klaim dan penyerahan menghasilkan 201; mutasi lain 200; logout 204. Kesalahan: 400 format/validasi, 401 belum login, 403 pihak tidak berhak/CSRF, 404 data tidak ada, 409 transisi/duplikasi/konflik. Kegagalan infrastruktur dapat menghasilkan 500 dan harus membatalkan transaksi. Bukti/ciri privat tidak dikirim melalui endpoint publik. Semua aturan tetap diuji pada backend walaupun UI menyembunyikan tombol yang tidak relevan.

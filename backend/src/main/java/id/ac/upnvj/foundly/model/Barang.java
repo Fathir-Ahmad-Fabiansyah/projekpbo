@@ -23,6 +23,11 @@ public abstract class Barang {
                 || ciriPrivat == null || ciriPrivat.isBlank()) {
             throw new IllegalArgumentException("Data barang dan ciri privat wajib diisi.");
         }
+        if (nama.trim().length() > 120 || deskripsiPublik.trim().length() > 2000
+                || ciriPrivat.trim().length() > 2000) {
+            throw new IllegalArgumentException(
+                    "Nama barang maksimal 120 karakter; deskripsi publik dan ciri privat maksimal 2000 karakter.");
+        }
         this.nama = nama.trim();
         this.deskripsiPublik = deskripsiPublik.trim();
         this.ciriPrivat = ciriPrivat.trim();
@@ -31,6 +36,8 @@ public abstract class Barang {
     public Long getId() { return id; }
     public String getNama() { return nama; }
     public String getDeskripsiPublik() { return deskripsiPublik; }
+    // Hanya dipetakan ke DTO petugas; jangan gunakan pada LaporanResponse publik.
+    public String getCiriPrivat() { return ciriPrivat; }
     public abstract KategoriBarang getKategori();
     public abstract String getPanduanBuktiKlaim();
 }

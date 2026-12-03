@@ -2,15 +2,43 @@
 
 Proyek UAS PBO semester 3: web barang hilang dan temuan di lingkungan UPN “Veteran”
 Jakarta dengan verifikasi kepemilikan. Backend Java 21 + Spring Boot 4.1.2,
-database MySQL 8.4.13 di Docker, dan rencana frontend React + CSS.
+database PostgreSQL 18, dan frontend React + CSS yang terhubung ke API Java.
 
 ## Tahap saat ini
 
-Backend menyediakan health, registrasi, login/logout berbasis session cookie, informasi
-akun aktif, serta pembuatan dan pembacaan laporan. Setiap laporan memiliki pelapor,
-tetapi identitasnya tidak ditampilkan melalui response publik. Data disimpan melalui
-JPA dan skema dikelola Flyway. Klaim, penyerahan, saran kecocokan, update/delete
-laporan, foto, dan frontend belum tersedia. Ini tahap pengembangan lokal.
+Peralihan PostgreSQL diizinkan pengguna pada 3 Desember 2026. Java 21 dan materi
+PBO tetap dipertahankan; hasil pengujian terbaru dicatat di dokumen verifikasi.
+
+
+Alur inti UAS sudah tersedia: registrasi/login/logout session cookie, laporan dan
+pencarian, penerimaan penitipan oleh petugas, klaim berbukti teks, pemeriksaan,
+persetujuan/penolakan, serta penyerahan dan riwayat. React memanggil backend Java;
+data disimpan pada PostgreSQL melalui JPA dan Flyway V1–V3. Ciri privat, bukti klaim,
+dan identitas pelapor tidak masuk response publik. Ini aplikasi lokal, belum deployment.
+
+`TARGET_GUI = WEB_FINAL`: pengguna menyampaikan dosen mengizinkan web sebagai
+penyesuaian naskah desktop. Tidak ada bukti izin tertulis yang dibuat-buat. Java 21
+dipertahankan. Lampiran/upload, saran kecocokan, filter waktu dan update umum laporan
+tetap rencana produk. Frontend disesuaikan dengan [desain Figma pengguna](https://www.figma.com/design/rbIK49XQSjpxrnYq10XION/Untitled?node-id=9-176)
+pada 27 November 2026: beranda, katalog, formulir laporan/klaim, ruang pengguna,
+dan portal petugas. Statistik berasal dari API; foto laporan belum tersedia.
+Lihat [bukti desktop](docs/uas/bukti/figma/07-beranda-desktop.png),
+[bukti mobile](docs/uas/bukti/figma/08-beranda-mobile.png), dan
+[verifikasi frontend](docs/uas/verifikasi.md).
+
+**Mulai dari [panduan menjalankan UAS](docs/uas/menjalankan.md)** untuk PostgreSQL Docker
+atau demo Windows terisolasi tanpa Docker. `.env` lama tidak diubah; MariaDB XAMPP
+bukan database verifikasi V3. Materi UAS:
+
+- [Integrasi GitHub → Render + Vercel](docs/uas/deploy-render-vercel.md): konfigurasi tersedia, layanan cloud belum dibuat; tampilan memakai React yang sudah ada.
+
+- [Matriks rubrik dan bukti](docs/uas/matriks-kepatuhan.md)
+- [Laporan UAS](docs/uas/laporan-uas.md) dan [class diagram implementasi](docs/uas/class-diagram.md)
+- [API alur inti](docs/uas/api-alur-inti.md) dan [penjelasan kode untuk mahasiswa](docs/uas/penjelasan-kode.md)
+- [Hasil verifikasi aktual](docs/uas/verifikasi.md)
+- [Slide](docs/uas/slides.html) dan [panduan video/presentasi](docs/uas/presentasi-dan-video.md)
+
+Nama/NIM/kontribusi anggota dan rekaman video masih perlu diselesaikan kelompok.
 Rancangan database target ada di [docs/erd.md](docs/erd.md). Implementasi V1, alur kode,
 batas tahap, dan pemetaan PBO ada di [docs/tahap-1.md](docs/tahap-1.md).
 Implementasi V2 dan cara memakai session/CSRF ada di
@@ -19,39 +47,34 @@ Konsep pengguna, petugas, anonimitas, dan bantuan komunitas dibahas di
 [docs/konsep-peran-dan-interaksi.md](docs/konsep-peran-dan-interaksi.md).
 Riwayat pekerjaan ada di [AGENTS.md](AGENTS.md).
 
-## 1. Jalankan database
+## 1. Jalankan PostgreSQL
 
-Prasyarat: Docker Desktop aktif, Docker Compose tersedia, dan JDK 21.
-Dari root proyek, jika belum punya .env:
+Sejak 3 Desember 2026 database aktif adalah PostgreSQL 18. SQL baru berada di
+`backend/src/main/resources/db/postgresql/`. SQL MySQL lama di `db/migration/`
+disimpan sebagai arsip dan tidak dijalankan. Database/volume MySQL tidak dihapus
+atau otomatis diimpor ke PostgreSQL.
 
-```sh
-cp .env.example .env
+Untuk Docker, tambahkan ke `.env` yang sudah ada (jangan menimpa isinya):
+
+```properties
+POSTGRES_USER=foundly
+POSTGRES_PASSWORD=<password-lokal-anda>
+POSTGRES_PORT=5433
+PORT=8081
 ```
 
-Isi DB_PASSWORD dan MYSQL_ROOT_PASSWORD di .env dengan password lokal masing-masing.
-Pada komputer pengembangan ini, .env sudah dibuat otomatis dengan password acak.
-Jangan menimpa .env yang sudah digunakan volume MySQL. Nilai inisialisasi user/password
-MySQL hanya diterapkan saat volume pertama dibuat. .env tidak masuk Git.
-
-```sh
-docker compose up -d --wait
-docker compose ps
+```powershell
+docker compose up -d --wait postgres
+docker compose stop postgres
 ```
 
-MySQL tersedia di 127.0.0.1:3307, database foundly, user foundly. Password aplikasi
-adalah DB_PASSWORD dari .env. Gunakan informasi yang sama jika ingin membuka database
-lewat DBeaver/MySQL Workbench. Spring Boot memakai user aplikasi, bukan root.
-Port 3306 dan 8080 sudah digunakan proyek lain pada komputer ini.
+PostgreSQL berada di 127.0.0.1:5433, database foundly. Compose memakai volume baru
+`foundly_postgres_data`. Jangan menjalankan `down -v`. Untuk Windows tanpa Docker,
+gunakan `scripts/test-postgres.ps1 Start` dan ikuti [panduan demo](docs/uas/menjalankan.md).
 
-```sh
-docker compose stop
-# Menyalakan kembali:
-docker compose up -d --wait
-```
-
-Data tersimpan di volume foundly_mysql_data dan tetap ada setelah stop/start maupun
-container dibuat ulang. `docker compose down` juga mempertahankan volume;
-`docker compose down -v` menghapus volume beserta seluruh datanya.
+Render dipilih sebagai arah hosting; tahap ini belum mengaktifkan trial atau deploy.
+URL cloud perlu bentuk JDBC PostgreSQL, TLS, dan environment server. Data MySQL lama
+memerlukan ekspor/impor terpisah jika nanti ingin dipindahkan.
 
 ## 2. Jalankan backend
 
@@ -93,6 +116,17 @@ Daftar publik dapat dicoba langsung dari root proyek:
 curl 'http://127.0.0.1:8081/api/laporan?jenis=PENEMUAN&kataKunci=headphone&page=0&size=20'
 ```
 
+Untuk mencari barang elektronik yang ditemukan di kantin Pondok Labu, kirim request
+berikut di Postman atau terminal:
+
+```sh
+curl 'http://127.0.0.1:8081/api/laporan?jenis=PENEMUAN&kategori=ELEKTRONIK&kampus=Pondok%20Labu&area=kantin'
+```
+
+`kategori`, `kampus`, dan `area` opsional dan bisa dipakai bersama filter lama.
+Kategori yang tersedia adalah `ELEKTRONIK`, `KARTU_IDENTITAS`, dan `UMUM`.
+Kampus dan area mencocokkan sebagian teks tanpa membedakan huruf besar dan kecil.
+
 POST laporan menghasilkan HTTP 201. Gunakan id pada response untuk
 `GET /api/laporan/{id}`. Ciri privat dan identitas pelapor tidak dikirim dalam response
 publik. Jangan memasukkan bukti sensitif ke nama atau deskripsi publik. Semua endpoint
@@ -100,18 +134,29 @@ masih untuk pengembangan lokal.
 
 ## Pengujian dan build
 
-Docker harus aktif. Dari backend:
+Jalur default membutuhkan Docker aktif. Dari backend:
 
 ```sh
 ./mvnw clean verify
 ```
 
-Testcontainers membuat MySQL sementara pada port acak, terpisah dari volume Foundly,
-lalu menghapusnya setelah tes. Saat ini terdapat 22 tes yang mencakup migrasi,
+Testcontainers membuat PostgreSQL sementara pada port acak, terpisah dari volume Foundly,
+lalu menghapusnya setelah tes. Suite mencakup migrasi,
 registrasi dan BCrypt, CSRF, session login/logout, otorisasi, kepemilikan laporan,
-polymorphism setelah dimuat dari MySQL, privasi response/pencarian, filter/paginasi,
-input tidak valid, dan HTTP 404. Jangan mengatur tes agar menghapus database
+polymorphism setelah dimuat dari PostgreSQL, privasi response/pencarian, filter/paginasi,
+input tidak valid, HTTP 404, klaim/bukti, privasi/otorisasi petugas, rollback,
+konflik persetujuan/penyerahan, serta upgrade data V1/V2 ke V3. Jangan mengatur tes agar menghapus database
 pengembangan. Build menghasilkan backend/target/foundly-0.0.1-SNAPSHOT.jar.
+
+Tanpa Docker, jalankan suite yang sama dengan PostgreSQL uji baru melalui
+`FOUNDLY_TEST_DB_URL` sesuai [panduan](docs/uas/menjalankan.md). Database tes
+harus terpisah dan belum ada; harness menolak database non-test. Tes tidak di-skip
+untuk menyamarkan Docker yang tidak tersedia.
+
+Frontend dari direktori `frontend`: `npm ci`, `npm run dev`. Buka
+`http://localhost:5173`, dengan backend `http://localhost:8081` dan origin yang
+diizinkan. Pemeriksaan: `npm run check`, `npm test`, `npm run build`, dan
+`npm run test:e2e` (Chrome + server nyata + kredensial petugas dari environment).
 
 Jika Testcontainers di macOS tidak menemukan Docker Desktop:
 
@@ -122,9 +167,12 @@ export DOCKER_HOST="unix://$HOME/.docker/run/docker.sock"
 ## Struktur
 
 ```text
-compose.yaml                  MySQL lokal dan volume permanen
+compose.yaml                  PostgreSQL lokal dan volume baru
 .env.example                  Contoh konfigurasi tanpa password asli
 docs/                         Rancangan tahap dan contoh request
+  uas/                        Rubrik, laporan, class diagram, slide, verifikasi, screenshot
+frontend/                     React + CSS, API client cookie/CSRF, tes Node/Playwright
+scripts/                      Pengoperasian PostgreSQL/demo Windows terpisah
 backend/
   pom.xml                     Dependensi/build
   mvnw / mvnw.cmd             Maven Wrapper
@@ -138,8 +186,9 @@ backend/
     dto/                      Data request/response
     exception/                Kesalahan dan response API
     security/                 Principal dan penghubung akun ke Spring Security
+    demo/                     DemoPBO memakai class domain produksi
   src/main/resources/
     application.properties    Konfigurasi
     db/migration/             Riwayat skema SQL
-  src/test/java/              Tes integrasi MySQL
+  src/test/java/              Tes integrasi PostgreSQL
 ```

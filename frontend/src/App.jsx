@@ -1,0 +1,297 @@
+import React, { useEffect, useRef, useState } from "react";
+import { api } from "./api/index.js";
+import {
+  AuthProvider,
+  useAuth,
+  useRoute,
+  Notice,
+  Icon,
+  RequireUser,
+  navigate,
+} from "./ui.jsx";
+import {
+  AuthPage,
+  ReportsPage,
+  NewReportPage,
+  ReportDetailPage,
+  ClaimPage,
+} from "./pages/Reports.jsx";
+import { HistoryPage } from "./pages/Workflow.jsx";
+import { ActivityPage, MyReportsPage, StaffPage } from "./pages/Dashboard.jsx";
+import { HomePage, SystemPage } from "./pages/Home.jsx";
+
+function Shell() {
+  const fullRoute = useRoute();
+  const route = fullRoute.split("?")[0];
+  const { user, setUser, loading, flash, setFlash, error, setError } =
+    useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggle = useRef(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [fullRoute]);
+  useEffect(() => {
+    const close = (event) => {
+      if (event.key === "Escape" && menuOpen) {
+        setMenuOpen(false);
+        menuToggle.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menuOpen]);
+  useEffect(() => {
+    const names = {
+      "/": "Beranda",
+      "/laporan": "Cari barang",
+      "/temuan": "Barang temuan",
+      "/laporan/baru": "Buat laporan",
+      "/masuk": "Masuk",
+      "/daftar": "Daftar",
+      "/petugas": "Portal petugas",
+      "/klaim-saya": "Klaim saya",
+      "/laporan-saya": "Laporan saya",
+      "/alur": "Alur sistem",
+      "/riwayat": "Riwayat penyerahan",
+    };
+    document.title = `${names[route] || "Laporan barang"} | Foundly UPNVJ`;
+  }, [route]);
+  async function logout() {
+    setLoggingOut(true);
+    setError(null);
+    try {
+      await api.request("/api/auth/logout", { method: "POST" });
+      setUser(null);
+      setFlash("Anda sudah keluar dari Foundly.");
+      navigate("/");
+    } catch (e) {
+      setError(e);
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+  const nav = [
+    ["/", "Beranda"],
+    ["/laporan", "Cari Barang"],
+    ["/laporan/baru", "Laporkan Barang"],
+    ["/temuan", "Barang Temuan"],
+    ["/alur", "Alur Sistem"],
+    ["/klaim-saya", "Klaim Saya"],
+    ["/laporan-saya", "Laporan Saya"],
+  ];
+  let page;
+  if (route === "/") page = <HomePage />;
+  else if (["/masuk", "/daftar"].includes(route))
+    page = <AuthPage key={route} register={route === "/daftar"} />;
+  else if (["/laporan", "/temuan"].includes(route))
+    page = <ReportsPage key={fullRoute} foundOnly={route === "/temuan"} />;
+  else if (route === "/laporan/baru")
+    page = (
+      <RequireUser>
+        <NewReportPage key={fullRoute} />
+      </RequireUser>
+    );
+  else if (/^\/laporan\/\d+\/klaim$/.test(route))
+    page = (
+      <RequireUser>
+        <ClaimPage key={route} id={route.split("/")[2]} />
+      </RequireUser>
+    );
+  else if (/^\/laporan\/\d+$/.test(route))
+    page = <ReportDetailPage key={route} id={route.split("/")[2]} />;
+  else if (["/klaim-saya", "/aktivitas"].includes(route))
+    page = (
+      <RequireUser>
+        <ActivityPage />
+      </RequireUser>
+    );
+  else if (route === "/laporan-saya")
+    page = (
+      <RequireUser>
+        <MyReportsPage />
+      </RequireUser>
+    );
+  else if (route === "/petugas")
+    page = (
+      <RequireUser petugas>
+        <StaffPage />
+      </RequireUser>
+    );
+  else if (route === "/riwayat")
+    page = (
+      <RequireUser>
+        <HistoryPage />
+      </RequireUser>
+    );
+  else if (route === "/alur") page = <SystemPage />;
+  else
+    page = (
+      <section className="empty">
+        <h1>Halaman tidak ditemukan</h1>
+        <a className="button" href="#/">
+          Kembali ke beranda
+        </a>
+      </section>
+    );
+  return (
+    <>
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main").focus();
+        }}
+      >
+        Lewati ke konten
+      </a>
+      <header className="site-header">
+        <div className="context-ribbon">
+          <span className="live-dot" />
+          Barang hilang &amp; temuan untuk komunitas UPN “Veteran” Jakarta
+        </div>
+        <div className="header-inner">
+          <a className="brand" href="#/" aria-label="Foundly, beranda">
+            <strong>Foundly</strong>
+            <span>UPNVJ</span>
+          </a>
+          <button
+            className="menu-toggle secondary"
+            ref={menuToggle}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? "Tutup menu" : "Menu"}
+          </button>
+          <nav
+            id="main-navigation"
+            className={menuOpen ? "main-nav open" : "main-nav"}
+            aria-label="Menu utama"
+          >
+            {nav.map(([path, label]) => (
+              <a
+                key={path}
+                href={`#${path}`}
+                aria-current={route === path ? "page" : undefined}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="header-account">
+            <a className="staff-link" href="#/petugas">
+              <span />
+              Petugas
+            </a>
+            {loading ? (
+              <span className="session-loading" role="status">
+                Memeriksa sesi…
+              </span>
+            ) : user ? (
+              <>
+                <a
+                  className="avatar"
+                  href="#/laporan-saya"
+                  aria-label={`Akun ${user.nama}`}
+                  title={user.nama}
+                >
+                  {user.nama.slice(0, 1).toUpperCase()}
+                </a>
+                <button
+                  className="icon-button"
+                  aria-label="Keluar"
+                  title="Keluar"
+                  disabled={loggingOut}
+                  onClick={logout}
+                >
+                  <Icon name="logout" />
+                </button>
+              </>
+            ) : (
+              <a className="login-link" href="#/masuk">
+                Masuk
+              </a>
+            )}
+          </div>
+        </div>
+      </header>
+      <main
+        className={`main-content ${route === "/" ? "home-content" : ""}`}
+        id="main"
+        tabIndex="-1"
+      >
+        {flash && (
+          <div className="flash">
+            <Notice success={flash} />
+            <button
+              className="dismiss"
+              aria-label="Tutup pemberitahuan"
+              onClick={() => setFlash("")}
+            >
+              ×
+            </button>
+          </div>
+        )}
+        {error && (
+          <div className="flash">
+            <Notice error={error} />
+            <button
+              className="dismiss"
+              aria-label="Tutup kesalahan"
+              onClick={() => setError(null)}
+            >
+              ×
+            </button>
+          </div>
+        )}
+        {page}
+      </main>
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <div className="footer-about">
+            <a className="brand" href="#/">
+              <strong>Foundly</strong>
+              <span>UPNVJ</span>
+            </a>
+            <p>
+              Barang hilang dan temuan, terhubung lewat laporan dan verifikasi
+              kepemilikan.
+            </p>
+            <small>Proyek UAS Pemrograman Berorientasi Objek.</small>
+          </div>
+          <nav aria-label="Navigasi footer">
+            <h2>Navigasi</h2>
+            <a href="#/laporan">Cari barang</a>
+            <a href="#/laporan/baru">Buat laporan</a>
+            <a href="#/klaim-saya">Klaim saya</a>
+          </nav>
+          <div>
+            <h2>Penitipan &amp; pengambilan</h2>
+            <p>
+              Koordinasikan penitipan dengan petugas. Lokasi penyimpanan dicatat
+              ketika barang diterima.
+            </p>
+            <a className="text-link" href="#/alur">
+              Pelajari alur Foundly
+            </a>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© 2026 Foundly · UPN “Veteran” Jakarta</span>
+          <a href="#/riwayat">Riwayat penyerahan</a>
+          <span>Pondok Labu &amp; Limo</span>
+        </div>
+      </footer>
+    </>
+  );
+}
+export function App() {
+  return (
+    <AuthProvider>
+      <Shell />
+    </AuthProvider>
+  );
+}

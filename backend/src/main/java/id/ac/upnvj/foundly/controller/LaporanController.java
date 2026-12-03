@@ -2,6 +2,7 @@ package id.ac.upnvj.foundly.controller;
 
 import id.ac.upnvj.foundly.dto.*;
 import id.ac.upnvj.foundly.model.JenisLaporan;
+import id.ac.upnvj.foundly.model.KategoriBarang;
 import id.ac.upnvj.foundly.service.LaporanService;
 import id.ac.upnvj.foundly.security.FoundlyUserPrincipal;
 import jakarta.validation.Valid;
@@ -28,9 +29,12 @@ public class LaporanController {
 
     @GetMapping
     public DaftarLaporanResponse cari(@RequestParam(required = false) JenisLaporan jenis,
+            @RequestParam(required = false) KategoriBarang kategori,
             @RequestParam(defaultValue = "") @Size(max = 120) String kataKunci,
+            @RequestParam(defaultValue = "") @Size(max = 120) String kampus,
+            @RequestParam(defaultValue = "") @Size(max = 120) String area,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return service.cari(jenis, kataKunci, page, size);
+        return service.cari(jenis, kategori, kataKunci, kampus, area, page, size);
     }
 }

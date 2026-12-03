@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Foundly — Bahan presentasi UAS PBO</title>
+  <style>
+    :root{font:20px/1.55 "Segoe UI",Arial,sans-serif;color:#173c36;background:#e7efeb}*{box-sizing:border-box}
+    body{margin:0}.deck{max-width:1280px;margin:30px auto 110px}.slide{display:none;min-height:720px;background:#fff;border-radius:20px;padding:60px 70px;box-shadow:0 20px 60px #183c3412}
+    .slide.current{display:flex;flex-direction:column}.kicker{font-size:.68rem;letter-spacing:2px;font-weight:750;color:#6b8c73;text-transform:uppercase;margin:0 0 18px}
+    h1{font-size:4.8rem;letter-spacing:-4px;line-height:1.08;margin:10px 0 30px}h2{font-size:2.35rem;letter-spacing:-1.3px;line-height:1.15;margin:0 0 28px}h3{font-size:1.05rem;margin:0 0 12px}p{margin:0 0 18px}.lead{font-size:1.3rem;max-width:800px;color:#bfd3c6}.cover{background:#123b39;color:white}.cover .kicker{color:#caee98}.cover .foot{color:#a9c6b7}
+    .foot{margin-top:auto;padding-top:26px;color:#7a9182;font-size:.68rem}.muted{color:#748b7d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}.three{grid-template-columns:repeat(3,1fr)}.box{background:#f0f6ef;border:1px solid #dde8db;padding:25px;border-radius:14px}.box p,.box li{font-size:.87rem}ul{padding-left:22px;margin:0}li{margin:9px 0}.tag{background:#c8ed99;color:#183f2f;border-radius:20px;display:inline-block;padding:6px 16px;font-size:.7rem;font-weight:650}.flow{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}.flow span{border:1px solid #d3e3d2;background:#f4f8f1;padding:12px 19px;border-radius:10px;font-size:.88rem}.small{font-size:.8rem}code{font-size:.8em;background:#eef4eb;border-radius:5px;padding:2px 5px;color:#3e6c44;overflow-wrap:anywhere}.screenshot{max-height:420px;width:100%;object-fit:contain;object-position:top;border:1px solid #e1e9e3;border-radius:12px;background:#f6f9f7}
+    table{border-collapse:collapse;width:100%;font-size:.82rem}th,td{border-bottom:1px solid #e0e9df;padding:11px 12px;text-align:left;vertical-align:top}th{color:#5b7d61;background:#f2f7ef}.metrics{display:flex;gap:24px;margin:25px 0}.metric{padding:20px 27px;background:#edf5e8;border-radius:14px;flex:1}.metric strong{display:block;font-size:2.3rem;color:#326344}.metric span{font-size:.76rem}.note{border-left:4px solid #a4cc77;padding:10px 18px;background:#f5f9f0;font-size:.85rem;margin-top:20px}
+    nav{position:fixed;bottom:0;left:0;right:0;background:#123b39;color:white;display:flex;align-items:center;justify-content:center;gap:24px;padding:14px;z-index:10}button{font:inherit;font-size:.74rem;font-weight:600;border:1px solid #668878;background:transparent;color:white;border-radius:8px;padding:9px 17px;cursor:pointer}button:hover{background:#2e5950}button:disabled{opacity:.4;cursor:default}#counter{font-size:.75rem;min-width:80px;text-align:center}button:focus-visible{outline:3px solid #c7ef90;outline-offset:3px}
+    @media(max-width:900px){:root{font-size:16px}.deck{margin:15px 15px 100px}.slide{padding:34px 26px;min-height:80vh}.grid{grid-template-columns:1fr}h1{font-size:3.6rem}.metrics{gap:10px}.metric{padding:15px}.metric strong{font-size:1.7rem}nav{gap:10px;flex-wrap:wrap}.screenshot{max-height:350px}}
+    @media print{@page{size:landscape;margin:0}:root{font-size:16px;background:white}.deck{margin:0;max-width:none}.slide,.slide.current{display:flex;page-break-after:always;break-after:page;min-height:100vh;height:100vh;padding:36px 50px;border-radius:0;box-shadow:none;overflow:hidden}.slide:last-child{page-break-after:auto;break-after:auto}nav{display:none}h1{font-size:4rem}h2{font-size:2rem}.screenshot{max-height:360px}.box{padding:20px}li{margin:6px 0}.foot{padding-top:14px}}
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <section class="slide current cover" aria-label="Pembuka">
+      <p class="kicker">UAS Pemrograman Berorientasi Objek · FIK UPNVJ · 2026/2027</p>
+      <h1>foundly<span style="color:#c7ef90">.</span></h1>
+      <p class="lead">Barang hilang bertemu kembali dengan pemiliknya melalui komunitas dan verifikasi petugas.</p>
+      <div><span class="tag">Java 21 · Spring Boot · React · PostgreSQL</span></div>
+      <p style="margin-top:35px" class="small">Nama / NIM 3–4 anggota: <strong>perlu diisi kelompok</strong><br>Kontribusi aktual dan pembicara: perlu difinalisasi bersama.</p>
+      <p class="foot">Bahan presentasi diperbarui untuk PostgreSQL pada 3 Desember 2026. Video seluruh anggota belum direkam.</p>
+    </section>
+    <section class="slide" aria-label="Masalah dan lingkup">
+      <p class="kicker">Masalah dan tujuan</p><h2>Saling membantu,<br>tetap menjaga bukti privat.</h2>
+      <div class="grid"><div class="box"><h3>Masalah</h3><ul><li>Informasi kehilangan/temuan tersebar.</li><li>Ciri rahasia tidak boleh menjadi jawaban publik bagi orang yang mengaku pemilik.</li><li>Persetujuan harus dibedakan dari barang benar-benar diserahkan.</li></ul></div><div class="box"><h3>Solusi Foundly</h3><ul><li>Laporan dan pencarian publik dalam lingkungan UPNVJ.</li><li>Kampus, area/gedung, detail lokasi; akses tetap bisa dari rumah.</li><li>Bukti privat diperiksa petugas, diakhiri catatan penyerahan.</li></ul></div></div>
+      <p class="note"><strong>TARGET_GUI = WEB_FINAL.</strong> Menurut konfirmasi pengguna, dosen mengizinkan web sebagai penyesuaian naskah desktop. Tidak ada bukti izin tertulis yang dibuat. Syarat layar, validasi, event, dan pemisahan bisnis tetap dipenuhi.</p><p class="foot">GPS/radius, AI, dan chat bukan kebutuhan inti UAS.</p>
+    </section>
+    <section class="slide" aria-label="Arsitektur">
+      <p class="kicker">Jalur aplikasi nyata</p><h2>Event pengguna sampai data tersimpan.</h2>
+      <div class="flow"><span>React + CSS</span><span>API client + cookie/CSRF</span><span>Controller Java</span><span>Service</span><span>Domain + Repository JPA</span><span>PostgreSQL + Flyway</span><span>DTO kembali ke UI</span></div>
+      <div class="grid"><div class="box"><h3>Frontend</h3><p>Handler mengurus input, request, loading, dan tampilan hasil. Backend nyata digunakan untuk demo, bukan data mock.</p></div><div class="box"><h3>Backend</h3><p>Aturan kepemilikan, hak petugas, transisi, locking dan transaksi tetap dipastikan Java. Pendaftaran publik selalu PENGGUNA.</p></div></div>
+      <p class="foot">Vite adalah pilihan bundler implementasi, bukan ketentuan dosen. Session cookie, BCrypt dan CSRF dipertahankan.</p>
+    </section>
+    <section class="slide" aria-label="Class domain">
+      <p class="kicker">Rancangan object</p><h2>Sembilan class domain yang dipakai aplikasi.</h2>
+      <table><thead><tr><th>Kelompok</th><th>State dan behavior</th><th>Relasi</th></tr></thead><tbody><tr><td>Barang (abstract), BarangElektronik, KartuIdentitas, BarangUmum</td><td>Nama, deskripsi publik/ciri privat; override panduan sesuai kategori</td><td>Inheritance; Laporan memiliki satu deskripsi Barang</td></tr><tr><td>Pengguna</td><td>Email, peran, aktif; normalisasi dan pemeriksaan hak</td><td>Association sebagai pelapor, pengaju, pemeriksa, pencatat</td></tr><tr><td>Laporan</td><td>Jenis, status, lokasi/waktu, penitipan; transisi terjaga</td><td>Composition deskripsi Barang, association Klaim</td></tr><tr><td>Klaim + BuktiKlaim</td><td>Status/alasan dan List bukti; pemeriksaan, keputusan, pembatalan</td><td>Composition 1–5 bukti; kehilangan pendukung opsional</td></tr><tr><td>Penyerahan</td><td>Klaim, petugas, waktu/catatan; validasi prasyarat saat dibuat</td><td>Satu klaim maksimal satu penyerahan</td></tr></tbody></table>
+      <p class="foot">Class diagram lengkap: class-diagram.md. DTO/controller/service/repository/enum tidak ditambahkan ke hitungan domain.</p>
+    </section>
+    <section class="slide" aria-label="PBO">
+      <p class="kicker">Bukti PBO pada source produksi</p><h2>Konsep yang benar-benar dijalankan.</h2>
+      <div class="grid three"><div class="box"><h3>Encapsulation</h3><p>Status private. Method <code>terimaPenitipan</code>, <code>setujui</code>, <code>selesaikan</code> menolak transisi salah.</p></div><div class="box"><h3>Inheritance + abstraction</h3><p>Tiga subclass mewarisi Barang. Constructor <code>super</code> membangun state bersama; panduan menjadi kontrak abstract.</p></div><div class="box"><h3>Polymorphism</h3><p><code>LaporanResponse.dari()</code> memanggil panduan melalui Barang, termasuk setelah JPA memuat subclass dari DB.</p></div></div>
+      <p class="note">Interface PasswordEncoder/UserDetails/repository sudah digunakan; collection List/Page/ArrayList dipakai untuk data dinamis. List bukti diekspos sebagai copy yang tidak bisa diubah.</p><p class="foot">Jalankan DemoPBO dari JAR tanpa server/DB. Tunjukkan custom exception bukti kosong dan penyerahan berulang.</p>
+    </section>
+    <section class="slide" aria-label="SOLID">
+      <p class="kicker">Tiga prinsip SOLID</p><h2>Alasan desain yang dapat ditunjukkan.</h2>
+      <div class="grid three"><div class="box"><h3>SRP</h3><p>Controller mengurus HTTP, service proses/transaksi, domain invariant, repository data, DTO pemilihan respons.</p><p><code>KlaimController → KlaimService → Klaim</code></p></div><div class="box"><h3>LSP</h3><p>Seluruh subclass memenuhi kontrak Barang. Pemanggil yang sama menerima kategori/panduan valid tanpa method “tidak didukung”.</p><p><code>LaporanResponse.dari()</code></p></div><div class="box"><h3>DIP</h3><p>Service bergantung pada PasswordEncoder dan repository sebagai interface. Implementasi disuplai dari konfigurasi.</p><p><code>PenggunaService</code></p></div></div>
+      <p class="foot">Switch factory kategori tidak otomatis OCP. Memakai Spring saja tidak membuktikan semua prinsip SOLID.</p>
+    </section>
+    <section class="slide" aria-label="Demo GUI">
+      <p class="kicker">Demo pengguna</p><h2>Laporan publik, bukti tetap privat.</h2>
+      <div class="grid"><img class="screenshot" src="bukti/03-pencarian-publik.png" alt="Daftar laporan Foundly dengan pencarian dan filter"><div><ul><li>Registrasi/login dengan validasi.</li><li>Buat kehilangan atau penemuan.</li><li>Cari kategori/lokasi dan baca detail.</li><li>Setelah petugas menerima barang, ajukan bukti teks.</li><li>Pantau klaim dan riwayat milik sendiri.</li></ul><p class="note">Minimal tiga layar diwajibkan rubrik; enam kelompok halaman adalah target internal Foundly.</p></div></div><p class="foot">Screenshot memakai akun dan barang fiktif dari uji browser dengan backend nyata.</p>
+    </section>
+    <section class="slide" aria-label="Demo petugas">
+      <p class="kicker">Demo petugas dan transaksi</p><h2>Persetujuan belum berarti penyerahan.</h2>
+      <div class="flow"><span>Menunggu penitipan</span><span>Tersedia</span><span>Klaim diperiksa</span><span>Disetujui / ditolak</span><span>Penyerahan</span><span>Selesai</span></div>
+      <div class="grid"><div class="box"><h3>Aturan keputusan</h3><ul><li>Minimal satu bukti, hanya temuan tersedia.</li><li>Pemeriksa tidak boleh pengaju sendiri.</li><li>Penolakan wajib alasan.</li><li>Satu persetujuan per temuan.</li></ul></div><div class="box"><h3>Satu transaksi penyerahan</h3><ul><li>Insert penyerahan, klaim/temuan selesai.</li><li>Kehilangan pendukung selesai bila ada.</li><li>Klaim lain ditutup dengan alasan.</li><li>Jika gagal, semua perubahan rollback.</li></ul></div></div><p class="foot">PESSIMISTIC_WRITE, @Version, partial unique index dan unique penyerahan menjaga konflik. Demo source: KlaimService.serahkan().</p>
+    </section>
+    <section class="slide" aria-label="Pengujian">
+      <p class="kicker">Bukti eksekusi, bukan hanya rencana</p><h2>Backend, browser dan persistensi.</h2>
+      <div class="metrics"><div class="metric"><strong>58</strong><span>Tes backend lulus · Java 21 + PostgreSQL 18</span></div><div class="metric"><strong>4 + 7</strong><span>Unit API client + skenario browser lulus</span></div><div class="metric"><strong>V1–V3</strong><span>Upgrade data lama dan restart terverifikasi</span></div></div>
+      <ul><li>Dua persetujuan dan dua penyerahan bersamaan: hanya satu berhasil.</li><li>Insert penyerahan sengaja gagal: semua status kembali seperti sebelumnya.</li><li>CORS/credentials, HttpOnly/SameSite, CSRF dan hostname diuji pada Chrome.</li><li>Persistensi diperiksa setelah restart Java dan PostgreSQL; detail pada verifikasi.md.</li></ul>
+      <p class="foot">Docker tidak tersedia: jalur Testcontainers terhambat; suite yang sama dijalankan pada PostgreSQL uji portabel terpisah, tanpa skip. Rincian: verifikasi.md.</p>
+    </section>
+    <section class="slide" aria-label="Tindak lanjut kelompok">
+      <p class="kicker">Batas dan kesiapan pengumpulan</p><h2>Lengkapi pekerjaan kelompok<br>yang memerlukan manusia.</h2>
+      <div class="grid"><div class="box"><h3>Tersedia</h3><p>Source alur inti dan GUI, tes, class diagram, matriks rubrik, narasi PBO/SOLID, bahan slide dan naskah demo.</p><h3>Masih rencana produk</h3><p>Upload/lampiran, saran kecocokan, filter waktu, update umum laporan, daftar lokasi/unit resmi, deployment.</p></div><div class="box"><h3>Perlu anggota kelompok</h3><ul><li>Isi nama/NIM dan kontribusi aktual.</li><li>Semua anggota memahami seluruh source.</li><li>Finalisasi laporan/slide dan rekam demo bersama.</li><li>Unggah source, laporan, slide dan video melalui LeADS.</li></ul></div></div>
+      <p class="note">Tenggat: <strong>18 Desember 2026 pukul 23.59 WIB</strong>. Jumlah halaman/slide, durasi video, versi JDK dan fitur AI tidak ditetapkan pada butir naskah yang diberikan.</p><p class="foot">Bahan ini belum merupakan bukti video/keterlibatan anggota. Rubrik dan nilai akhir tetap dinilai dosen.</p>
+    </section>
+  </main>
+  <nav aria-label="Navigasi slide"><button id="previous">Sebelumnya</button><span id="counter" aria-live="polite"></span><button id="next">Berikutnya</button><button id="print">Cetak / PDF</button></nav>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let index = Math.min(slides.length - 1, Math.max(0, Number(location.hash.slice(1)) - 1 || 0));
+    function show(next) {
+      index = Math.max(0, Math.min(slides.length - 1, next));
+      slides.forEach((slide, i) => { slide.classList.toggle('current', i === index); slide.setAttribute('aria-hidden', String(i !== index)); });
+      document.getElementById('counter').textContent = `${index + 1} / ${slides.length}`;
+      document.getElementById('previous').disabled = index === 0;
+      document.getElementById('next').disabled = index === slides.length - 1;
+      history.replaceState(null, '', `#${index + 1}`);
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('previous').onclick = () => show(index - 1);
+    document.getElementById('next').onclick = () => show(index + 1);
+    document.getElementById('print').onclick = () => window.print();
+    document.addEventListener('keydown', event => {
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(index + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(index - 1); }
+      if (event.key === 'Home') show(0);
+      if (event.key === 'End') show(slides.length - 1);
+    });
+    show(index);
+  </script>
+</body>
+</html>

@@ -13,5 +13,6 @@ public record BuatLaporanRequest(
         @NotBlank @Size(max = 120) String kampus,
         @NotBlank @Size(max = 120) String area,
         @NotBlank @Size(max = 500) String detailLokasi,
-        @NotNull @PastOrPresent LocalDateTime waktuKejadian) {
+        // Aturan tidak boleh di masa depan diperiksa Laporan dengan zona Asia/Jakarta.
+        @NotNull LocalDateTime waktuKejadian) {
 }

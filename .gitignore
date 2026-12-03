@@ -7,3 +7,14 @@ target/
 .env
 .env.*
 !.env.example
+
+# Dependensi frontend dan alat/data verifikasi lokal (bukan source UAS).
+node_modules/
+dist/
+playwright-report/
+test-results/
+.local/
+.vercel/
+# JDK portabel dan inventaris lokal bukan source aplikasi.
+/oracleJdk-27/
+/struktur_project.txt

@@ -5,14 +5,29 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
 
 public interface LaporanRepository extends JpaRepository<Laporan, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select l from Laporan l where l.id = :id")
+    Optional<Laporan> kunci(@Param("id") Long id);
+
+    Page<Laporan> findByPelaporId(Long pelaporId, Pageable pageable);
+    Page<Laporan> findByJenisAndStatus(JenisLaporan jenis, StatusLaporan status, Pageable pageable);
+    Page<Laporan> findByJenis(JenisLaporan jenis, Pageable pageable);
+
     @Query("""
         select l from Laporan l join l.barang b
-        where (:jenis is null or l.jenis = :jenis)
+        where l.jenis = coalesce(:jenis, l.jenis)
+          and type(b) = coalesce(:tipeBarang, type(b))
           and (:kataKunci = '' or lower(b.nama) like lower(concat('%', :kataKunci, '%'))
                or lower(b.deskripsiPublik) like lower(concat('%', :kataKunci, '%')))
+          and (:kampus = '' or locate(lower(:kampus), lower(l.kampus)) > 0)
+          and (:area = '' or locate(lower(:area), lower(l.area)) > 0)
         """)
     Page<Laporan> cari(@Param("jenis") JenisLaporan jenis,
-                       @Param("kataKunci") String kataKunci, Pageable pageable);
+                       @Param("tipeBarang") Class<? extends Barang> tipeBarang,
+                       @Param("kataKunci") String kataKunci, @Param("kampus") String kampus,
+                       @Param("area") String area, Pageable pageable);
 }

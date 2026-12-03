@@ -2,6 +2,7 @@ package id.ac.upnvj.foundly.service;
 
 import id.ac.upnvj.foundly.dto.*;
 import id.ac.upnvj.foundly.exception.EmailSudahTerdaftarException;
+import id.ac.upnvj.foundly.exception.AkunTidakAktifException;
 import id.ac.upnvj.foundly.model.Pengguna;
 import id.ac.upnvj.foundly.repository.PenggunaRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -17,6 +18,13 @@ public class PenggunaService {
     public PenggunaService(PenggunaRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional(readOnly = true)
+    public PenggunaResponse akunAktif(Long id) {
+        Pengguna pengguna = repository.findByIdAndAktifTrue(id)
+                .orElseThrow(AkunTidakAktifException::new);
+        return PenggunaResponse.dari(pengguna);
     }
 
     @Transactional

@@ -63,6 +63,6 @@ public class AuthController {
 
     @GetMapping("/me")
     public PenggunaResponse akunAktif(@AuthenticationPrincipal FoundlyUserPrincipal principal) {
-        return new PenggunaResponse(principal.id(), principal.nama(), principal.email(), principal.peran());
+        return penggunaService.akunAktif(principal.id());
     }
 }

@@ -2,9 +2,40 @@
 
 Dokumen ini adalah rancangan database target untuk fitur inti Foundly. Rancangan
 difinalisasi pada 6 November 2026 sebagai acuan migrasi Flyway dan entity JPA
-berikutnya. Implementasi database saat ini sudah berada pada V2: tabel `pengguna`,
-`barang`, dan `laporan` beserta kepemilikan laporan sudah tersedia. Tabel target lain
-di diagram belum berarti sudah dibuat di MySQL.
+berikutnya. Pada 21 November 2026 implementasi mencapai **V3**: `pengguna`, `barang`,
+`laporan`, `klaim`, `bukti_klaim`, dan `penyerahan` sudah dibuat serta diuji pada
+MySQL 8.4.13. `lampiran_laporan` dan `saran_kecocokan` **masih target**, bukan tabel
+yang sudah ada. Diagram lengkap di bawah tetap merupakan ERD target; lihat peta
+implementasi berikut dan [class diagram aktual](uas/class-diagram.md).
+
+Sejak 3 Desember 2026, skema aktif berpindah ke PostgreSQL 18 melalui SQL baru di
+`backend/src/main/resources/db/postgresql/`. Enam tabel, relasi, batas panjang,
+status dan privasi tetap sama. SQL MySQL lama tidak diedit; data MySQL belum
+diimpor ke PostgreSQL. Hasil 21 November di atas adalah bukti historis.
+
+## Peta implementasi V3 dan penyesuaian target
+
+| Bagian target | Keadaan aktual | Alasan/perbedaan |
+| --- | --- | --- |
+| pengguna, barang, laporan | V1/V2 tetap utuh; V3 memperluas laporan | Metadata penerimaan (`penerima_penitipan_id`, `diterima_at`, `lokasi_penitipan`) disimpan pada laporan, hanya DTO petugas |
+| klaim | V3 tersedia | `diajukan_at` sebagai waktu pembuatan, `updated_at`, `diperiksa_at`, version; tidak menggandakan created_at |
+| bukti_klaim | V3 tersedia, **teks saja** | keterangan dan created_at; kolom tipe/lokasi_file ditunda sampai upload dibuat. Min. satu/maks. lima bukti dijaga domain dan DTO, bukan CHECK lintas tabel |
+| penyerahan | V3 tersedia | waktu_penyerahan sebagai waktu pencatatan server, catatan, petugas; tidak menggandakan created_at |
+| barang.created_at/updated_at pada target | Belum ditambahkan | V1 barang dipertahankan; belum ada update barang umum |
+| lampiran_laporan, saran_kecocokan | Belum tersedia | Tetap roadmap; bukan kebutuhan eksplisit rubrik inti |
+
+Migrasi `V3__alur_klaim_dan_penyerahan.sql` mengganti `chk_status_awal` V1 dengan
+CHECK pasangan jenis/status lebih luas, tanpa mengedit V1/V2 atau menghapus data
+lama. Pada PostgreSQL, partial unique index mencegah dua klaim DISETUJUI/SELESAI per temuan dan
+klaim aktif duplikat per pengaju. Service mengunci temuan (`PESSIMISTIC_WRITE`)
+lebih dahulu, kemudian kehilangan opsional; `@Version` melindungi state lama.
+Penyerahan dan penutupan terkait berada dalam satu transaksi.
+
+Seluruh transisi **klaim** pada bagian alur status diimplementasikan. Transisi
+**laporan** yang dipakai: penitipan, menunggu penyerahan, pembukaan kembali setelah
+pembatalan persetujuan, serta penyelesaian akibat penyerahan. Endpoint menutup atau
+membatalkan laporan secara mandiri masih rencana; keberadaan nilai DIBATALKAN pada
+CHECK/enum bukan bukti endpoint tersedia.
 
 ## Batas rancangan
 
@@ -20,7 +51,7 @@ di diagram belum berarti sudah dibuat di MySQL.
 - Pengguna dapat membantu melalui `saran_kecocokan`. Saran menghubungkan satu laporan
   kehilangan dengan satu laporan penemuan, tetapi bukan klaim atau keputusan pemilik.
 - Database menyimpan metadata lampiran. Lokasi penyimpanan file fisik ditentukan
-  saat fitur unggah dibuat; file tidak disimpan sebagai BLOB di MySQL.
+  saat fitur unggah dibuat; file fisik tidak disimpan di database.
 - GPS, peta, radius, chat, AI generatif, notifikasi eksternal, dan riwayat audit per perubahan
   status berada di luar ERD inti ini.
 
@@ -51,8 +82,8 @@ erDiagram
         varchar password_hash
         enum peran
         boolean aktif
-        datetime created_at
-        datetime updated_at
+        timestamp created_at
+        timestamp updated_at
     }
 
     BARANG {
@@ -61,8 +92,8 @@ erDiagram
         varchar nama
         text deskripsi_publik
         text ciri_privat
-        datetime created_at
-        datetime updated_at
+        timestamp created_at
+        timestamp updated_at
     }
 
     LAPORAN {
@@ -74,7 +105,7 @@ erDiagram
         varchar kampus
         varchar area
         varchar detail_lokasi
-        datetime waktu_kejadian
+        timestamp waktu_kejadian
         bigint version
     }
 
@@ -85,7 +116,7 @@ erDiagram
         varchar nama_file
         varchar lokasi_file
         varchar mime_type
-        datetime created_at
+        timestamp created_at
     }
 
     SARAN_KECOCOKAN {
@@ -95,8 +126,8 @@ erDiagram
         bigint laporan_temuan_id FK
         enum sumber
         enum status
-        datetime created_at
-        datetime updated_at
+        timestamp created_at
+        timestamp updated_at
     }
 
     KLAIM {
@@ -107,8 +138,8 @@ erDiagram
         bigint petugas_id FK
         enum status
         text alasan_keputusan
-        datetime diajukan_at
-        datetime diperiksa_at
+        timestamp diajukan_at
+        timestamp diperiksa_at
         bigint version
     }
 
@@ -118,16 +149,16 @@ erDiagram
         enum tipe
         text keterangan
         varchar lokasi_file
-        datetime created_at
+        timestamp created_at
     }
 
     PENYERAHAN {
         bigint id PK
         bigint klaim_id FK, UK
         bigint petugas_id FK
-        datetime waktu_penyerahan
+        timestamp waktu_penyerahan
         text catatan
-        datetime created_at
+        timestamp created_at
     }
 ```
 
@@ -348,8 +379,11 @@ langsung sebagai response JSON.
 
 ## Urutan implementasi database
 
-Migrasi yang sudah diterapkan tidak diubah. V1 dan V2 telah dibuat; nomor dan isi
-migrasi setelahnya bersifat rencana sampai file SQL-nya dibuat.
+Migrasi yang sudah diterapkan tidak diubah. Urutan **rencana awal** berikut
+dipertahankan sebagai konteks. Prioritas UAS 21 November mendahulukan alur inti:
+V3 yang benar-benar dibuat menggabungkan status, penitipan, klaim/bukti teks dan
+penyerahan. Tidak ada file V4/V5/V6 saat ini. Nomor migrasi fitur pendukung baru
+ditetapkan ketika fiturnya diimplementasikan.
 
 1. **V2 — pengguna dan kepemilikan laporan (selesai):** membuat `pengguna`, menambahkan
    `pelapor_id`, timestamp, dan version. Laporan V1 lama dipertahankan melalui akun

@@ -7,9 +7,29 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail aksesDitolak(AccessDeniedException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+    @ExceptionHandler(KonflikProsesException.class)
+    public ProblemDetail konflikProses(KonflikProsesException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+    @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
+    public ProblemDetail konflikDatabase(Exception exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Data sudah berubah atau proses berbenturan. Muat ulang dan periksa status terbaru.");
+    }
+    @ExceptionHandler(DataTidakDitemukanException.class)
+    public ProblemDetail dataTidakDitemukan(DataTidakDitemukanException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail loginGagal(AuthenticationException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Email atau password salah.");
@@ -28,7 +48,7 @@ public class ApiExceptionHandler {
     }
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail validasi(MethodArgumentNotValidException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Periksa kembali data laporan.");
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Periksa kembali data yang diisi.");
         problem.setProperty("errors", exception.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage()).toList());
         return problem;
