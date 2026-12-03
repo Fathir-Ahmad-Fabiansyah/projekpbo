@@ -14,7 +14,9 @@ Alur inti UAS sudah tersedia: registrasi/login/logout session cookie, laporan da
 pencarian, penerimaan penitipan oleh petugas, klaim berbukti teks, pemeriksaan,
 persetujuan/penolakan, serta penyerahan dan riwayat. React memanggil backend Java;
 data disimpan pada PostgreSQL melalui JPA dan Flyway V1–V3. Ciri privat, bukti klaim,
-dan identitas pelapor tidak masuk response publik. Ini aplikasi lokal, belum deployment.
+dan identitas pelapor tidak masuk response publik. Backend dan PostgreSQL kini
+Online di Railway; health API publik sudah menghasilkan UP. Web Vercel dan
+pengujian alur cloud masih dikerjakan.
 
 `TARGET_GUI = WEB_FINAL`: pengguna menyampaikan dosen mengizinkan web sebagai
 penyesuaian naskah desktop. Tidak ada bukti izin tertulis yang dibuat-buat. Java 21
@@ -30,7 +32,7 @@ Lihat [bukti desktop](docs/uas/bukti/figma/07-beranda-desktop.png),
 atau demo Windows terisolasi tanpa Docker. `.env` lama tidak diubah; MariaDB XAMPP
 bukan database verifikasi V3. Materi UAS:
 
-- [Integrasi GitHub → Render + Vercel](docs/uas/deploy-render-vercel.md): konfigurasi tersedia, layanan cloud belum dibuat; tampilan memakai React yang sudah ada.
+- [Integrasi GitHub → Railway/Render + Vercel](docs/uas/deploy-render-vercel.md): backend Railway Online; konfigurasi Vercel tersedia, web belum dipublikasikan. Tampilan memakai React yang sudah ada.
 
 - [Matriks rubrik dan bukti](docs/uas/matriks-kepatuhan.md)
 - [Laporan UAS](docs/uas/laporan-uas.md) dan [class diagram implementasi](docs/uas/class-diagram.md)

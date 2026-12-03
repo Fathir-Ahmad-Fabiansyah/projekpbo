@@ -22,7 +22,7 @@ Instruksi konteks awal pengguna: pekerjaan berada dalam proyek yang lebih luas b
 - Akses database: Spring Data JPA (sudah digunakan sejak V1).
 - API dapat diuji dengan Postman sebelum dihubungkan ke frontend.
 - Autentikasi menggunakan Spring Security session cookie, BCrypt, CSRF protection, dan CORS ber-credential untuk React. Implementasi V2 beserta panduan uji ada di `docs/tahap-2-autentikasi.md`.
-- Permintaan lama hanya menyimpan konteks telah diperluas oleh instruksi implementasi UAS pada 21 November 2026. Pada 3 Desember pengguna mengizinkan integrasi hosting dan secara eksplisit meminta seluruh source dimasukkan ke `Fathir-Ahmad-Fabiansyah/projekpbo` di GitHub. Commit/push ke repository tersebut kini diizinkan; source/perubahan lokal tetap dipertahankan. Akses akun Render/Vercel masih perlu dihubungkan sebelum deployment cloud dapat dilaksanakan.
+- Permintaan lama hanya menyimpan konteks telah diperluas oleh instruksi implementasi UAS pada 21 November 2026. Pada 3 Desember pengguna mengizinkan integrasi hosting dan secara eksplisit meminta seluruh source dimasukkan ke `Fathir-Ahmad-Fabiansyah/projekpbo` di GitHub. Commit/push ke repository tersebut kini diizinkan; source/perubahan lokal tetap dipertahankan. Pengguna kemudian menjalankan backend dan PostgreSQL di Railway setelah Render meminta verifikasi kartu. Setting akun hosting dikerjakan pengguna melalui dashboard; akses langsung Railway/Vercel dari Codex belum terhubung.
 
 ## Lokasi dan radius
 
@@ -91,7 +91,7 @@ Setiap konsep perlu dapat dipetakan ke file, method, dan skenario demonstrasi. H
 
 SQL/data MySQL lama dipertahankan. Database aktif sejak 3 Desember adalah PostgreSQL 18 dengan migrasi V1/V2/V3 terpisah; data MySQL belum diimpor. Alur inti UAS tetap mencakup penitipan, klaim berbukti teks, pemeriksaan/keputusan, pembatalan, penyerahan atomik dan riwayat. Java 21, domain PBO, kontrak API serta React + CSS dipertahankan. Pengujian PostgreSQL lulus 58 backend, 4 API client dan 7 browser. Panduan aktif ada di `docs/uas/` dan README; dokumen tahap 1/2 adalah sejarah tahapan.
 
-Berikutnya yang belum selesai: nama/NIM dan kontribusi aktual anggota, finalisasi laporan/slide kelompok, rekaman presentasi seluruh anggota dan pengumpulan LeADS. Rencana produk upload/lampiran, saran komunitas/strategi pencocokan, filter waktu, update umum laporan, daftar lokasi resmi, unit penitipan resmi, serta deployment tetap belum diimplementasikan. Nomor migrasi lanjutan mengikuti nomor terakhir yang tersedia saat pekerjaan dimulai, bukan memaksakan urutan V4–V6 rencana lama.
+Berikutnya yang belum selesai: nama/NIM dan kontribusi aktual anggota, finalisasi laporan/slide kelompok, rekaman presentasi seluruh anggota dan pengumpulan LeADS. Rencana produk upload/lampiran, saran komunitas/strategi pencocokan, filter waktu, update umum laporan, daftar lokasi resmi, dan unit penitipan resmi tetap belum diimplementasikan. Backend/database Railway sudah ditampilkan Online pada screenshot pengguna; integrasi web Vercel dan pengujian alur cloud belum selesai. Nomor migrasi lanjutan mengikuti nomor terakhir yang tersedia saat pekerjaan dimulai, bukan memaksakan urutan V4–V6 rencana lama.
 
 ## Cara kerja yang diminta pengguna
 
@@ -118,6 +118,15 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - ERD target sudah dibuat di `docs/erd.md`. Diagram class konseptual masih berada di percakapan dan belum memiliki file final tersendiri.
 
 ## Riwayat perubahan
+
+### 3 Desember 2026 — Backend Railway Online dan penyesuaian Vercel
+
+- Pengguna beralih dari Render karena alur akunnya meminta kartu; memilih trial Railway dengan kredit US$5/maksimal 30 hari. Neon sempat direkomendasikan sebagai opsi, tetapi screenshot aktual menunjukkan PostgreSQL `foundly-db` dan `foundly-api` berada pada project Railway yang sama. Database tersebut dipertahankan, tidak membuat database pengganti. Batas kredit/trial bukan jaminan layanan gratis selalu aktif.
+- Build pertama memakai Railpack pada root repository. Setelah pengguna mengatur Root Directory `/backend`, build Docker Java 21 lulus. Log startup kemudian membuktikan kegagalan `Connection to localhost:5432 refused` pada profile `render`; instruksi perbaikan memakai `SPRING_DATASOURCE_URL`, username dan password yang merujuk `foundly-db.PG*`, ditambah `FRONTEND_ORIGIN` sementara ke domain API. Nama profile lama dipertahankan karena konfigurasi datasource dapat ditimpa environment.
+- Pengguna melaporkan menimpa seluruh RAW Editor dengan empat variabel tersebut. Screenshot sesudahnya menunjukkan backend dan database Online. Daftar variabel lama tidak tersedia; tidak mengarang pemulihannya atau menimpa ulang konfigurasi yang sudah bekerja. Tidak menghapus data, mengubah Java, domain, migrasi atau role akun. Google Login masih pembahasan, belum diterapkan.
+- Untuk permintaan melanjutkan ke Vercel, `frontend/vercel.ts` kini menerima origin HTTPS `*.up.railway.app` selain Render, tetap menolak kredensial, port, path, query dan fragment. Proxy `/api` satu origin, cookie/session/CSRF, dan tampilan React dipertahankan. Pemeriksaan format, 4 tes API client dan build frontend lulus. Evaluasi konfigurasi Node menerima origin Railway/Render serta menolak tujuh contoh URL tidak valid. Backend/Java tidak diubah dan suite backend tidak diulang untuk perubahan routing frontend ini.
+- GET publik `https://foundly-api-production-520149d3.up.railway.app/api/health` berhasil diverifikasi HTTP 200/status UP dari lingkungan lokal dengan akses jaringan. Katalog `/api/laporan?size=1` menghasilkan HTTP 200 dengan 0 laporan, dan `/api/auth/csrf` menghasilkan HTTP 200 serta cookie FOUNDLY_SESSION HttpOnly/Secure. Nilai cookie/token tidak dicetak; tidak membuat akun/laporan atau mengubah data cloud pada probe ini.
+- Panduan deploy dan README diperbarui untuk jalur Railway yang benar, variable reference PostgreSQL, import Vercel folder `frontend`, environment `FOUNDLY_BACKEND_ORIGIN` dan penggantian `FRONTEND_ORIGIN` setelah domain web tersedia. Penyesuaian source dikirim ke repository GitHub pengguna dalam pekerjaan ini. Belum ada URL Vercel atau klaim integrasi browser cloud lulus. Langkah berikutnya adalah deploy web dan uji login/CSRF melalui domain Vercel aktual.
 
 ### 3 Desember 2026 — Integrasi lokal dan persiapan Render/Vercel, pengiriman GitHub
 

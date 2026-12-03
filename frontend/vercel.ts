@@ -1,14 +1,16 @@
-// URL ini bukan rahasia. Kredensial database hanya disimpan di Render.
+// URL ini bukan rahasia. Kredensial database hanya disimpan di backend.
 const configured = process.env.FOUNDLY_BACKEND_ORIGIN;
 if (!configured) {
   throw new Error(
-    "Isi FOUNDLY_BACKEND_ORIGIN dengan origin HTTPS backend Render.",
+    "Isi FOUNDLY_BACKEND_ORIGIN dengan origin HTTPS backend Railway atau Render.",
   );
 }
 const backend = new URL(configured);
 if (
   backend.protocol !== "https:" ||
-  !backend.hostname.endsWith(".onrender.com") ||
+  ![".onrender.com", ".up.railway.app"].some((suffix) =>
+    backend.hostname.endsWith(suffix),
+  ) ||
   backend.username ||
   backend.password ||
   backend.port ||
@@ -17,7 +19,7 @@ if (
   backend.hash
 ) {
   throw new Error(
-    "FOUNDLY_BACKEND_ORIGIN harus https://nama-layanan.onrender.com tanpa path atau kredensial.",
+    "FOUNDLY_BACKEND_ORIGIN harus origin HTTPS Railway atau Render tanpa path, port, atau kredensial.",
   );
 }
 if (process.env.VITE_API_URL) {

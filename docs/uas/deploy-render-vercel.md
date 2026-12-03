@@ -1,13 +1,17 @@
-# Integrasi GitHub, Render dan Vercel
+# Integrasi GitHub, Railway/Render dan Vercel
 
-Status 3 Desember 2026: integrasi lokal sudah diuji. Konfigurasi cloud tersedia;
-resource Render/Vercel dan URL publik belum dibuat karena akun hosting belum
-terhubung. Frontend tetap React + CSS yang sudah ada; perbaikan tampilan ditunda.
+Status 3 Desember 2026: pengguna memilih Railway setelah Render meminta kartu.
+`foundly-api` dan `foundly-db` ditampilkan Online; endpoint publik
+`https://foundly-api-production-520149d3.up.railway.app/api/health` sudah diperiksa
+dan menghasilkan HTTP 200/status UP. Frontend Vercel belum dipublikasikan.
+Katalog publik juga menghasilkan HTTP 200 (0 laporan); endpoint CSRF HTTP 200
+menyetel cookie session HttpOnly/Secure. Ini belum membuktikan alur login web cloud.
+Frontend tetap React + CSS yang sudah ada; perbaikan tampilan ditunda.
 Java 21, domain PBO, aturan klaim dan kontrak REST dipertahankan.
 
 ## Alur koneksi
 
-Browser → HTTPS domain Vercel → `/api/*` → backend Java Render → PostgreSQL Render.
+Browser → HTTPS domain Vercel → `/api/*` → backend Java Railway → PostgreSQL Railway.
 Browser meminta API pada domain web yang sama. Vercel meneruskan request melalui
 rewrite, sehingga cookie `FOUNDLY_SESSION` tetap terkait domain frontend.
 Cookie tetap HttpOnly, Secure dan SameSite=Lax; CSRF tetap aktif. Bukti/ciri privat
@@ -20,14 +24,66 @@ hanya override pengembangan; hapus variabel itu pada Vercel.
 | Bagian | Konfigurasi |
 | --- | --- |
 | Source bersama | [GitHub projekpbo](https://github.com/Fathir-Ahmad-Fabiansyah/projekpbo) |
-| Render backend + PostgreSQL | [render.yaml](../../render.yaml), kedua resource `plan: free`, Singapore |
+| Railway backend + PostgreSQL (aktif) | Service `foundly-api`, Root Directory `/backend`, dan database `foundly-db`; memakai kredit trial |
+| Render (alternatif awal) | [render.yaml](../../render.yaml), kedua resource `plan: free`, Singapore; tidak dipakai pada akun pengguna |
 | Java 21 di Docker | [Dockerfile](../../backend/Dockerfile), context hanya `backend/`, tanpa `.env`/cache/data |
 | Parameter cloud Java | [application-render.properties](../../backend/src/main/resources/application-render.properties) |
 | Proxy Vercel | [vercel.ts](../../frontend/vercel.ts), dibaca saat konfigurasi deployment |
 | Proxy lokal | [vite.config.js](../../frontend/vite.config.js) |
 | Pemeriksaan GitHub | [verify.yml](../../.github/workflows/verify.yml): backend + Testcontainers, build Docker, pemeriksaan/build frontend |
 
-## Urutan penyambungan akun
+## Jalur aktif: Railway ke Vercel
+
+Build pertama Railway gagal karena membaca root repo. Root Directory `/backend`
+membuat Railway memakai Dockerfile yang benar. Kegagalan berikutnya dibuktikan log
+`Connection to localhost:5432 refused`; backend perlu merujuk service database
+Railway. Konfigurasi yang diberikan pada Variables service **foundly-api**:
+
+```dotenv
+SPRING_DATASOURCE_URL=jdbc:postgresql://${{foundly-db.PGHOST}}:${{foundly-db.PGPORT}}/${{foundly-db.PGDATABASE}}?sslmode=require
+SPRING_DATASOURCE_USERNAME=${{foundly-db.PGUSER}}
+SPRING_DATASOURCE_PASSWORD=${{foundly-db.PGPASSWORD}}
+FRONTEND_ORIGIN=https://${{RAILWAY_PUBLIC_DOMAIN}}
+```
+
+Gunakan format ENV, gabungkan dengan variabel yang sudah ada, atau ubah nilai key
+yang sama. Jangan menghapus variabel lain tanpa memeriksa kebutuhannya. Pengguna
+sempat mengganti seluruh RAW Editor dengan empat baris di atas; backend kemudian
+Online dan health publik UP. Daftar variabel sebelumnya tidak tersedia. Profile
+`render` tetap berasal dari Dockerfile; tiga `SPRING_DATASOURCE_*` menimpa datasource
+profile melalui environment. Nama profile tidak menetapkan layanan hosting.
+Healthcheck Path Railway adalah `/api/health`.
+
+Untuk web Vercel (Hobby):
+
+1. Login dengan GitHub, lalu impor `Fathir-Ahmad-Fabiansyah/projekpbo` pada branch
+   `main`. Pilih Root Directory **frontend** dan Framework Preset **Vite**.
+2. Gunakan Install Command `npm ci`, Build Command `npm run build` dan Output
+   Directory `dist`. Node 24 sudah dipakai pada verifikasi GitHub sebelumnya.
+3. Tambahkan environment **FOUNDLY_BACKEND_ORIGIN** dengan nilai:
+
+   ```text
+   https://foundly-api-production-520149d3.up.railway.app
+   ```
+
+   Jangan tambahkan `/api`. Hapus `VITE_API_URL` bila ada. Kredensial PostgreSQL
+   hanya berada pada Railway; tidak dimasukkan ke Vercel/React.
+4. Deploy. Setelah domain Production Vercel tersedia, ubah **hanya** nilai
+   `FRONTEND_ORIGIN` di Variables **foundly-api** menjadi origin HTTPS web Vercel
+   tersebut, tanpa path atau garis miring akhir. Deploy perubahan backend.
+   Nilai domain API sebelumnya bersifat sementara untuk tahap backend.
+5. Uji web dan jalankan `npm run test:cloud` menggunakan domain Vercel aktual.
+   Login/CSRF belum boleh diklaim lulus sebelum langkah ini benar-benar diuji.
+
+`frontend/vercel.ts` menerima origin HTTPS Railway `*.up.railway.app` dan Render
+`*.onrender.com`. Ia tetap menolak port, path, query, fragment dan kredensial.
+Untuk screenshot/provider lain yang berbeda domain, jangan mengarang URL.
+
+Railway trial memakai kredit US$5, maksimal 30 hari atau sampai kredit habis.
+Ini bukan jaminan server aktif sebulan penuh. Tetap pada Trial/Free sesuai pilihan
+pengguna; tidak mengaktifkan paket berbayar. Lihat [ketentuan Railway](https://docs.railway.com/pricing/free-plan).
+
+## Alternatif awal: Render ke Vercel
 
 1. Hubungkan akun Render dan Vercel (Hobby) ke repository GitHub di atas. Pilih project
    Vercel dengan Root Directory **frontend** dan catat domain Production yang
@@ -59,7 +115,7 @@ baru. Flyway membuat skema; tidak perlu mengimpor SQL secara manual.
 
 Registrasi publik selalu membuat `PENGGUNA`. Untuk petugas, jalankan sekali:
 
-1. Di environment backend Render, ubah `SPRING_PROFILES_ACTIVE` sementara menjadi
+1. Di environment backend, ubah `SPRING_PROFILES_ACTIVE` sementara menjadi
    `render,bootstrap-petugas`. Tambahkan `FOUNDLY_BOOTSTRAP_EMAIL`,
    `FOUNDLY_BOOTSTRAP_NAMA`, dan `FOUNDLY_BOOTSTRAP_PASSWORD` (12–64 karakter).
    Masukkan nilainya di dashboard, bukan source atau chat.
@@ -97,7 +153,7 @@ build image Docker, pemeriksaan format, 4 tes API client dan build frontend.
 Jalur rewrite Vercel dan layanan Render sebenarnya tetap perlu diuji setelah
 akun hosting terhubung.
 
-## Batas layanan gratis
+## Batas layanan gratis Render (alternatif)
 
 Render Free Postgres berlaku **30 hari sejak dibuat**. Backend Free dapat tidur
 setelah 15 menit tanpa trafik dan membutuhkan waktu bangun; jangan menganggapnya
