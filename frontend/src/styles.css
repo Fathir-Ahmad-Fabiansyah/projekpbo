@@ -58,6 +58,134 @@
 .google-signin {
   margin: 1.25rem 0;
 }
+.users-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.users-heading p {
+  margin-bottom: 0;
+}
+.users-search {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.users-search > .field {
+  flex: 1;
+  margin: 0;
+}
+.users-search > button {
+  flex-shrink: 0;
+}
+.users-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.users-filters > .field {
+  min-width: 190px;
+  margin: 0;
+}
+.users-filters > .text-button {
+  margin-bottom: 10px;
+}
+.users-count {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.users-table {
+  width: 100%;
+}
+.staff-users .users-table th {
+  font-size: 0.75rem;
+}
+.staff-users .users-table td {
+  white-space: normal;
+  vertical-align: top;
+  font-size: 0.875rem;
+}
+.staff-users .users-table td:first-child {
+  width: auto;
+  overflow-wrap: anywhere;
+}
+.users-table .user-email {
+  overflow-wrap: anywhere;
+}
+.user-status {
+  display: inline-block;
+  font-size: 0.8125rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.user-active {
+  background: #e5edde;
+  color: #375133;
+}
+.user-inactive {
+  background: #eee9e1;
+  color: #65543e;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 700px) {
+  .users-heading {
+    display: block;
+  }
+  .users-heading > button {
+    margin-top: 16px;
+  }
+  .users-search {
+    display: block;
+  }
+  .users-search > button {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .users-filters {
+    gap: 14px;
+  }
+  .users-filters > .field {
+    min-width: 0;
+    flex: 1 1 140px;
+  }
+  .users-table td:last-child {
+    text-align: left;
+  }
+  .users-table td {
+    font-size: 0.875rem;
+  }
+  .users-table td:first-child {
+    overflow-wrap: anywhere;
+  }
+  .staff-users .users-table td[data-label]:before {
+    font-size: 0.75rem;
+    min-width: 83px;
+    flex-shrink: 0;
+  }
+  .users-table .user-email {
+    word-break: break-word;
+  }
+  .staff-users .pagination {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
 .google-button {
   min-height: 44px;
   width: 100%;

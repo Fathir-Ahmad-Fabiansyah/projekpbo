@@ -20,6 +20,18 @@ public class PetugasController {
         this.klaimService = klaimService;
     }
 
+    @GetMapping("/pengguna")
+    public ResponseEntity<HalamanResponse<PetugasPenggunaResponse>> pengguna(
+            @AuthenticationPrincipal FoundlyUserPrincipal principal,
+            @RequestParam(defaultValue = "") @Size(max = 255) String kataKunci,
+            @RequestParam(defaultValue = "semua") @Pattern(regexp = "semua|aktif|nonaktif") String status,
+            @RequestParam(defaultValue = "semua") @Pattern(regexp = "semua|terhubung|belum") String google,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(petugasService.pengguna(principal.id(), kataKunci, status, google, page, size));
+    }
+
     @GetMapping("/laporan")
     public HalamanResponse<PetugasLaporanResponse> laporan(@AuthenticationPrincipal FoundlyUserPrincipal principal,
             @RequestParam(required = false) StatusLaporan status,

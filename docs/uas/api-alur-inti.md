@@ -17,6 +17,7 @@ Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/
 | GET `/api/laporan/{id}` | Publik | Data publik dan panduan subclass |
 | POST `/api/laporan` | Login | Membuat laporan dan barang dengan status awal domain |
 | GET `/api/akun/laporan` | Login | Hanya laporan milik sendiri |
+| GET `/api/petugas/pengguna` | Petugas aktif | Daftar akun privat; pencarian nama/email, filter status/Google, paginasi; hanya baca |
 | GET `/api/petugas/laporan?status=...` | Petugas | Antrean temuan dengan DTO privat |
 | GET `/api/petugas/laporan/{id}` | Petugas | Ciri privat, pelapor, dan penitipan untuk pemeriksaan |
 | POST `/api/petugas/laporan/{id}/terima` | Petugas | Menerima penitipan sehingga TERSEDIA |
@@ -37,6 +38,13 @@ Constructor domain juga menjaga panjang data: nama barang/pengguna serta kampus/
 Waktu kejadian yang melebihi waktu sekarang ditolak oleh constructor `Laporan` dengan zona `Asia/Jakarta`, termasuk bila server berjalan dalam UTC. DTO memeriksa kehadiran dan format waktu; aturan waktu bisnis tidak lagi bergantung pada zona default validator. Input masa depan tetap mendapat 400 tanpa menyimpan barang/laporan.
 
 GET `/api/auth/me` tidak mengubah authority yang tersimpan di session. Bila role diubah secara administratif, login ulang diperlukan untuk memperoleh authority baru. Service privat tetap memeriksa role/keaktifan terkini sehingga pencabutan akses tidak menunggu login ulang. Tidak ada endpoint publik untuk mengubah role atau mengaktifkan akun.
+
+Daftar pengguna mengembalikan id, nama, email, peran, terdaftarAt, aktif dan
+googleTerhubung, tanpa password hash/subject Google, dengan Cache-Control no-store.
+Parameter kataKunci maksimal 255 karakter; status=semua|aktif|nonaktif dan
+google=semua|terhubung|belum. Default page=0/size=20, maksimum size=100, urut ID
+menurun. UI Petugas → Pengguna memakai size=10. Rincian:
+[daftar pengguna Petugas](../pengguna-petugas.md).
 
 Contoh penerimaan:
 

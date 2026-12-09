@@ -4,6 +4,7 @@ import id.ac.upnvj.foundly.dto.*;
 import id.ac.upnvj.foundly.exception.LaporanTidakDitemukanException;
 import id.ac.upnvj.foundly.model.*;
 import id.ac.upnvj.foundly.repository.LaporanRepository;
+import id.ac.upnvj.foundly.repository.PenggunaRepository;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +14,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class PetugasService {
     private final LaporanRepository laporanRepository;
     private final AksesAkunService akses;
-    public PetugasService(LaporanRepository laporanRepository, AksesAkunService akses) {
+    private final PenggunaRepository penggunaRepository;
+    public PetugasService(LaporanRepository laporanRepository, AksesAkunService akses,
+                          PenggunaRepository penggunaRepository) {
         this.laporanRepository = laporanRepository;
         this.akses = akses;
+        this.penggunaRepository = penggunaRepository;
+    }
+
+    public HalamanResponse<PetugasPenggunaResponse> pengguna(Long aktorId, String kataKunci,
+                                                            String status, String google, int page, int size) {
+        akses.petugas(aktorId);
+        return HalamanResponse.dari(penggunaRepository.cariUntukPetugas(kataKunci.trim(), status, google,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))));
     }
 
     public HalamanResponse<PetugasLaporanResponse> daftar(Long aktorId, StatusLaporan status, int page, int size) {

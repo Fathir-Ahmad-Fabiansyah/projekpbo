@@ -1,5 +1,21 @@
 # Verifikasi aktual Foundly
 
+## Daftar pengguna Petugas — 9 Desember 2026
+
+**86 tes Java lulus, 0 failure/error/skipped**, Java 21 dan PostgreSQL uji terisolasi
+port 15439. Lima tes baru memeriksa akses Petugas aktif, role yang dicabut,
+registrasi nyata, response tanpa hash/subject Google, pencarian/filter/paginasi,
+dan parameter tidak valid. Tidak ada migration baru.
+
+**7 tes API client, format frontend (end-of-line auto), dan build Vite lulus.**
+Tujuh alur browser lama dan enam UI Google lulus; dua skenario direktori lulus
+setelah memperbaiki ekspektasi lowercase email pada tes dan diulang setelah CSS
+final. Desktop/mobile diuji pada lebar 320/390/768/1440 tanpa overflow halaman.
+Seluruh akun baru/database browser adalah fiktif dan lokal.
+
+Belum membaca daftar memakai sesi Petugas produksi. Rincian penggunaan, kontrak,
+serta batas verifikasi: [daftar pengguna Petugas](../pengguna-petugas.md).
+
 ## Google Login — 9 Desember 2026
 
 **81 tes Java lulus, 0 gagal/error/skip**, pada Java 21 dan PostgreSQL uji baru port 15439. Setelah penyempurnaan status linked, **22 tes Google** diulang dan lulus; JAR final terbentuk. Mencakup upgrade V1–V4, signature/issuer/audience/waktu/email/nonce, CSRF, sesi, replay, linking, role, akun nonaktif dan request bersamaan.

@@ -6,10 +6,16 @@ database PostgreSQL 18, dan frontend React + CSS yang terhubung ke API Java.
 
 ## Tahap saat ini
 
+Portal Petugas memiliki tab **Pengguna** untuk melihat akun terdaftar, mencari
+nama/email, memfilter status aktif dan Google terhubung, serta berpindah halaman.
+Akses diperiksa oleh backend; fitur hanya membaca data. Lihat
+[panduan daftar pengguna Petugas](docs/pengguna-petugas.md).
+
 Google Login tersedia di source sejak 9 Desember 2026, dengan migration PostgreSQL V4
 dan tombol GIS React. Default belum aktif sampai OAuth Client ID Web dikonfigurasi.
 Lihat [panduan Google dan hasil uji](docs/google-login.md). Login password dipertahankan;
-source terbaru belum diterapkan/diuji di cloud.
+konfigurasi aktif di Railway dan tombol Google telah dimuat di Vercel. Login
+menggunakan akun Google pribadi belum diamati langsung oleh agen.
 
 Peralihan PostgreSQL diizinkan pengguna pada 3 Desember 2026. Java 21 dan materi
 PBO tetap dipertahankan; hasil pengujian terbaru dicatat di dokumen verifikasi.

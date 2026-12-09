@@ -119,6 +119,14 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 9 Desember 2026 — Daftar akun terdaftar khusus Petugas
+
+- Pemilik meminta fitur admin untuk melihat siapa yang sudah registrasi dan menyetujui penambahan; backend tetap Java 21/Spring Boot, frontend React/CSS, database PostgreSQL. Admin Foundly memakai peran PETUGAS yang sudah ada.
+- Menambahkan GET /api/petugas/pengguna dengan DTO proyeksi nama/email/peran/waktu registrasi/status aktif/Google terhubung, pencarian literal tanpa membedakan kapital, filter gabungan, paginasi tervalidasi dan no-store. Hash password dan subject Google tidak diambil/dikirim. Security filter serta service memeriksa Petugas aktif, termasuk pencabutan role pada sesi lama.
+- Portal Petugas mendapat tab Pengguna, pencarian, filter, reset, muat ulang, keadaan kosong/error, dan 10 akun per halaman. Tabel menjadi kartu pada mobile; tidak menambahkan kontrol perubahan/penghapusan akun. Tidak ada perubahan skema/migration atau konfigurasi cloud.
+- Verifikasi: 86 tes Java/PostgreSQL terisolasi lulus tanpa failure/error/skipped; 7 tes API client, build Vite dan format frontend end-of-line auto lulus. Tujuh browser alur lama dan enam Google UI lulus; dua skenario direktori lulus setelah memperbaiki ekspektasi email lowercase dalam tes dan diulang sesudah CSS final. Lebar 320/390/768/1440 tidak overflow horizontal.
+- Semua fixture/screenshot memakai akun fiktif dan database lokal terpisah. Pembacaan daftar dengan akun Petugas produksi belum diuji. Dokumentasi: docs/pengguna-petugas.md dan docs/uas/api-alur-inti.md; tidak membuat akun/mengubah role produksi.
+
 ### 9 Desember 2026 — Penolakan origin Google Login dan pesan sesi yang keliru
 
 - Pengguna melaporkan Google Login menampilkan Sesi berakhir pada ponsel. Probe browser live dengan token palsu (tidak membuat akun/data) menunjukkan cookie Secure/HttpOnly/Lax tetap sama, GET CSRF 200, POST Google 403 dengan body Invalid CORS request, dan GET me 401. Jadi request ditolak origin sebelum verifikasi Google, bukan bukti cookie sesi hilang.

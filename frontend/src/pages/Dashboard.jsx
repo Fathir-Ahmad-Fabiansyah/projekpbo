@@ -15,6 +15,7 @@ import {
   labels,
 } from "../ui.jsx";
 import { ClaimCard, DepositCard } from "./Workflow.jsx";
+import { StaffUsers } from "./StaffUsers.jsx";
 
 function pageOf(items, page, size = 6) {
   return {
@@ -344,31 +345,39 @@ export function StaffPage() {
   const [version, setVersion] = useState(0);
   const [selectedId, setSelectedId] = useState(null);
   const status = tab === "penitipan" ? depositStatus : claimStatus;
+  const viewingUsers = tab === "pengguna";
   const state = useLoad(
-    `/api/petugas/${tab === "penitipan" ? "laporan" : "klaim"}?size=8&page=${page}${status ? `&status=${status}` : ""}`,
+    viewingUsers
+      ? null
+      : `/api/petugas/${tab === "penitipan" ? "laporan" : "klaim"}?size=8&page=${page}${status ? `&status=${status}` : ""}`,
     version,
   );
   const submitted = useLoad(
-    "/api/petugas/klaim?status=DIAJUKAN&size=1",
+    viewingUsers ? null : "/api/petugas/klaim?status=DIAJUKAN&size=1",
     version,
   );
   const checking = useLoad(
-    "/api/petugas/klaim?status=DALAM_PEMERIKSAAN&size=1",
+    viewingUsers ? null : "/api/petugas/klaim?status=DALAM_PEMERIKSAAN&size=1",
     version,
   );
   const approved = useLoad(
-    "/api/petugas/klaim?status=DISETUJUI&size=1",
+    viewingUsers ? null : "/api/petugas/klaim?status=DISETUJUI&size=1",
     version,
   );
   const available = useLoad(
-    "/api/petugas/laporan?status=TERSEDIA&size=1",
+    viewingUsers ? null : "/api/petugas/laporan?status=TERSEDIA&size=1",
     version,
   );
   const awaiting = useLoad(
-    "/api/petugas/laporan?status=MENUNGGU_PENYERAHAN&size=1",
+    viewingUsers
+      ? null
+      : "/api/petugas/laporan?status=MENUNGGU_PENYERAHAN&size=1",
     version,
   );
-  const handed = useLoad("/api/penyerahan?size=1", version);
+  const handed = useLoad(
+    viewingUsers ? null : "/api/penyerahan?size=1",
+    version,
+  );
   const statuses =
     tab === "penitipan"
       ? ["MENUNGGU_PENITIPAN", "TERSEDIA", "MENUNGGU_PENYERAHAN", "SELESAI"]
@@ -398,24 +407,31 @@ export function StaffPage() {
         eyebrow="PORTAL PETUGAS / PONDOK LABU & LIMO"
         title="Pusat kendali layanan Foundly."
       >
-        Periksa bukti secara privat. Pastikan setiap barang kembali kepada
-        pemilik yang sah.
+        {viewingUsers
+          ? "Lihat akun yang terdaftar, status aktif, dan keterhubungan Google."
+          : "Periksa bukti secara privat. Pastikan setiap barang kembali kepada pemilik yang sah."}
       </PageTitle>
-      <Metrics
-        items={[
-          { label: "Menunggu verifikasi", value: sum(submitted, checking) },
-          { label: "Siap diserahkan", value: total(approved) },
-          { label: "Barang dalam penitipan", value: sum(available, awaiting) },
-          { label: "Penyerahan tercatat", value: total(handed) },
-        ]}
-      />
-      <Notice error={summaryError} />
+      {!viewingUsers && (
+        <Metrics
+          items={[
+            { label: "Menunggu verifikasi", value: sum(submitted, checking) },
+            { label: "Siap diserahkan", value: total(approved) },
+            {
+              label: "Barang dalam penitipan",
+              value: sum(available, awaiting),
+            },
+            { label: "Penyerahan tercatat", value: total(handed) },
+          ]}
+        />
+      )}
+      {!viewingUsers && <Notice error={summaryError} />}
       <div className="staff-toolbar">
         <FilterTabs
           label="Proses petugas"
           values={[
             ["klaim", "Pemeriksaan klaim"],
             ["penitipan", "Penitipan barang"],
+            ["pengguna", "Pengguna"],
           ]}
           selected={tab}
           onSelect={(value) => {
@@ -424,144 +440,150 @@ export function StaffPage() {
             setSelectedId(null);
           }}
         />
-        <Field label="Filter status">
-          <select
-            value={status}
-            onChange={(event) => {
-              (tab === "penitipan" ? setDepositStatus : setClaimStatus)(
-                event.target.value,
-              );
-              setPage(0);
-              setSelectedId(null);
-            }}
-          >
-            <option value="">Semua status</option>
-            {statuses.map((value) => (
-              <option key={value} value={value}>
-                {labels[value]}
-              </option>
-            ))}
-          </select>
-        </Field>
+        {!viewingUsers && (
+          <Field label="Filter status">
+            <select
+              value={status}
+              onChange={(event) => {
+                (tab === "penitipan" ? setDepositStatus : setClaimStatus)(
+                  event.target.value,
+                );
+                setPage(0);
+                setSelectedId(null);
+              }}
+            >
+              <option value="">Semua status</option>
+              {statuses.map((value) => (
+                <option key={value} value={value}>
+                  {labels[value]}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
       </div>
-      <LoadState state={state} emptyTitle="Tidak ada antrean pada status ini">
-        {(data) => {
-          const selected =
-            data.data.find(
-              (item) =>
-                (tab === "penitipan" ? item.laporan.id : item.id) ===
-                selectedId,
-            ) || data.data[0];
-          return (
-            <>
-              <div className="staff-grid">
-                <div>
-                  <section className="panel table-panel">
-                    <h2>
-                      {tab === "penitipan"
-                        ? "Antrean penitipan"
-                        : "Antrean klaim"}
-                    </h2>
-                    <p className="muted">
-                      Pilih satu {tab === "penitipan" ? "laporan" : "klaim"}{" "}
-                      untuk diproses. Urutan terbaru didaftarkan.
-                    </p>
-                    <div className="queue-list">
-                      <div className="queue-head">
-                        <span>
-                          {tab === "penitipan"
-                            ? "LAPORAN / BARANG"
-                            : "KLAIM / BARANG"}
-                        </span>
-                        <span>STATUS</span>
-                      </div>
-                      {data.data.map((item) => {
-                        const report =
-                          tab === "penitipan" ? item.laporan : item.temuan;
-                        const id = tab === "penitipan" ? report.id : item.id;
-                        return (
-                          <button
-                            type="button"
-                            key={id}
-                            className={`queue-row ${id === (tab === "penitipan" ? selected.laporan.id : selected.id) ? "selected" : ""}`}
-                            aria-pressed={
-                              id ===
-                              (tab === "penitipan"
-                                ? selected.laporan.id
-                                : selected.id)
-                            }
-                            onClick={() => setSelectedId(id)}
-                          >
-                            <span>
-                              <strong>#{id}</strong>
-                              <span>{report.namaBarang}</span>
-                              <small>
-                                {dateText(
-                                  tab === "penitipan"
-                                    ? report.waktuKejadian
-                                    : item.diajukanAt,
-                                )}
-                              </small>
-                            </span>
-                            <Badge
-                              status={
-                                tab === "penitipan"
-                                  ? report.status
-                                  : item.status
+      {viewingUsers ? (
+        <StaffUsers />
+      ) : (
+        <LoadState state={state} emptyTitle="Tidak ada antrean pada status ini">
+          {(data) => {
+            const selected =
+              data.data.find(
+                (item) =>
+                  (tab === "penitipan" ? item.laporan.id : item.id) ===
+                  selectedId,
+              ) || data.data[0];
+            return (
+              <>
+                <div className="staff-grid">
+                  <div>
+                    <section className="panel table-panel">
+                      <h2>
+                        {tab === "penitipan"
+                          ? "Antrean penitipan"
+                          : "Antrean klaim"}
+                      </h2>
+                      <p className="muted">
+                        Pilih satu {tab === "penitipan" ? "laporan" : "klaim"}{" "}
+                        untuk diproses. Urutan terbaru didaftarkan.
+                      </p>
+                      <div className="queue-list">
+                        <div className="queue-head">
+                          <span>
+                            {tab === "penitipan"
+                              ? "LAPORAN / BARANG"
+                              : "KLAIM / BARANG"}
+                          </span>
+                          <span>STATUS</span>
+                        </div>
+                        {data.data.map((item) => {
+                          const report =
+                            tab === "penitipan" ? item.laporan : item.temuan;
+                          const id = tab === "penitipan" ? report.id : item.id;
+                          return (
+                            <button
+                              type="button"
+                              key={id}
+                              className={`queue-row ${id === (tab === "penitipan" ? selected.laporan.id : selected.id) ? "selected" : ""}`}
+                              aria-pressed={
+                                id ===
+                                (tab === "penitipan"
+                                  ? selected.laporan.id
+                                  : selected.id)
                               }
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <Pagination
-                      data={data}
-                      onPage={(value) => {
-                        setPage(value);
-                        setSelectedId(null);
-                      }}
-                    />
-                  </section>
-                  <aside className="handover-protocol">
-                    <h2>Sebelum penyerahan fisik</h2>
-                    <ol>
-                      <li>Cocokkan identitas asli dan bukti kepemilikan.</li>
-                      <li>
-                        Pastikan barang dan penerima sesuai klaim yang
-                        disetujui.
-                      </li>
-                      <li>
-                        Catat penyerahan untuk menutup laporan dan klaim
-                        terkait.
-                      </li>
-                    </ol>
-                    <a className="text-link" href="#/riwayat">
-                      Buka riwayat penyerahan
-                    </a>
-                  </aside>
+                              onClick={() => setSelectedId(id)}
+                            >
+                              <span>
+                                <strong>#{id}</strong>
+                                <span>{report.namaBarang}</span>
+                                <small>
+                                  {dateText(
+                                    tab === "penitipan"
+                                      ? report.waktuKejadian
+                                      : item.diajukanAt,
+                                  )}
+                                </small>
+                              </span>
+                              <Badge
+                                status={
+                                  tab === "penitipan"
+                                    ? report.status
+                                    : item.status
+                                }
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <Pagination
+                        data={data}
+                        onPage={(value) => {
+                          setPage(value);
+                          setSelectedId(null);
+                        }}
+                      />
+                    </section>
+                    <aside className="handover-protocol">
+                      <h2>Sebelum penyerahan fisik</h2>
+                      <ol>
+                        <li>Cocokkan identitas asli dan bukti kepemilikan.</li>
+                        <li>
+                          Pastikan barang dan penerima sesuai klaim yang
+                          disetujui.
+                        </li>
+                        <li>
+                          Catat penyerahan untuk menutup laporan dan klaim
+                          terkait.
+                        </li>
+                      </ol>
+                      <a className="text-link" href="#/riwayat">
+                        Buka riwayat penyerahan
+                      </a>
+                    </aside>
+                  </div>
+                  <div className="review-pane">
+                    {tab === "penitipan" ? (
+                      <DepositCard
+                        key={selected.laporan.id}
+                        data={selected}
+                        onChange={refresh}
+                      />
+                    ) : (
+                      <ClaimCard
+                        key={selected.id}
+                        claim={selected}
+                        staff
+                        onChange={refresh}
+                      />
+                    )}
+                  </div>
                 </div>
-                <div className="review-pane">
-                  {tab === "penitipan" ? (
-                    <DepositCard
-                      key={selected.laporan.id}
-                      data={selected}
-                      onChange={refresh}
-                    />
-                  ) : (
-                    <ClaimCard
-                      key={selected.id}
-                      claim={selected}
-                      staff
-                      onChange={refresh}
-                    />
-                  )}
-                </div>
-              </div>
-            </>
-          );
-        }}
-      </LoadState>
-      {(state.error || summaryError) && (
+              </>
+            );
+          }}
+        </LoadState>
+      )}
+      {!viewingUsers && (state.error || summaryError) && (
         <button className="secondary" onClick={refresh}>
           Coba lagi
         </button>
