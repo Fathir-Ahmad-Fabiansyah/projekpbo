@@ -25,6 +25,9 @@ public class Pengguna {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "google_subject", length = 255, unique = true)
+    private String googleSubject;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PeranPengguna peran;
@@ -89,6 +92,17 @@ public class Pengguna {
         return pengguna != null && (this == pengguna || getId() != null && getId().equals(pengguna.getId()));
     }
 
+    public void hubungkanGoogle(String subject) {
+        pastikanAktif();
+        if (subject == null || subject.isBlank() || subject.length() > 255) {
+            throw new IllegalArgumentException("Identitas Google tidak valid.");
+        }
+        if (googleSubject != null && !googleSubject.equals(subject)) {
+            throw new IllegalArgumentException("Akun sudah terhubung ke identitas Google lain.");
+        }
+        googleSubject = subject;
+    }
+
     @PrePersist
     void sebelumSimpan() {
         LocalDateTime sekarang = LocalDateTime.now(ZONA_JAKARTA);
@@ -105,6 +119,7 @@ public class Pengguna {
     public String getNama() { return nama; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
+    public String getGoogleSubject() { return googleSubject; }
     public PeranPengguna getPeran() { return peran; }
     public boolean isAktif() { return aktif; }
 }

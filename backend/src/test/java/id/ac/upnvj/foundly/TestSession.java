@@ -9,10 +9,12 @@ import java.time.Duration;
 class TestSession {
     private static final ObjectMapper JSON = new ObjectMapper();
     private final int port;
-    private final HttpClient client = HttpClient.newBuilder()
-            .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build();
+    private final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
+    private final HttpClient client = HttpClient.newBuilder().cookieHandler(cookies).build();
     private String csrf;
     TestSession(int port) { this.port = port; }
+    String sessionId() { return cookies.getCookieStore().getCookies().stream()
+            .filter(cookie -> cookie.getName().equals("FOUNDLY_SESSION")).findFirst().orElseThrow().getValue(); }
 
     HttpResponse<String> get(String path) throws Exception { return send("GET", path, null, false); }
     HttpResponse<String> post(String path, Object body) throws Exception { return send("POST", path, body, true); }
@@ -25,7 +27,9 @@ class TestSession {
         }
         builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
                 : HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)));
-        return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> result = client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+        if (path.equals("/api/auth/google/login") && result.statusCode() == 200 || path.equals("/api/auth/logout")) csrf = null;
+        return result;
     }
     static JsonNode json(HttpResponse<String> response) { return JSON.readTree(response.body()); }
 }

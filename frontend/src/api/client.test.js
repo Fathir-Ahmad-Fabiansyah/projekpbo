@@ -97,3 +97,42 @@ test("alasan penolakan backend dan error jaringan diteruskan ke tampilan", async
     (error) => error.status === 0 && error.message.includes("menghubungi"),
   );
 });
+
+test("Google login memperbarui CSRF dan 401 Google tidak mengakhiri sesi lewat event", async () => {
+  let tokens = 0,
+    expired = 0;
+  const client = createApiClient({
+    baseUrl: "",
+    onSessionExpired: () => expired++,
+    fetchImpl: async (url) => {
+      if (url.endsWith("/csrf"))
+        return response(200, {
+          headerName: "X-CSRF-TOKEN",
+          token: String(++tokens),
+        });
+      return response(200, { id: 1 });
+    },
+  });
+  await client.request("/api/auth/google/login", {
+    method: "POST",
+    body: { credential: "test" },
+  });
+  await client.request("/api/laporan", { method: "POST", body: {} });
+  assert.equal(tokens, 2);
+  const invalid = createApiClient({
+    baseUrl: "",
+    onSessionExpired: () => expired++,
+    fetchImpl: async (url) =>
+      url.endsWith("/csrf")
+        ? response(200, { headerName: "X-CSRF-TOKEN", token: "t" })
+        : response(401, { detail: "Token Google ditolak." }),
+  });
+  await assert.rejects(
+    invalid.request("/api/auth/google/login", {
+      method: "POST",
+      body: { credential: "invalid" },
+    }),
+    (error) => error.status === 401,
+  );
+  assert.equal(expired, 0);
+});

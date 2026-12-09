@@ -6,6 +6,11 @@ database PostgreSQL 18, dan frontend React + CSS yang terhubung ke API Java.
 
 ## Tahap saat ini
 
+Google Login tersedia di source sejak 9 Desember 2026, dengan migration PostgreSQL V4
+dan tombol GIS React. Default belum aktif sampai OAuth Client ID Web dikonfigurasi.
+Lihat [panduan Google dan hasil uji](docs/google-login.md). Login password dipertahankan;
+source terbaru belum diterapkan/diuji di cloud.
+
 Peralihan PostgreSQL diizinkan pengguna pada 3 Desember 2026. Java 21 dan materi
 PBO tetap dipertahankan; hasil pengujian terbaru dicatat di dokumen verifikasi.
 

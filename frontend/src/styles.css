@@ -55,6 +55,32 @@
   --line: #ddd6cb;
   --radius: 12px;
 }
+.google-signin {
+  margin: 1.25rem 0;
+}
+.google-button {
+  min-height: 44px;
+  width: 100%;
+  max-width: 360px;
+}
+.google-signin[aria-busy="true"] .google-button {
+  opacity: 0.6;
+}
+.google-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.google-divider::before,
+.google-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
 * {
   box-sizing: border-box;
 }

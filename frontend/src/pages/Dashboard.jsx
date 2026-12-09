@@ -50,6 +50,9 @@ export function MyReportsPage() {
         Pantau laporan kehilangan dan penemuan yang Anda kirimkan di lingkungan
         UPNVJ.
       </PageTitle>
+      <p className="field-note">
+        <a href="#/masuk">Pengaturan akun dan hubungkan Google</a>
+      </p>
       <Metrics
         items={[
           {

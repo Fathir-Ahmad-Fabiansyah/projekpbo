@@ -47,7 +47,9 @@ export function createApiClient({
       });
       if (
         response.status === 401 &&
-        !["/api/auth/login", "/api/auth/me"].includes(path)
+        !["/api/auth/login", "/api/auth/google/login", "/api/auth/me"].includes(
+          path,
+        )
       )
         onSessionExpired();
       if (response.status === 403) {
@@ -63,7 +65,13 @@ export function createApiClient({
         }
       }
       const result = await decode(response);
-      if (["/api/auth/login", "/api/auth/logout"].includes(path))
+      if (
+        [
+          "/api/auth/login",
+          "/api/auth/google/login",
+          "/api/auth/logout",
+        ].includes(path)
+      )
         csrf = undefined;
       return result;
     } catch (error) {

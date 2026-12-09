@@ -17,7 +17,7 @@ class MigrasiUpgradeTests extends DatabaseIntegrationTest {
         Flyway.configure().locations("classpath:db/postgresql").dataSource(db.url(), db.username(), db.password()).target("2").load().migrate();
         Flyway latest = Flyway.configure().locations("classpath:db/postgresql").dataSource(db.url(), db.username(), db.password()).load();
         latest.migrate(); latest.validate();
-        assertThat(latest.info().current().getVersion().toString()).isEqualTo("3");
+        assertThat(latest.info().current().getVersion().toString()).isEqualTo("4");
         try (Connection connection = DriverManager.getConnection(db.url(), db.username(), db.password());
              Statement sql = connection.createStatement()) {
             try (ResultSet row = sql.executeQuery("SELECT l.id,l.status,b.nama,p.email,p.aktif FROM laporan l JOIN barang b ON b.id=l.barang_id JOIN pengguna p ON p.id=l.pelapor_id WHERE l.id=1")) {
@@ -27,6 +27,9 @@ class MigrasiUpgradeTests extends DatabaseIntegrationTest {
                 assertThat(row.getBoolean("aktif")).isFalse();
             }
             sql.executeUpdate("INSERT INTO pengguna(nama,email,password_hash,peran) VALUES ('Petugas upgrade','upgrade@uji.local','hash','PETUGAS')");
+            sql.executeUpdate("UPDATE pengguna SET google_subject='subject-upgrade' WHERE id=2");
+            assertThatThrownBy(() -> sql.executeUpdate("UPDATE pengguna SET google_subject='subject-upgrade' WHERE id=1")).isInstanceOf(SQLException.class);
+            assertThatThrownBy(() -> sql.executeUpdate("UPDATE pengguna SET google_subject='' WHERE id=1")).isInstanceOf(SQLException.class);
             sql.executeUpdate("UPDATE laporan SET status='TERSEDIA',penerima_penitipan_id=2,diterima_at=LOCALTIMESTAMP(6),lokasi_penitipan='Lemari' WHERE id=1");
             assertThatThrownBy(() -> sql.executeUpdate("UPDATE laporan SET status='AKTIF' WHERE id=1")).isInstanceOf(SQLException.class);
             assertThatThrownBy(() -> sql.executeUpdate("INSERT INTO bukti_klaim(klaim_id,keterangan,created_at) VALUES (999999,'Bukti',LOCALTIMESTAMP(6))")).isInstanceOf(SQLException.class);

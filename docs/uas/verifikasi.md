@@ -1,5 +1,13 @@
 # Verifikasi aktual Foundly
 
+## Google Login — 9 Desember 2026
+
+**81 tes Java lulus, 0 gagal/error/skip**, pada Java 21 dan PostgreSQL uji baru port 15439. Setelah penyempurnaan status linked, **22 tes Google** diulang dan lulus; JAR final terbentuk. Mencakup upgrade V1–V4, signature/issuer/audience/waktu/email/nonce, CSRF, sesi, replay, linking, role, akun nonaktif dan request bersamaan.
+
+**5 tes API client dan build frontend lulus. 12 skenario Chrome lulus**: tujuh alur lama memakai backend/database nyata dan lima UI Google memakai mock script/provider/API. Format dengan `--end-of-line auto` lulus; npm check default memberi warning EOL pada 12 file baseline Windows, tanpa menulis ulang file di luar fitur.
+
+Belum memakai kredensial Google nyata, menguji popup/consent/origin Cloud Console, V4 Railway, atau deployment source baru. Google default nonaktif sampai dikonfigurasi. Rincian: [Login Google](../google-login.md).
+
 ## Integrasi proxy dan persiapan cloud — 3 Desember 2026
 
 - Backend Java 21/PostgreSQL 18: `clean verify` offline, `user.timezone=UTC`, **58 tes lulus, 0 gagal/error/skip**, 49,974 detik. Log lokal: `.local/integrasi-backend-verify.log`.

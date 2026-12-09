@@ -9,6 +9,9 @@ Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/
 | POST `/api/auth/register` | Publik + CSRF | Membuat PENGGUNA dengan BCrypt, tidak menerima role petugas |
 | POST `/api/auth/login` | Publik + CSRF | Login, rotasi session ID |
 | GET `/api/auth/me` | Login | Mengambil ID dari session, lalu membaca identitas dan peran terkini akun aktif dari database; akun nonaktif mendapat 403 |
+| GET `/api/auth/google/config` | Publik | Client ID publik + nonce terikat sesi; no-store; status linked untuk sesi sendiri |
+| POST `/api/auth/google/login` | Publik + CSRF | Verifikasi Google + nonce, signup PENGGUNA atau login subject; email lama tidak digabung otomatis |
+| POST `/api/auth/google/link` | Login + CSRF | Tautkan Google dengan email sama ke akun sesi; pertahankan ID/password/role |
 | POST `/api/auth/logout` | Login + CSRF | Menghapus session/cookie |
 | GET `/api/laporan` | Publik | Filter jenis/kategori/kataKunci/kampus/area dan page/size |
 | GET `/api/laporan/{id}` | Publik | Data publik dan panduan subclass |

@@ -7,6 +7,7 @@ import org.junit.jupiter.params.provider.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.*;
 
 import java.net.*;
@@ -16,6 +17,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@TestPropertySource(properties = "app.google.enabled=false")
 class FoundlyApplicationTests extends DatabaseIntegrationTest {
 
     @Autowired
@@ -39,6 +41,13 @@ class FoundlyApplicationTests extends DatabaseIntegrationTest {
     void endpointPublikDapatDibacaTanpaLogin() throws Exception {
         assertThat(request("GET", "/api/health", null, false).statusCode()).isEqualTo(200);
         assertThat(request("GET", "/api/laporan", null, false).statusCode()).isEqualTo(200);
+    }
+
+    @Test void googleMatiSecaraDefaultTidakMenggangguLoginLama() throws Exception {
+        var config = request("GET", "/api/auth/google/config", null, false);
+        assertThat(config.statusCode()).isEqualTo(200);
+        assertThat(config.body()).contains("\"enabled\":false");
+        assertThat(request("POST", "/api/auth/google/login", "{\"credential\":\"token-uji\"}", true).statusCode()).isEqualTo(503);
     }
 
     @Test

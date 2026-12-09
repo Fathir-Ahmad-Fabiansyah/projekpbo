@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.*;
 import org.springframework.http.*;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -17,11 +16,14 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.session.*;
 import org.springframework.security.web.context.*;
 import org.springframework.web.cors.*;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.security.web.csrf.*;
 import java.util.List;
 import java.util.Arrays;
 
 @Configuration
 @EnableMethodSecurity
+@EnableConfigurationProperties(GoogleLoginProperties.class)
 public class SecurityConfig {
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -36,6 +38,11 @@ public class SecurityConfig {
     @Bean
     SecurityContextRepository securityContextRepository() {
         return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    CsrfTokenRepository csrfTokenRepository() {
+        return new HttpSessionCsrfTokenRepository();
     }
 
     @Bean
@@ -63,18 +70,19 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                              SecurityContextRepository repository,
+                                             CsrfTokenRepository csrfTokens,
                                              @Qualifier("corsConfigurationSource")
                                              CorsConfigurationSource corsSource) throws Exception {
         http
                 .cors(cors -> cors.configurationSource(corsSource))
-                .csrf(Customizer.withDefaults())
+                .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
                 .securityContext(context -> context.securityContextRepository(repository))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/petugas/**").hasRole("PETUGAS")
-                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/laporan/**", "/api/auth/csrf").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/laporan/**", "/api/auth/csrf", "/api/auth/google/config").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/google/login").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions

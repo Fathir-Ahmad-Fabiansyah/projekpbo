@@ -13,6 +13,11 @@ Sejak 3 Desember 2026, skema aktif berpindah ke PostgreSQL 18 melalui SQL baru d
 status dan privasi tetap sama. SQL MySQL lama tidak diedit; data MySQL belum
 diimpor ke PostgreSQL. Hasil 21 November di atas adalah bukti historis.
 
+Migration PostgreSQL **V4** (9 Desember 2026) menambah `pengguna.google_subject`
+nullable, unique, dan CHECK non-kosong. Google subject adalah identitas stabil,
+bukan pengganti email/role. Upgrade V1–V4 diuji di PostgreSQL lokal terisolasi;
+penerapan Railway belum diuji. Lihat [Login Google](google-login.md).
+
 ## Peta implementasi V3 dan penyesuaian target
 
 | Bagian target | Keadaan aktual | Alasan/perbedaan |
@@ -80,6 +85,7 @@ erDiagram
         varchar nama
         varchar email UK
         varchar password_hash
+        varchar google_subject UK
         enum peran
         boolean aktif
         timestamp created_at
@@ -178,6 +184,7 @@ nilai kolom `jenis` pada baris tujuan.
 | `nama` | wajib, maksimal 120 | Nama yang ditampilkan |
 | `email` | wajib, maksimal 255, unique | Identitas login; dinormalisasi menjadi huruf kecil |
 | `password_hash` | wajib, maksimal 255 | Hanya hash password, tidak pernah password asli |
+| `google_subject` | opsional, maksimal 255, unique bila terisi, tidak boleh kosong | Identitas Google terverifikasi server. Akun Google baru memakai hash password acak yang tidak dibagikan; linking akun lama wajib sesi pemilik |
 | `peran` | wajib | `PENGGUNA` atau `PETUGAS` |
 | `aktif` | wajib, default true | Menonaktifkan akun tanpa menghapus riwayat |
 | `created_at`, `updated_at` | wajib | Waktu pembuatan dan perubahan akun |

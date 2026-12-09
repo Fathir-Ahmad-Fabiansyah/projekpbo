@@ -33,6 +33,7 @@ classDiagram
         -String nama
         -String email
         -String passwordHash
+        -String googleSubject
         -PeranPengguna peran
         -boolean aktif
         +normalisasiEmail(email) String
@@ -40,6 +41,7 @@ classDiagram
         +pastikanAktif()
         +pastikanPetugas()
         +samaDengan(pengguna) boolean
+        +hubungkanGoogle(subject)
     }
     class Laporan {
         -Long id

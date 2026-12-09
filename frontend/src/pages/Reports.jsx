@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { api } from "../api/index.js";
+import { GoogleSignIn } from "../GoogleSignIn.jsx";
 import {
   useAuth,
   useLoad,
@@ -25,6 +26,14 @@ export function AuthPage({ register }) {
   const loginEmail = useRef(null);
   const [busy, setBusy] = useState("");
   const [errors, setErrors] = useState({});
+  function googleSuccess(account) {
+    setUser(account);
+    setFlash(`Selamat datang, ${account.nama}.`);
+    const next = new URLSearchParams(window.location.hash.split("?")[1]).get(
+      "next",
+    );
+    navigate(next?.startsWith("/") && !next.startsWith("//") ? next : "/");
+  }
   async function submit(event, registering) {
     event.preventDefault();
     const key = registering ? "register" : "login";
@@ -70,6 +79,14 @@ export function AuthPage({ register }) {
         <section className="panel">
           <h2>Anda sedang masuk sebagai {user.nama}.</h2>
           <p>Laporan dan klaim pribadi tersedia di ruang akun Anda.</p>
+          <GoogleSignIn
+            link
+            onSuccess={() =>
+              setFlash(
+                "Akun Google berhasil dihubungkan. Anda bisa menggunakannya saat login berikutnya.",
+              )
+            }
+          />
           <a className="button" href="#/laporan-saya">
             Buka laporan saya
           </a>
@@ -79,6 +96,7 @@ export function AuthPage({ register }) {
           <section className="panel auth-panel" aria-labelledby="login-title">
             <h2 id="login-title">Selamat datang kembali.</h2>
             <p className="muted">Masuk dengan akun Foundly Anda.</p>
+            <GoogleSignIn onSuccess={googleSuccess} />
             <form
               onSubmit={(event) => submit(event, false)}
               aria-label="Form masuk"

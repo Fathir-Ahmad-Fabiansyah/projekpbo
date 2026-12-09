@@ -1,6 +1,6 @@
 # proyekOOPSMT3 — Foundly
 
-Catatan keputusan proyek, diperbarui 3 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
+Catatan keputusan proyek, diperbarui 9 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
 
 ## Konteks dan tujuan
 
@@ -118,6 +118,31 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - ERD target sudah dibuat di `docs/erd.md`. Diagram class konseptual masih berada di percakapan dan belum memiliki file final tersendiri.
 
 ## Riwayat perubahan
+
+### 9 Desember 2026 — Konfigurasi OAuth Client Web milik pengguna
+
+- Pemilik sudah memberikan Client ID OAuth Web publik untuk Foundly. Memasang `GOOGLE_CLIENT_ID` dan `GOOGLE_LOGIN_ENABLED=true` pada `.env` lokal di folder IDE asli. Semua variabel lain dipertahankan melalui pemeriksaan sebelum/sesudah, dan `.env` tetap ignored. Tidak memakai atau meminta Client Secret.
+- Panduan `docs/google-login.md` memakai Client ID publik yang benar agar dua nilai environment Railway dapat disalin langsung. Daftar Authorized JavaScript origins Google Cloud belum dapat diperiksa. Integrasi Railway/Vercel tersedia dalam katalog plugin tetapi belum terhubung; variabel hosting belum diubah.
+- Test class yang memeriksa Google default-nonaktif diberi override eksplisit `app.google.enabled=false` agar tes tidak dipengaruhi konfigurasi `.env` lokal yang sekarang aktif. Kontrak dan implementasi autentikasi tidak berubah.
+
+### 9 Desember 2026 — Google Identity Services dan penghubungan akun
+
+- Pengguna memprioritaskan Google Login sebelum integrasi redesign. OAuth Client belum dibuat; Google default nonaktif melalui `GOOGLE_LOGIN_ENABLED=false`, dengan Client ID Web publik dari `GOOGLE_CLIENT_ID`. Alur GIS popup tidak memakai client secret, access token Google, atau callback redirect server. Panduan konkret ada di `docs/google-login.md`.
+- Menambahkan verifier resmi Google (signature/issuer/audience/waktu/email verified), nonce 256 bit terikat sesi sekali pakai lima menit, config publik no-store, POST login/link + CSRF, rotasi sesi/CSRF setelah Google login, dan pembersihan challenge. Token tidak disimpan di URL/database/browser storage. Identitas berdasarkan subject stabil; payload role dan perubahan profil Google tidak menimpa akun lokal.
+- PostgreSQL V4 menambah `pengguna.google_subject` nullable, UNIQUE dan CHECK non-kosong. Transaksi/constraint mencegah duplikasi login/link bersamaan; akun baru selalu PENGGUNA dengan hash password acak yang tidak dibagikan. Email akun lama tidak digabung otomatis: login password dahulu lalu hubungkan Google dengan email sama. Linking mempertahankan ID/hash/role; akun nonaktif ditolak. SQL V1–V3 dan arsip MySQL tidak diedit.
+- React memuat tombol resmi GIS hanya saat diaktifkan, menyediakan loading/error/retry, mempertahankan form password, memperbarui CSRF setelah Google login, meneruskan next internal, dan menampilkan status linked. Tautan pengaturan akun tersedia dari Laporan Saya. Proxy Vercel tetap ke Railway semula; header COOP mendukung popup. Redesign tetap terpisah dan foto/upload belum dibuat.
+- Seluruh 81 tes Java lulus, 0 gagal/error/skip, dengan JDK 21/PostgreSQL uji baru loopback port 15439. Setelah status linked disempurnakan, 22 tes Google diulang dan lulus; JAR final terbentuk. RSA lokal menguji token/claims; HTTP nyata memakai mock verifier Google. Upgrade V1–V4 mempertahankan data lama dan memeriksa constraint baru.
+- Lima tes API client, build frontend, serta 12 skenario Chrome lulus: tujuh alur lama dengan backend/DB nyata dan lima UI Google memakai mock script/provider/API. Format dengan `--end-of-line auto` lulus; npm check default memperingatkan 12 file baseline CRLF Windows, tanpa menormalisasi file yang tidak terkait. Rincian dan keterbatasan ada di `docs/uas/verifikasi.md`.
+- Perubahan dikerjakan/diuji pada salinan kerja dari repo e86ce14, kemudian disinkronkan ke folder IDE asli `C:/Users/ASUS/PROJEKUASOOPSMT3` setelah memeriksa base/status bersih. `.env`, kredensial produksi, database cloud, dan variabel hosting tidak disentuh. Belum commit/push/deploy fitur ini atau menguji consent/popup Google nyata; berikutnya pemilik membuat OAuth Client, mengisi env Railway, lalu penerapan dan uji Google live.
+
+### 9 Desember 2026 — Preview desain terpisah berdasarkan video pengguna
+
+- Pengguna meminta desain ditinjau terlebih dahulu dan menjadikan video WhatsApp sebagai referensi. Source yang benar diambil dari `Fathir-Ahmad-Fabiansyah/projekpbo` ke salinan kerja terpisah karena workspace sesi sebelumnya masih Organization Inventory. Tidak mengubah deployment live atau source aplikasi produksi.
+- Menambahkan `design-preview/` berupa HTML/CSS/JavaScript mandiri: beranda, katalog, detail, form laporan, masuk/daftar, dan panduan. Warna olive/cream serta font lokal dipertahankan; hero berlapis dan perpindahan komposisi/warna mengikuti karakter video. Pencarian, filter, empty state, dialog klaim, menu seluler, dan form dapat dicoba sebagai simulasi.
+- Pengguna kemudian meminta area gambar dikosongkan dan akan memakai foto barang asli. Semua slot foto memakai placeholder, tanpa ilustrasi atau gambar generatif. Katalog berisi data contoh berlabel untuk review, bukan response API atau laporan produksi. Google Login serta upload/storage foto dicatat sebagai tahap lanjutan; tidak diterapkan pada pekerjaan desain ini.
+- Artefak `design-preview/` tetap berada di salinan kerja terpisah yang disebut di atas, bukan bagian source frontend produksi.
+- Chrome lokal: 19 pemeriksaan lulus, termasuk tujuh route pada 320/390/768/1024/1440 px tanpa overflow horizontal, menu/filter, dialog Escape dan fokus, simulasi form, FAQ, dan reduced motion. Tidak ada page error atau request API/eksternal. Screenshot serta rincian hasil ada di `design-preview/`; verifikasi ini bukan uji backend atau validasi usability pengguna nyata.
+- `backend/`, `frontend/`, SecurityConfig, kontrak API, cookie/session/CSRF, `frontend/vercel.json`, Railway/database tidak diubah. Tidak menjalankan smoke cloud yang membuat data, commit, push, atau deployment. Berikutnya: review desain oleh pengguna sebelum integrasi ke React.
 
 ### 3 Desember 2026 — Perbaikan validasi rewrite pada impor Vercel
 
