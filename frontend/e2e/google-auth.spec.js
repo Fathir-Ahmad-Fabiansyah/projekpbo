@@ -8,6 +8,7 @@ async function fixture(
     enabled = true,
     authenticated = false,
     conflict = false,
+    corsRejected = false,
     scriptFails = false,
   } = {},
 ) {
@@ -51,6 +52,12 @@ async function fixture(
         body: route.request().postDataJSON(),
         csrf: route.request().headers()["x-csrf-token"],
       });
+      if (corsRejected)
+        return route.fulfill({
+          status: 403,
+          contentType: "text/plain",
+          body: "Invalid CORS request",
+        });
       if (conflict)
         return json(409, {
           detail:
@@ -131,6 +138,23 @@ test("akun lama mendapat penjelasan, form password tetap ada dan nonce diperbaru
   await expect
     .poll(() => page.evaluate(() => window.__googleNonces.length))
     .toBeGreaterThan(1);
+  expect(state.writes).toHaveLength(1);
+});
+
+test("penolakan origin saat Google login tidak menampilkan sesi berakhir", async ({
+  page,
+}) => {
+  const state = await fixture(page, { corsRejected: true });
+  await page
+    .getByRole("button", { name: "Lanjutkan dengan Google", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Alamat web ini belum diizinkan",
+  );
+  await expect(page.getByText(/Sesi berakhir/)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Masuk ke Foundly", exact: true }),
+  ).toBeVisible();
   expect(state.writes).toHaveLength(1);
 });
 

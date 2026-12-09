@@ -54,6 +54,24 @@ export function createApiClient({
         onSessionExpired();
       if (response.status === 403) {
         csrf = undefined;
+        const detail = await response.clone().text();
+        if (detail.trim() === "Invalid CORS request") {
+          throw new ApiError(
+            403,
+            "Alamat web ini belum diizinkan mengakses Foundly. Hubungi pengelola.",
+          );
+        }
+        // Gagal autentikasi awal bukan sesi login yang kedaluwarsa.
+        // Pertahankan pesan backend, termasuk penolakan akun nonaktif.
+        if (
+          [
+            "/api/auth/login",
+            "/api/auth/register",
+            "/api/auth/google/login",
+          ].includes(path)
+        ) {
+          return await decode(response);
+        }
         // CSRF sesi lama dapat menghasilkan 403 sebelum autentikasi menghasilkan 401.
         const session = await fetchImpl(`${baseUrl}/api/auth/me`, {
           credentials: "include",

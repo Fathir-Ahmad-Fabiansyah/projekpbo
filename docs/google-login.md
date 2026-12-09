@@ -74,3 +74,15 @@ Nonce 256 bit terikat sesi, sekali pakai, lima menit, maksimal lima challenge ak
 - Belum memakai kredensial Google nyata, menguji popup/consent/origin Google Cloud, deploy source baru, atau menjalankan V4 di Railway. Tidak menjalankan smoke cloud yang membuat data produksi.
 
 Setelah Client ID dan deployment siap, uji signup/login ulang/refresh/logout/linking serta akses role menggunakan akun Google penguji. `npm run test:cloud` membuat data di deployment; pahami efeknya sebelum dijalankan.
+
+## Jika tombol tampil tetapi pengiriman login ditolak
+
+Origin production pada variabel backend Railway harus tepat:
+
+```properties
+FRONTEND_ORIGIN=https://foundlyupnvj.vercel.app
+```
+
+Pertahankan variabel lain lalu deploy perubahan. Authorized JavaScript origins di Google Cloud dan FRONTEND_ORIGIN backend adalah dua konfigurasi berbeda; keduanya harus sesuai domain web yang dipakai.
+
+Pada insiden 9 Desember, cookie browser tetap tersimpan tetapi backend membalas Invalid CORS request. API client semula salah mengubah 403 itu menjadi Sesi berakhir karena me untuk pengguna anonim mendapat 401. Setelah origin Railway diperbaiki pemilik, probe token palsu mencapai verifier Google dan mendapat 401 JSON yang benar. Pesan frontend kini membedakan penolakan origin/403 login dari sesi privat yang kedaluwarsa. Tidak ada retry mutasi otomatis atau pelemahan CORS/CSRF.

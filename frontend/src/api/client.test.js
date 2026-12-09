@@ -136,3 +136,74 @@ test("Google login memperbarui CSRF dan 401 Google tidak mengakhiri sesi lewat e
   );
   assert.equal(expired, 0);
 });
+
+test("penolakan origin login tidak dianggap sesi berakhir", async () => {
+  let expired = 0,
+    meCalls = 0,
+    writes = 0;
+  const client = createApiClient({
+    baseUrl: "",
+    onSessionExpired: () => expired++,
+    fetchImpl: async (url) => {
+      if (url.endsWith("/csrf"))
+        return response(200, { headerName: "X-CSRF-TOKEN", token: "csrf-uji" });
+      if (url.endsWith("/me")) {
+        meCalls++;
+        return response(401, { detail: "Login diperlukan." });
+      }
+      writes++;
+      return new Response("Invalid CORS request", {
+        status: 403,
+        headers: { "Content-Type": "text/plain" },
+      });
+    },
+  });
+  await assert.rejects(
+    client.request("/api/auth/google/login", {
+      method: "POST",
+      body: { credential: "dummy" },
+    }),
+    (error) =>
+      error.status === 403 &&
+      error.message.includes("Alamat web ini belum diizinkan"),
+  );
+  assert.equal(expired, 0);
+  assert.equal(meCalls, 0);
+  assert.equal(writes, 1);
+});
+
+test("403 autentikasi mempertahankan alasan backend dan memperbarui CSRF tanpa retry", async () => {
+  for (const path of [
+    "/api/auth/login",
+    "/api/auth/register",
+    "/api/auth/google/login",
+  ]) {
+    let expired = 0,
+      tokenCalls = 0,
+      writes = 0;
+    const client = createApiClient({
+      baseUrl: "",
+      onSessionExpired: () => expired++,
+      fetchImpl: async (url) => {
+        if (url.endsWith("/csrf"))
+          return response(200, {
+            headerName: "X-CSRF-TOKEN",
+            token: String(++tokenCalls),
+          });
+        writes++;
+        return response(403, { detail: "Akun tidak aktif." });
+      },
+    });
+    await assert.rejects(
+      client.request(path, { method: "POST", body: {} }),
+      (error) => error.status === 403 && error.message === "Akun tidak aktif.",
+    );
+    await assert.rejects(
+      client.request(path, { method: "POST", body: {} }),
+      (error) => error.status === 403,
+    );
+    assert.equal(expired, 0);
+    assert.equal(tokenCalls, 2);
+    assert.equal(writes, 2);
+  }
+});

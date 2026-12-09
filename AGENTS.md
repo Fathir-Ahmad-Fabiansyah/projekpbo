@@ -119,11 +119,29 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 9 Desember 2026 — Penolakan origin Google Login dan pesan sesi yang keliru
+
+- Pengguna melaporkan Google Login menampilkan Sesi berakhir pada ponsel. Probe browser live dengan token palsu (tidak membuat akun/data) menunjukkan cookie Secure/HttpOnly/Lax tetap sama, GET CSRF 200, POST Google 403 dengan body Invalid CORS request, dan GET me 401. Jadi request ditolak origin sebelum verifikasi Google, bukan bukti cookie sesi hilang.
+- Pemilik mengubah FRONTEND_ORIGIN Railway menjadi origin kanonis https://foundlyupnvj.vercel.app dan deploy. Probe identik sesudahnya lolos CORS/CSRF dan mendapat 401 JSON Login Google tidak valid dari verifier, sebagaimana diharapkan untuk token palsu. Tidak mematikan CORS, CSRF, atau melemahkan allowlist.
+- API client kini mengenali body penolakan CORS dan menampilkan pesan alamat web belum diizinkan tanpa memicu session-expired. Respons 403 pada login Google/password/registrasi mempertahankan alasan backend tanpa menganggap pengguna anonim kehilangan sesi. Respons 403 pada operasi privat tetap memeriksa me untuk sesi kedaluwarsa; token CSRF dibersihkan tanpa retry otomatis.
+- Tujuh tes API client, enam browser UI Google (provider/API mock), pemeriksaan format file berubah, dan build frontend lulus. Regresi mencakup CORS tanpa banner sesi berakhir, alasan akun nonaktif, CSRF baru pada percobaan berikutnya, serta perilaku expiry operasi privat yang dipertahankan. Backend/SQL tidak berubah dan suite Java tidak diulang pada perbaikan frontend ini.
+- Pemilik diminta refresh dan mencoba akun Google sendiri. Consent/login dengan akun pribadinya belum diamati oleh agen. Foto/screenshot pribadi tidak disalin ke repo.
+
+
+### 9 Desember 2026 — Google Login aktif di deployment
+
+- Sesudah pemilik menambahkan dua variabel pada Railway dan melaporkan selesai, probe read-only web live menghasilkan health HTTP 200/status UP dan Google config HTTP 200 dengan enabled:true, Client ID sesuai milik pemilik, nonce terisi, serta Cache-Control private/no-store.
+- Chrome membuka halaman Masuk dan memuat iframe tombol resmi Google. Form password tetap terlihat, tanpa page error atau error GSI/origin pada pemeriksaan ini. Tidak melakukan autentikasi/consent menggunakan akun Google pribadi, membuat akun/laporan, atau mengubah data cloud. Berikutnya pemilik mencoba masuk menggunakan akun Google sendiri; linking akun password lama tetap melalui sesi pemilik.
+
+
 ### 9 Desember 2026 — Konfigurasi OAuth Client Web milik pengguna
 
 - Pemilik sudah memberikan Client ID OAuth Web publik untuk Foundly. Memasang `GOOGLE_CLIENT_ID` dan `GOOGLE_LOGIN_ENABLED=true` pada `.env` lokal di folder IDE asli. Semua variabel lain dipertahankan melalui pemeriksaan sebelum/sesudah, dan `.env` tetap ignored. Tidak memakai atau meminta Client Secret.
 - Panduan `docs/google-login.md` memakai Client ID publik yang benar agar dua nilai environment Railway dapat disalin langsung. Daftar Authorized JavaScript origins Google Cloud belum dapat diperiksa. Integrasi Railway/Vercel tersedia dalam katalog plugin tetapi belum terhubung; variabel hosting belum diubah.
 - Test class yang memeriksa Google default-nonaktif diberi override eksplisit `app.google.enabled=false` agar tes tidak dipengaruhi konfigurasi `.env` lokal yang sekarang aktif. Kontrak dan implementasi autentikasi tidak berubah.
+
+- Verifikasi ulang di folder IDE asli dengan konfigurasi Google lokal aktif: 81 tes Java lulus, 0 gagal/error/skip, JAR final terbentuk (69 detik) pada PostgreSQL uji terisolasi; instance uji kembali dihentikan tanpa menghapus data. Source fitur berhasil dipush ke origin/main sebagai 7071b7780b1763ba7934e502bcf7b24fc3fabb8a; SHA remote cocok. GitHub melaporkan deployment Vercel dan Railway sukses.
+- Pemeriksaan read-only live: halaman masuk HTTP 200, COOP same-origin-allow-popups, endpoint Google config HTTP 200/no-store dengan enabled:false, login password tetap terlihat dan tidak ada page error. Artinya source terbaru tersedia tetapi flag/Client ID Railway belum aktif; login/consent Google asli masih menunggu konfigurasi hosting pemilik. Hasil privat di .local/google-cloud-readonly.json; tidak membuat data cloud.
 
 ### 9 Desember 2026 — Google Identity Services dan penghubungan akun
 
