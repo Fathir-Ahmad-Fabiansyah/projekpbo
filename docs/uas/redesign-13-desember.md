@@ -41,6 +41,14 @@ Source Java, SQL, environment dan rewrite Vercel tidak berubah
 
 ## Penerapan
 
-Target pengiriman adalah `main` pada [repository Foundly](https://github.com/Fathir-Ahmad-Fabiansyah/projekpbo)
-Vercel diharapkan menjalankan deployment otomatis dari push tersebut
-Hasil push dan pemeriksaan deployment aktual dicatat pada riwayat terbaru `AGENTS.md`, terpisah dari hasil lokal di atas
+Implementasi berhasil dikirim ke `main` melalui [commit 9e3da26](https://github.com/Fathir-Ahmad-Fabiansyah/projekpbo/commit/9e3da2661bd6bfba1655929a7e6b74b0a7f32c09)
+SHA main remote sama dengan commit lokal saat diperiksa
+[GitHub Actions run 7](https://github.com/Fathir-Ahmad-Fabiansyah/projekpbo/actions/runs/49082327575) selesai sukses, dan status Vercel/Railway pada commit tersebut sukses
+
+[Website Foundly](https://foundlyupnvj.vercel.app/) berhasil diperiksa lewat Chrome tanpa mengubah data produksi
+Beranda memakai desain baru, Masuk/Daftar menampilkan satu form dan iframe tombol Google resmi, konfigurasi Google aktif, dan health API melalui proxy Vercel menghasilkan HTTP 200
+Sepuluh kombinasi form akun dan lebar layar lulus tanpa overflow horizontal, tanpa page error atau percobaan POST ke API
+Aset live cocok dengan hasil build lokal
+
+Pemeriksaan cloud ini tidak mencakup consent/login Google pribadi, pendaftaran akun nyata, atau transaksi laporan/klaim
+Bukti lokal di `.local/redesign-react/live-verification.json` dan catatan pada `AGENTS.md`
