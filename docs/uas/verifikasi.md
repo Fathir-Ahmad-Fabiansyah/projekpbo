@@ -8,6 +8,7 @@ Skenario Petugas yang pernah mengklaim barang yang sama membuktikan penutupan ot
 
 **28 skenario browser lulus**: 12 dengan Java/PostgreSQL nyata (tujuh alur lama, dua direktori, tiga penemu) dan 16 memakai API/provider mock (sembilan Google, tujuh redesign)
 27 lulus pada run penuh terakhir; satu navigasi terkena reload konteks Vite saat awal, lalu ditambah penantian navigasi siap dan lulus saat diulang
+Log Vite menunjukkan HTML laporan Playwright ikut terpantau; watcher pengembangan kemudian mengecualikan direktori laporan/hasil browser agar penulisan artefak tidak memuat ulang halaman tes
 Empat skenario navigasi/penemu diulang setelah dialog diperbaiki agar Escape mengembalikan fokus ke tombol pembuka; semua lulus
 Penemu membaca bukti/kontak, menerima/menolak, menyelesaikan penyerahan, menghapus laporan, dan melihat hasil yang tersimpan setelah refresh
 Form kehilangan dan klaim mewajibkan WhatsApp, Instagram opsional; akun lain ditolak oleh API dan halaman kelola

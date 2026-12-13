@@ -10,6 +10,10 @@ export default defineConfig(({ command, mode }) => {
   }
   return {
     server: {
+      // Artefak laporan browser dapat ditulis saat tes berjalan; jangan reload halaman uji.
+      watch: {
+        ignored: ["**/playwright-report/**", "**/test-results/**"],
+      },
       headers: { "Cross-Origin-Opener-Policy": "same-origin-allow-popups" },
       proxy: {
         "/api": {
