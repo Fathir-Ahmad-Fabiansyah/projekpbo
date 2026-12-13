@@ -8,7 +8,8 @@ Vercel membangun aplikasi React dari `frontend/`, sedangkan folder ini tetap men
 
 Acuan struktur: [Nemu](https://nemu.id/), tujuan tautan referensi pengguna `https://share.google/wKCd9NvYumSImm6gN`
 
-Warna olive/cream dan font DM Sans/Playfair lokal berasal dari Foundly yang sudah ada
+Warna olive/cream dan font DM Sans lokal berasal dari Foundly yang sudah ada
+Setelah koreksi pengguna, seluruh judul memakai huruf tegak tanpa Playfair atau tulisan miring
 
 ## Membuka preview
 

@@ -13,6 +13,7 @@ Folder `design-preview/` tetap menjadi referensi statis dan tidak dipakai sebaga
 - Tombol resmi GIS memakai `signin_with` atau `signup_with` sesuai halaman, dengan ukuran yang mengikuti container saat viewport berubah
 - Linking akun tetap tersedia pada pengaturan akun bagi pengguna yang sudah masuk
 - Form laporan, privasi, penitipan, klaim dan penyerahan tetap menggunakan endpoint dan aturan yang sudah ada
+- Setelah koreksi pengguna, seluruh tipografi memakai DM Sans tegak, termasuk judul beranda dan panel akun, tanpa Playfair atau tulisan miring
 
 Pilihan label tombol mengikuti [referensi JavaScript Google Identity Services](https://developers.google.com/identity/gsi/web/reference/js-reference#text)
 Tidak mengganti tombol autentikasi produksi dengan tombol simulasi yang ada dalam preview

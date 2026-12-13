@@ -12,17 +12,6 @@
   src: url("../frontend/public/assets/fonts/DM-Sans-normal-700.ttf");
   font-weight: 700;
 }
-@font-face {
-  font-family: Playfair;
-  src: url("../frontend/public/assets/fonts/Playfair-Display-normal-600.ttf");
-  font-weight: 600;
-}
-@font-face {
-  font-family: Playfair;
-  src: url("../frontend/public/assets/fonts/Playfair-Display-italic-600.ttf");
-  font-weight: 600;
-  font-style: italic;
-}
 :root {
   --ink: #292f25;
   --olive: #4d563c;
@@ -240,8 +229,8 @@ header {
   line-height: 1.08;
   margin: 20px 0 22px;
 }
-.hero h1 em {
-  font-family: Playfair, Georgia, serif;
+.hero h1 span {
+  font-family: DM, Arial, sans-serif;
   color: var(--olive);
   font-weight: 600;
 }
@@ -369,7 +358,7 @@ header {
   margin-bottom: 25px;
 }
 .section-head h2 {
-  font-family: Playfair, Georgia, serif;
+  font-family: DM, Arial, sans-serif;
   font-size: 34px;
   letter-spacing: -0.7px;
   margin-bottom: 8px;
@@ -498,7 +487,7 @@ header {
   gap: 70px;
 }
 .how-heading h2 {
-  font-family: Playfair, Georgia, serif;
+  font-family: DM, Arial, sans-serif;
   font-size: 34px;
   letter-spacing: -0.7px;
   margin: 13px 0 20px;
@@ -509,7 +498,7 @@ header {
   gap: 34px;
 }
 .step-number {
-  font-family: Playfair, Georgia, serif;
+  font-family: DM, Arial, sans-serif;
   font-size: 30px;
   color: #919b7f;
   border-bottom: 1px solid #cbd1bf;
@@ -583,7 +572,7 @@ footer {
   padding: 52px 0 30px;
 }
 .page-intro h1 {
-  font-family: Playfair, Georgia, serif;
+  font-family: DM, Arial, sans-serif;
   font-size: 44px;
   letter-spacing: -1.3px;
   margin: 15px 0;
@@ -646,7 +635,7 @@ footer {
   justify-content: center;
 }
 .auth-story h2 {
-  font-family: Playfair, Georgia, serif;
+  font-family: DM, Arial, sans-serif;
   font-size: 44px;
   letter-spacing: -1.3px;
   line-height: 1.17;
@@ -845,7 +834,7 @@ footer {
   gap: 20px;
 }
 .guide-item > span {
-  font-family: Playfair;
+  font-family: DM, Arial, sans-serif;
   font-size: 26px;
   color: #879174;
 }
@@ -901,7 +890,7 @@ footer {
   padding: 20px 0 50px;
 }
 .detail h1 {
-  font-family: Playfair;
+  font-family: DM, Arial, sans-serif;
   font-size: 44px;
   margin: 20px 0;
 }
@@ -1443,11 +1432,11 @@ main:focus {
   outline: none;
 }
 
-.auth-story h2 em {
+.auth-story h2 span {
   display: block;
 }
 @media (max-width: 760px) {
-  .auth-story h2 em {
+  .auth-story h2 span {
     display: inline;
   }
 }

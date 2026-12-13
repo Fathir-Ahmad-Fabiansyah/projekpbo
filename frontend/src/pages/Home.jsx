@@ -31,7 +31,7 @@ export function HomePage() {
           <h1 id="home-title">
             Yang hilang,
             <br />
-            <em>kita cari kembali</em>
+            <span>kita cari kembali</span>
           </h1>
           <p>
             Cari barangmu yang tertinggal atau bantu kembalikan barang yang kamu

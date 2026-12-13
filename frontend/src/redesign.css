@@ -183,8 +183,8 @@ textarea {
   line-height: 1.08;
   margin: 20px 0 22px;
 }
-.landing-copy h1 em {
-  font-family: "Playfair Display", Georgia, serif;
+.landing-copy h1 span {
+  font-family: "DM Sans", Arial, sans-serif;
   color: var(--olive);
 }
 .landing-copy > p:last-child {
@@ -473,7 +473,7 @@ textarea {
 }
 .landing-steps > div > span {
   display: block;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "DM Sans", Arial, sans-serif;
   font-size: 30px;
   color: #768260;
   border-bottom: 1px solid #cbd1bf;
@@ -534,7 +534,7 @@ textarea {
   line-height: 1.17;
   margin: 23px 0;
 }
-.account-story h2 em {
+.account-story h2 span {
   display: block;
 }
 .account-story > p:not(.eyebrow) {

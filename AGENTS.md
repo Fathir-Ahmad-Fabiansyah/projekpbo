@@ -119,6 +119,12 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 13 Desember 2026 — Tipografi tegak dan mudah dibaca
+
+- Pengguna menolak tulisan miring pada judul beranda dan meminta tulisan yang jelas tanpa gaya dekoratif. Mengganti seluruh pemakaian Playfair dengan DM Sans lokal pada aplikasi React dan preview, mengganti markup dekoratif `em` menjadi `span`, serta menghapus deklarasi font Playfair yang tidak lagi dipakai. Font aset historis tetap disimpan; warna olive/cream dan alur aplikasi dipertahankan.
+- Perubahan mencakup judul beranda, panel akun, judul halaman/section, serta angka ringkasan agar tipografi konsisten. Tidak mengubah login Google, API, data, Java atau database. Pemeriksaan font pada tes browser lama diperbarui ke DM Sans.
+- Format frontend, build Vite dan dua skenario browser tata letak lulus (35 kombinasi halaman/sesi aktif dan 10 form anonim pada 320/390/768/1024/1440 px). Pemeriksaan preview 35 kombinasi dan seluruh interaksinya juga lulus; lima screenshot preview diperbarui. Screenshot React desktop/ponsel diperiksa langsung. Tidak menambah tes atau mengulang suite backend/autentikasi untuk perubahan presentasi ini. Berikutnya mengirim commit ke main dan memeriksa font yang benar-benar tersaji di Vercel.
+
 ### 13 Desember 2026 — Integrasi desain ke React dan pengiriman ke Vercel
 
 - Pengguna secara eksplisit meminta push ke `Fathir-Ahmad-Fabiansyah/projekpbo` agar Vercel ikut berubah. Mengintegrasikan preview ke source `frontend/` yang dibangun Vercel, bukan hanya mengirim folder preview. Remote `main` diperiksa sama dengan base lokal `6bab3a4` sebelum perubahan.

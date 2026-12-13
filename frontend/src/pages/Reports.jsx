@@ -92,7 +92,7 @@ export function AuthPage({ register }) {
       <aside className="account-story">
         <p className="eyebrow">FOUNDLY / KOMUNITAS UPNVJ</p>
         <h2>
-          Bantu barangnya <em>kembali ke pemilik</em>
+          Bantu barangnya <span>kembali ke pemilik</span>
         </h2>
         <p>
           Satu akun untuk melaporkan barang, mengajukan klaim, dan mengikuti

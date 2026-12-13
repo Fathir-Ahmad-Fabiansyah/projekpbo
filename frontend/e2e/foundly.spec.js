@@ -289,7 +289,7 @@ test("beranda, aset lokal, filter katalog, navigasi keyboard dan ukuran layar", 
     await page.evaluate(
       () =>
         document.fonts.check('16px "DM Sans"') &&
-        document.fonts.check('36px "Playfair Display"'),
+        document.fonts.check('36px "DM Sans"'),
     ),
   ).toBe(true);
   await page.getByLabel("Barang apa yang kamu cari?").fill("Headphone kampus");
