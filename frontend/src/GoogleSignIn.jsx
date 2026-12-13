@@ -35,7 +35,7 @@ function loadGoogle() {
 }
 
 /** Token hanya dipakai di callback dan dikirim melalui POST + CSRF; tidak disimpan. */
-export function GoogleSignIn({ link = false, onSuccess }) {
+export function GoogleSignIn({ link = false, register = false, onSuccess }) {
   const target = useRef(null);
   const success = useRef(onSuccess);
   success.current = onSuccess;
@@ -49,6 +49,7 @@ export function GoogleSignIn({ link = false, onSuccess }) {
   useEffect(() => {
     let active = true;
     let inFlight = false;
+    let resizeObserver;
     const controller = new AbortController();
     setLoading(true);
     async function setup() {
@@ -97,16 +98,33 @@ export function GoogleSignIn({ link = false, onSuccess }) {
             }
           },
         });
-        target.current.replaceChildren();
-        google.renderButton(target.current, {
-          type: "standard",
-          theme: "outline",
-          size: "large",
-          text: "continue_with",
-          shape: "rectangular",
-          width: Math.min(360, Math.max(200, target.current.clientWidth)),
-          locale: "id",
-        });
+        let previousWidth;
+        function renderButton() {
+          if (!active || !target.current) return;
+          const width = Math.min(
+            385,
+            Math.max(200, target.current.clientWidth),
+          );
+          if (width === previousWidth) return;
+          previousWidth = width;
+          target.current.replaceChildren();
+          google.renderButton(target.current, {
+            type: "standard",
+            theme: "outline",
+            size: "large",
+            text: link
+              ? "continue_with"
+              : register
+                ? "signup_with"
+                : "signin_with",
+            shape: "rectangular",
+            width,
+            locale: "id",
+          });
+        }
+        renderButton();
+        resizeObserver = new ResizeObserver(renderButton);
+        resizeObserver.observe(target.current);
       } catch (failure) {
         if (active && failure.name !== "AbortError") setError(failure);
       } finally {
@@ -116,15 +134,22 @@ export function GoogleSignIn({ link = false, onSuccess }) {
     setup();
     return () => {
       active = false;
+      resizeObserver?.disconnect();
       controller.abort();
     };
-  }, [link, version]);
+  }, [link, register, version]);
 
   if (!enabled && !loading && !error) return null;
   return (
     <section
       className="google-signin"
-      aria-label={link ? "Hubungkan akun Google" : "Login Google"}
+      aria-label={
+        link
+          ? "Hubungkan akun Google"
+          : register
+            ? "Daftar dengan Google"
+            : "Masuk dengan Google"
+      }
       aria-busy={busy}
     >
       {link && (
@@ -162,7 +187,17 @@ export function GoogleSignIn({ link = false, onSuccess }) {
           Coba muat ulang Google
         </button>
       )}
-      {!link && enabled && <p className="google-divider">atau gunakan email</p>}
+      {!link && enabled && (
+        <>
+          <p className="field-note google-account-hint">
+            Sudah punya akun dengan email yang sama? Masuk dengan password dulu,
+            lalu hubungkan Google lewat pengaturan akun
+          </p>
+          <p className="google-divider">
+            atau {register ? "daftar" : "masuk"} dengan email
+          </p>
+        </>
+      )}
     </section>
   );
 }

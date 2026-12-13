@@ -1,6 +1,6 @@
 # proyekOOPSMT3 — Foundly
 
-Catatan keputusan proyek, diperbarui 9 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
+Catatan keputusan proyek, diperbarui 13 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
 
 ## Konteks dan tujuan
 
@@ -118,6 +118,23 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - ERD target sudah dibuat di `docs/erd.md`. Diagram class konseptual masih berada di percakapan dan belum memiliki file final tersendiri.
 
 ## Riwayat perubahan
+
+### 13 Desember 2026 — Integrasi desain ke React dan pengiriman ke Vercel
+
+- Pengguna secara eksplisit meminta push ke `Fathir-Ahmad-Fabiansyah/projekpbo` agar Vercel ikut berubah. Mengintegrasikan preview ke source `frontend/` yang dibangun Vercel, bukan hanya mengirim folder preview. Remote `main` diperiksa sama dengan base lokal `6bab3a4` sebelum perubahan.
+- Mengganti beranda dan kartu laporan dengan desain olive/cream tanpa ilustrasi generatif, menghapus strip di atas navbar dan memisahkan tombol Masuk/Daftar. Navigasi akun dan Petugas muncul sesuai sesi/peran; tautan laporan, klaim dan portal tetap tersedia.
+- Masuk dan Daftar kini satu form per halaman dengan pilihan resmi Google, pengaturan akun/linking tetap tersedia bagi sesi aktif. Tujuan `next` internal dipertahankan saat berpindah form dan sesudah registrasi; tombol tampilkan password dan dukungan ukuran tombol GIS mengikuti container ditambahkan tanpa mengubah verifier, endpoint, nonce, cookie atau CSRF.
+- Verifikasi lokal: tujuh tes API client, build Vite dan format frontend lulus. Delapan tes Google UI (API/provider mock) dan enam tes integrasi tampilan React lulus, termasuk payload/CSRF login dan registrasi, tujuan lanjut, empty/error, filter ke API, 35 kombinasi ukuran/halaman pada sesi aktif serta 10 kombinasi form anonim. Lebar 320/390/768/1024/1440 tidak overflow; screenshot React dengan data fiktif diperiksa di `.local/redesign-react/`. Fixture browser diperbaiki agar interceptor hanya menangkap `/api/`, bukan module `/src/api/`.
+- Tes alur backend lama disesuaikan dengan judul, navigasi, pencarian lokasi beranda dan label kartu baru; tujuh alur tersebut belum dijalankan ulang pada backend nyata dalam sesi ini. Java/database, migrasi, env dan rewrite hosting tidak diubah. Push dan status deployment masih menunggu langkah pengiriman.
+
+### 13 Desember 2026 — Preview desain Foundly dengan acuan Nemu
+
+- Pengguna meminta tampilan diperjelas sebelum integrasi, memakai referensi tautan Google yang berhasil ditelusuri ke https://nemu.id/. Mempertahankan olive/cream serta font lokal Foundly; navbar tanpa strip di atasnya, tanpa titik dekoratif, dengan tombol Masuk dan Daftar yang terpisah. Tidak memakai ilustrasi barang atau foto generatif.
+- Membuat `design-preview/` mandiri di workspace ini: beranda dengan dua tujuan pengguna, pencarian/kategori/lokasi, katalog berfilter, detail barang, form laporan, panduan, serta halaman masuk/daftar terpisah. Data contoh diberi label; semua form simulasi, tidak memanggil API, menyimpan password, menerbitkan laporan, atau melakukan autentikasi Google.
+- Tombol contoh Masuk/Daftar dengan Google memperjelas posisi autentikasi pada desain. Jika desain disetujui untuk diintegrasikan, tombol resmi GIS dan mekanisme login/linking/session/CSRF produksi tetap dipakai. Source aplikasi produksi, Java/database, variabel hosting dan deployment belum diubah.
+- Verifikasi preview: 35 pemeriksaan responsif Chrome lulus (tujuh halaman × lebar 320/390/768/1024/1440), tanpa overflow horizontal. Sepuluh kelompok pemeriksaan interaksi lulus, mencakup pencarian/lokasi, filter gabungan/reset/keadaan kosong, detail dan tujuan klaim, satu form per halaman/tujuan lanjut, dialog Google simulasi/fokus/Escape, validasi dan tampilkan password, simulasi login/daftar/laporan, menu ponsel serta reduced motion. Tidak ada page error, HTTP error, request API/eksternal atau penyimpanan browser. Perbaikan termasuk wrapping panel akun di 320 px, nama aksesibel pilihan form, dan skip link yang tidak mengganggu hash router. Penantian render navigasi di skrip pemeriksaan juga diperbaiki agar hasil tidak tergantung timing event hash.
+- Lima screenshot final dan hasil mesin tersedia di `design-preview/bukti/`; JavaScript dan pemeriksaan format berkas preview lulus. Tidak menjalankan ulang suite backend/alur produksi karena source produksi tidak berubah. Preview dilayani lokal di loopback port 5174 untuk review, tanpa commit/push/deploy pada pekerjaan ini.
+- Plugin Management dipakai untuk mencari Google Stitch; tidak ditemukan alat Stitch pada hasil katalog yang tersedia. Pengerjaan preview memakai HTML/CSS/JavaScript lokal tanpa menambahkan dependency; dependensi pengujian frontend dipasang sesuai lockfile yang ada. Langkah berikutnya: review visual pengguna sebelum integrasi React, lalu verifikasi ulang tombol resmi Google dan alur aplikasi yang sebenarnya.
 
 ### 9 Desember 2026 — Daftar akun terdaftar khusus Petugas
 

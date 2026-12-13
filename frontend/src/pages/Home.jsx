@@ -9,51 +9,13 @@ import {
 } from "../ui.jsx";
 import { ReportCard } from "./Reports.jsx";
 
-const assets = "/assets/figma/";
-const services = [
-  [
-    "pencarian.svg",
-    16.6667,
-    10.8333,
-    "Pencarian Barang",
-    "Temukan laporan berdasarkan kategori dan lokasi kejadian di kampus.",
-    "/laporan",
-  ],
-  [
-    "kehilangan.svg",
-    18.3333,
-    15.8333,
-    "Laporan Kehilangan",
-    "Catat kehilangan tanpa membagikan ciri rahasia kepada publik.",
-    "/laporan/baru?jenis=KEHILANGAN",
-  ],
-  [
-    "penemuan.svg",
-    17.5,
-    17.0833,
-    "Laporan Penemuan",
-    "Laporkan temuan, lalu titipkan barang kepada petugas untuk diperiksa.",
-    "/laporan/baru?jenis=PENEMUAN",
-  ],
-  [
-    "verifikasi.svg",
-    13.3333,
-    16.6667,
-    "Verifikasi Klaim",
-    "Petugas membandingkan bukti sebelum mencatat penyerahan fisik.",
-    "/alur",
-  ],
-];
-
 export function HomePage() {
   const [kind, setKind] = useState("");
   const [version, setVersion] = useState(0);
   const latest = useLoad(
-    `/api/laporan?size=4&page=0${kind ? `&jenis=${kind}` : ""}`,
+    `/api/laporan?size=3&page=0${kind ? `&jenis=${kind}` : ""}`,
     version,
   );
-  const found = useLoad("/api/laporan?jenis=PENEMUAN&size=1");
-  const lost = useLoad("/api/laporan?jenis=KEHILANGAN&size=1");
   function search(event) {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -63,159 +25,102 @@ export function HomePage() {
   }
   return (
     <>
-      <section
-        className="home-hero"
-        aria-labelledby="home-title"
-        data-figma-node="6:1292"
-      >
-        <div className="hero-copy">
-          <p className="hero-kicker">
-            <span />
-            KOMUNITAS KAMPUS UPNVJ
-          </p>
+      <section className="landing-hero" aria-labelledby="home-title">
+        <div className="landing-copy">
+          <p className="eyebrow">BARANG HILANG &amp; TEMUAN DI UPNVJ</p>
           <h1 id="home-title">
-            Barang Hilang?
+            Yang hilang,
             <br />
-            <em>Temukan Kembali</em> di Foundly.
+            <em>kita cari kembali</em>
           </h1>
           <p>
-            Temukan, laporkan, dan kembalikan barang melalui satu platform untuk
-            komunitas UPNVJ. Dari Pondok Labu sampai Limo.
+            Cari barangmu yang tertinggal atau bantu kembalikan barang yang kamu
+            temukan di kampus
           </p>
-          <form
-            className="hero-search"
-            aria-label="Pencarian beranda"
-            onSubmit={search}
-          >
-            <img
-              src={`${assets}search.svg`}
-              width="24.5"
-              height="16.5"
-              alt=""
-            />
-            <label className="sr-only" htmlFor="home-search">
-              Cari barang di beranda
-            </label>
-            <input
-              id="home-search"
-              name="kataKunci"
-              placeholder="Cari KTM, headphone, kunci motor…"
-              maxLength="120"
-            />
-            <label className="sr-only" htmlFor="home-category">
-              Kategori pencarian beranda
-            </label>
-            <select id="home-category" name="kategori">
-              <option value="">Semua kategori</option>
-              <option value="ELEKTRONIK">Elektronik</option>
-              <option value="KARTU_IDENTITAS">Kartu identitas</option>
-              <option value="UMUM">Barang umum</option>
-            </select>
-            <button type="submit">
-              Cari Barang <span aria-hidden="true">→</span>
-            </button>
-          </form>
-          <div className="hero-actions">
-            <a className="button light" href="#/laporan/baru">
-              <Icon name="plus" />
-              Laporkan Barang
-            </a>
-            <span className="campus-caption">
-              <span>PL</span>
-              <span>LM</span>Pondok Labu &amp; Limo
-            </span>
-          </div>
-          <dl className="hero-counts">
-            <div>
-              <dd>{found.data?.totalElements ?? "…"}</dd>
-              <dt>Laporan temuan tercatat</dt>
-            </div>
-            <div>
-              <dd>{lost.data?.totalElements ?? "…"}</dd>
-              <dt>Laporan kehilangan tercatat</dt>
-            </div>
-          </dl>
-          {(found.error || lost.error) && (
-            <p className="hero-data-note">
-              Jumlah laporan belum dapat dimuat. Katalog tetap dapat dicoba
-              kembali.
-            </p>
-          )}
         </div>
-        <div className="hero-collage">
-          <img
-            className="hero-arc"
-            src={`${assets}hero-arc.svg`}
-            width="120"
-            height="90"
-            alt=""
-          />
-          <figure className="collage-main">
-            <img
-              src={`${assets}hero-barang.png`}
-              width="512"
-              height="279"
-              alt="Ilustrasi headphone, dompet, dan kartu mahasiswa di meja"
-              fetchPriority="high"
-            />
-            <figcaption>Ilustrasi barang yang sering tertinggal</figcaption>
-          </figure>
-          <figure>
-            <img
-              src={`${assets}hero-kampus.png`}
-              width="512"
-              height="279"
-              alt="Ilustrasi area kampus dari desain Foundly"
-            />
-            <figcaption>Di sekitar kampus</figcaption>
-          </figure>
-          <figure>
-            <img
-              src={`${assets}hero-komunitas.png`}
-              width="512"
-              height="279"
-              alt="Ilustrasi barang di ruang bersama mahasiswa"
-            />
-            <figcaption>Ruang bersama</figcaption>
-          </figure>
+        <div className="landing-intents">
+          <a className="landing-intent" href="#/temuan">
+            <span className="landing-intent-icon">
+              <Icon name="search" />
+            </span>
+            <div>
+              <h2>Aku kehilangan barang</h2>
+              <p>Cek laporan temuan, siapa tahu barangmu sudah ditemukan</p>
+            </div>
+            <Icon name="arrow" />
+          </a>
+          <a className="landing-intent" href="#/laporan/baru?jenis=PENEMUAN">
+            <span className="landing-intent-icon">
+              <Icon name="bag" />
+            </span>
+            <div>
+              <h2>Aku menemukan barang</h2>
+              <p>Buat laporan dan titipkan barangnya kepada petugas</p>
+            </div>
+            <Icon name="arrow" />
+          </a>
         </div>
       </section>
-      <section className="service-links" aria-label="Layanan Foundly">
-        {services.map(([src, width, height, title, text, path]) => (
-          <a href={`#${path}`} key={title}>
-            <span className="service-icon">
-              <img
-                src={`${assets}${src}`}
-                width={width}
-                height={height}
-                alt=""
-              />
-            </span>
-            <h2>{title}</h2>
-            <p>{text}</p>
+      <form
+        className="landing-search"
+        aria-label="Pencarian beranda"
+        onSubmit={search}
+      >
+        <div>
+          <label htmlFor="home-search">Barang apa yang kamu cari?</label>
+          <input
+            id="home-search"
+            name="kataKunci"
+            placeholder="Misalnya kartu mahasiswa atau earphone"
+            maxLength="120"
+          />
+        </div>
+        <div>
+          <label htmlFor="home-campus">Lokasi kampus</label>
+          <select id="home-campus" name="kampus">
+            <option value="">Semua kampus</option>
+            <option>Pondok Labu</option>
+            <option>Limo</option>
+          </select>
+        </div>
+        <button type="submit">
+          <Icon name="search" />
+          Cari barang
+        </button>
+      </form>
+      <div className="landing-categories">
+        <span>Cari berdasarkan kategori</span>
+        {[
+          ["KARTU_IDENTITAS", "card", "Kartu identitas"],
+          ["ELEKTRONIK", "laptop", "Elektronik"],
+          ["UMUM", "bag", "Barang umum"],
+        ].map(([category, icon, label]) => (
+          <a key={category} href={`#/laporan?kategori=${category}`}>
+            <Icon name={icon} />
+            {label}
           </a>
         ))}
-      </section>
-      <section className="latest-section">
-        <div className="section-heading">
+      </div>
+      <section className="landing-latest" aria-labelledby="latest-title">
+        <div className="landing-heading">
           <div>
-            <p className="eyebrow">INVENTARIS TERKINI</p>
-            <h2>Laporan Barang Terbaru di Kampus</h2>
-            <p className="muted">
-              Laporan kehilangan dan penemuan yang baru diterbitkan.
-            </p>
+            <h2 id="latest-title">Kabar barang di kampus</h2>
+            <p>Laporan kehilangan dan temuan, di satu tempat</p>
           </div>
-          <FilterTabs
-            label="Jenis laporan terbaru"
-            values={[
-              ["", "Semua"],
-              ["PENEMUAN", "Barang Temuan"],
-              ["KEHILANGAN", "Barang Hilang"],
-            ]}
-            selected={kind}
-            onSelect={setKind}
-          />
+          <a className="text-link" href="#/laporan">
+            Lihat semua laporan <Icon name="arrow" />
+          </a>
         </div>
+        <FilterTabs
+          label="Jenis laporan terbaru"
+          values={[
+            ["", "Semua laporan"],
+            ["PENEMUAN", "Ditemukan"],
+            ["KEHILANGAN", "Dicari pemilik"],
+          ]}
+          selected={kind}
+          onSelect={setKind}
+        />
         <LoadState state={latest} emptyTitle="Belum ada laporan terbaru">
           {(data) => (
             <div className="report-grid home-grid">
@@ -233,95 +138,52 @@ export function HomePage() {
             Coba muat laporan lagi
           </button>
         )}
-        <div className="center-action">
-          <a className="button secondary" href="#/laporan">
-            Lihat Seluruh Katalog Barang
+      </section>
+      <section className="landing-how">
+        <div className="landing-how-heading">
+          <p className="eyebrow">CARA KERJA FOUNDLY</p>
+          <h2>
+            Dari tertinggal
+            <br />
+            sampai kembali
+          </h2>
+          <a className="text-link" href="#/alur">
+            Baca panduannya <Icon name="arrow" />
           </a>
         </div>
-      </section>
-      <section className="procedure-section">
-        <p className="eyebrow">PROSEDUR AMAN</p>
-        <h2>Alur Sederhana &amp; Terverifikasi</h2>
-        <p className="muted">
-          Laporan membantu pencarian. Bukti dan pemeriksaan petugas menentukan
-          langkah pengembalian.
-        </p>
-        <div className="procedure-grid">
+        <div className="landing-steps">
           {[
             [
               "01",
-              "Cari atau Laporkan Barang",
-              "Cari laporan yang cocok atau ceritakan kehilangan dan penemuan Anda.",
-              "/laporan",
-              "Buka katalog",
+              "Cari atau laporkan",
+              "Telusuri laporan yang ada atau buat laporan barang hilang dan temuan",
             ],
             [
               "02",
-              "Ajukan Klaim Kepemilikan",
-              "Sampaikan ciri yang hanya diketahui pemilik melalui bukti teks privat.",
-              "/temuan",
-              "Cari barang temuan",
+              "Buktikan kepemilikan",
+              "Kalau barangnya milikmu, ajukan klaim dan kirim bukti kepada petugas",
             ],
             [
               "03",
-              "Verifikasi dan Ambil Barang",
-              "Petugas memeriksa bukti, memutuskan klaim, dan mencatat penyerahan.",
-              "/alur",
-              "Baca alur penyerahan",
+              "Ambil setelah disetujui",
+              "Petugas memeriksa bukti lalu mencatat penyerahan barang kepada pemilik",
             ],
-          ].map(([n, title, text, path, cta]) => (
-            <article key={n}>
+          ].map(([n, title, text]) => (
+            <div key={n}>
               <span>{n}</span>
               <h3>{title}</h3>
               <p>{text}</p>
-              <a href={`#${path}`}>{cta}</a>
-            </article>
+            </div>
           ))}
         </div>
       </section>
-      <section className="about-section">
-        <figure>
-          <img
-            src={`${assets}tentang-foundly.png`}
-            width="512"
-            height="279"
-            alt="Ilustrasi suasana kampus dari desain Foundly"
-            loading="lazy"
-          />
-          <figcaption>Ilustrasi dari desain Foundly.</figcaption>
-        </figure>
+      <section className="landing-invite">
         <div>
-          <p className="eyebrow">TENTANG FOUNDLY</p>
-          <h2>
-            Barang kembali.
-            <br />
-            Kepedulian bertemu.
-          </h2>
-          <p>
-            Informasi barang hilang mudah tercecer. Foundly menyatukan laporan
-            dari lingkungan UPN “Veteran” Jakarta agar pencarian lebih terarah.
-          </p>
-          <p>
-            Ciri rahasia disimpan untuk pemeriksaan. Identitas pelapor dan bukti
-            kepemilikan tidak ditampilkan di katalog publik.
-          </p>
-          <ul className="plain-checks">
-            <li>Laporan kehilangan dan penemuan dalam satu katalog</li>
-            <li>Bukti privat untuk pemeriksaan petugas</li>
-            <li>Riwayat penyerahan yang dapat ditelusuri</li>
-          </ul>
-          <a className="button secondary" href="#/alur">
-            Buka Panduan Foundly
-          </a>
+          <h2>Belum ketemu barangmu?</h2>
+          <p>Buat laporan kehilangan supaya warga kampus bisa ikut membantu</p>
         </div>
-      </section>
-      <section className="report-callout">
-        <div>
-          <h2>Baru menemukan barang di kampus?</h2>
-          <p>Satu laporan membantu pemiliknya memulai pencarian.</p>
-        </div>
-        <a className="button" href="#/laporan/baru?jenis=PENEMUAN">
-          Laporkan Penemuan
+        <a className="button secondary" href="#/laporan/baru?jenis=KEHILANGAN">
+          Laporkan kehilangan <Icon name="arrow" />
         </a>
       </section>
     </>

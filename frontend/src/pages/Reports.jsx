@@ -26,28 +26,33 @@ export function AuthPage({ register }) {
   const loginEmail = useRef(null);
   const [busy, setBusy] = useState("");
   const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const passwordId = React.useId();
+  const next = new URLSearchParams(window.location.hash.split("?")[1]).get(
+    "next",
+  );
+  const nextPath = next?.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const nextQuery =
+    nextPath !== "/" ? `?next=${encodeURIComponent(nextPath)}` : "";
   function googleSuccess(account) {
     setUser(account);
     setFlash(`Selamat datang, ${account.nama}.`);
-    const next = new URLSearchParams(window.location.hash.split("?")[1]).get(
-      "next",
-    );
-    navigate(next?.startsWith("/") && !next.startsWith("//") ? next : "/");
+    navigate(nextPath);
   }
-  async function submit(event, registering) {
+  async function submit(event) {
     event.preventDefault();
-    const key = registering ? "register" : "login";
+    const key = register ? "register" : "login";
     setErrors((previous) => ({ ...previous, [key]: null }));
     setBusy(key);
     const data = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      if (registering) {
+      if (register) {
         await api.request("/api/auth/register", { method: "POST", body: data });
         event.target.reset();
         setFlash(
           "Akun berhasil dibuat. Silakan masuk dengan email dan password Anda.",
         );
-        navigate("/masuk");
+        navigate(`/masuk${nextQuery}`);
       } else {
         const account = await api.request("/api/auth/login", {
           method: "POST",
@@ -55,10 +60,7 @@ export function AuthPage({ register }) {
         });
         setUser(account);
         setFlash(`Selamat datang, ${account.nama}.`);
-        const next = new URLSearchParams(
-          window.location.hash.split("?")[1],
-        ).get("next");
-        navigate(next?.startsWith("/") && !next.startsWith("//") ? next : "/");
+        navigate(nextPath);
       }
     } catch (error) {
       setErrors((previous) => ({ ...previous, [key]: error }));
@@ -66,150 +68,162 @@ export function AuthPage({ register }) {
       setBusy("");
     }
   }
+  if (user)
+    return (
+      <section className="panel account-settings">
+        <p className="eyebrow">AKUN FOUNDLY</p>
+        <h1>Pengaturan akun</h1>
+        <p>Anda sedang masuk sebagai {user.nama}</p>
+        <GoogleSignIn
+          link
+          onSuccess={() =>
+            setFlash(
+              "Akun Google berhasil dihubungkan. Anda bisa menggunakannya saat login berikutnya.",
+            )
+          }
+        />
+        <a className="button" href="#/laporan-saya">
+          Buka laporan saya
+        </a>
+      </section>
+    );
   return (
-    <>
-      <PageTitle
-        eyebrow="AKUN FOUNDLY / KOMUNITAS UPNVJ"
-        title="Satu akun, untuk saling menemukan."
-      >
-        Masuk atau daftarkan akun Anda untuk melapor, mengajukan klaim, dan
-        memantau prosesnya.
-      </PageTitle>
-      {user ? (
-        <section className="panel">
-          <h2>Anda sedang masuk sebagai {user.nama}.</h2>
-          <p>Laporan dan klaim pribadi tersedia di ruang akun Anda.</p>
-          <GoogleSignIn
-            link
-            onSuccess={() =>
-              setFlash(
-                "Akun Google berhasil dihubungkan. Anda bisa menggunakannya saat login berikutnya.",
-              )
-            }
-          />
-          <a className="button" href="#/laporan-saya">
-            Buka laporan saya
-          </a>
-        </section>
-      ) : (
-        <div className={`auth-layout ${register ? "register-first" : ""}`}>
-          <section className="panel auth-panel" aria-labelledby="login-title">
-            <h2 id="login-title">Selamat datang kembali.</h2>
-            <p className="muted">Masuk dengan akun Foundly Anda.</p>
-            <GoogleSignIn onSuccess={googleSuccess} />
-            <form
-              onSubmit={(event) => submit(event, false)}
-              aria-label="Form masuk"
-            >
-              <Notice error={errors.login} />
-              <Field label="Email">
-                <input
-                  ref={loginEmail}
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  maxLength="255"
-                  placeholder="nama@email.com"
-                  required
-                />
-              </Field>
-              <Field label="Password">
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  maxLength="64"
-                  placeholder="Masukkan kata sandi"
-                  required
-                />
-              </Field>
-              <p className="field-note">
-                Gunakan email yang Anda daftarkan di Foundly.
-              </p>
-              <button className="full" disabled={!!busy}>
-                {busy === "login" ? "Memproses…" : "Masuk ke Foundly"}
-              </button>
-            </form>
-            <aside className="staff-access">
-              <h3>Untuk petugas layanan kampus</h3>
-              <p>
-                Akses antrean verifikasi dan pencatatan serah terima menggunakan
-                akun petugas yang berwenang.
-              </p>
-              <button
-                className="text-button"
-                type="button"
-                onClick={() => {
-                  navigate("/masuk?next=%2Fpetugas");
-                  loginEmail.current?.focus();
-                }}
-              >
-                Masuk sebagai petugas
-              </button>
-            </aside>
-          </section>
-          <section
-            className="panel auth-panel"
-            aria-labelledby="register-title"
-          >
-            <h2 id="register-title">Baru di Foundly?</h2>
-            <p className="muted">
-              Buat akun dan jadi bagian dari kampus yang peduli.
-            </p>
-            <form
-              aria-label="Form pendaftaran"
-              onSubmit={(event) => submit(event, true)}
-            >
-              <Notice error={errors.register} />
-              <Field label="Nama lengkap">
-                <input
-                  name="nama"
-                  autoComplete="name"
-                  placeholder="Nama Anda"
-                  maxLength="120"
-                  required
-                />
-              </Field>
-              <Field label="Email">
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="nama@email.com"
-                  maxLength="255"
-                  required
-                />
-              </Field>
-              <Field
-                label="Password"
-                help="Gunakan 8–64 karakter. Jangan bagikan password Anda."
-              >
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength="8"
-                  maxLength="64"
-                  placeholder="Minimal 8 karakter"
-                  required
-                />
-              </Field>
-              <label className="check-label">
-                <input type="checkbox" required />
-                Saya memahami bahwa ciri dan bukti privat hanya dibuka kepada
-                pihak yang berwenang.
-              </label>
-              <button className="full" disabled={!!busy}>
-                {busy === "register" ? "Membuat akun…" : "Buat akun"}
-              </button>
-            </form>
-          </section>
+    <div className="account-layout">
+      <aside className="account-story">
+        <p className="eyebrow">FOUNDLY / KOMUNITAS UPNVJ</p>
+        <h2>
+          Bantu barangnya <em>kembali ke pemilik</em>
+        </h2>
+        <p>
+          Satu akun untuk melaporkan barang, mengajukan klaim, dan mengikuti
+          proses pengembaliannya
+        </p>
+        <div className="account-story-note">
+          <Icon name="shield" />
+          <p>
+            Bukti kepemilikan hanya diperiksa oleh pihak yang berwenang dan
+            tidak ditampilkan di daftar barang
+          </p>
         </div>
-      )}
-      <p className="page-footnote">
-        Foundly UPNVJ / Ciri privat tidak ditampilkan di katalog publik.
-      </p>
-    </>
+      </aside>
+      <section className="account-form" aria-labelledby="auth-title">
+        <a className="account-back" href="#/">
+          <Icon name="back" />
+          Kembali ke beranda
+        </a>
+        <h1 id="auth-title">
+          {register ? "Buat akun Foundly" : "Selamat datang kembali"}
+        </h1>
+        <p>
+          {register
+            ? "Mulai bantu dan temukan barang di kampus"
+            : nextPath === "/petugas"
+              ? "Masuk dengan akun petugas untuk memeriksa klaim dan mencatat penyerahan"
+              : "Masuk untuk lanjut ke laporan dan klaimmu"}
+        </p>
+        <GoogleSignIn register={register} onSuccess={googleSuccess} />
+        <form
+          onSubmit={submit}
+          aria-label={register ? "Form pendaftaran" : "Form masuk"}
+        >
+          <Notice error={errors[register ? "register" : "login"]} />
+          {register && (
+            <Field label="Nama lengkap">
+              <input
+                name="nama"
+                autoComplete="name"
+                placeholder="Nama lengkap kamu"
+                maxLength="120"
+                required
+              />
+            </Field>
+          )}
+          <Field label="Email">
+            <input
+              ref={register ? undefined : loginEmail}
+              name="email"
+              type="email"
+              autoComplete={register ? "email" : "username"}
+              maxLength="255"
+              placeholder="nama@email.com"
+              required
+            />
+          </Field>
+          <div className="field">
+            <label htmlFor={passwordId}>Password</label>
+            <div className="account-password">
+              <input
+                id={passwordId}
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete={register ? "new-password" : "current-password"}
+                minLength={register ? 8 : undefined}
+                maxLength="64"
+                placeholder={
+                  register
+                    ? "Buat password minimal 8 karakter"
+                    : "Masukkan password kamu"
+                }
+                aria-describedby={register ? `${passwordId}-help` : undefined}
+                required
+              />
+              <button
+                type="button"
+                aria-label={
+                  showPassword ? "Sembunyikan password" : "Tampilkan password"
+                }
+                aria-pressed={showPassword}
+                aria-controls={passwordId}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                <Icon name="eye" />
+              </button>
+            </div>
+            {register && (
+              <small id={`${passwordId}-help`}>Gunakan 8–64 karakter</small>
+            )}
+          </div>
+          {register && (
+            <label className="check-label">
+              <input type="checkbox" required />
+              Saya memahami bahwa ciri dan bukti privat hanya dibuka kepada
+              pihak yang berwenang
+            </label>
+          )}
+          <button className="full" disabled={!!busy}>
+            {busy
+              ? register
+                ? "Membuat akun…"
+                : "Memproses…"
+              : register
+                ? "Buat akun"
+                : "Masuk ke Foundly"}
+            <Icon name="arrow" />
+          </button>
+        </form>
+        <p className="account-switch">
+          {register ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
+          <a href={`#/${register ? "masuk" : "daftar"}${nextQuery}`}>
+            {register ? "Masuk di sini" : "Daftar sekarang"}
+          </a>
+        </p>
+        {!register && (
+          <aside className="account-staff">
+            <span>Petugas kampus?</span>
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => {
+                navigate("/masuk?next=%2Fpetugas");
+                loginEmail.current?.focus();
+              }}
+            >
+              Masuk sebagai petugas
+            </button>
+          </aside>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -257,13 +271,10 @@ export function ReportsPage({ foundOnly = false }) {
         <PageTitle
           eyebrow="BERANDA / CARI BARANG"
           title={
-            foundOnly
-              ? "Barang Temuan di Kampus"
-              : "Katalog Barang Hilang & Ditemukan"
+            foundOnly ? "Barang temuan di kampus" : "Cari barangmu di sini"
           }
         >
-          Telusuri laporan di lingkungan UPNVJ Pondok Labu dan Limo. Simpan ciri
-          rahasia untuk pemeriksaan kepemilikan.
+          Lihat barang yang ditemukan atau bantu cari barang milik warga kampus
         </PageTitle>
         <a className="protocol-note" href="#/alur">
           <Icon name="shield" />
@@ -408,30 +419,25 @@ export function ReportCard({ item }) {
       href={`#/laporan/${item.id}`}
       aria-label={`Buka ${item.namaBarang}`}
     >
-      <div className="report-card-image">
-        <ItemVisual item={item} />
-        <span className="report-type">
-          {item.jenis === "PENEMUAN" ? "Barang Temuan" : "Barang Hilang"}
+      <div className="report-card-top">
+        <span
+          className={`report-kind ${item.jenis === "KEHILANGAN" ? "lost" : ""}`}
+        >
+          {item.jenis === "PENEMUAN" ? "Ditemukan" : "Dicari pemilik"}
         </span>
-        <Badge status={item.status} />
+        <ItemIcon category={item.kategori} />
       </div>
-      <div className="report-card-body">
-        <p className="category-label">
-          <Icon name="pin" />
-          {item.kampus} / {item.area}
-        </p>
-        <h3>{item.namaBarang}</h3>
-        <p className="excerpt">{item.deskripsiPublik}</p>
-        <div className="card-meta">
-          <span>{dateText(item.waktuKejadian)}</span>
-          <span>#{item.id}</span>
-        </div>
-        <span className="card-action">
-          {item.jenis === "PENEMUAN"
-            ? "Lihat Detail & Panduan Klaim"
-            : "Lihat Laporan Kehilangan"}
-          <span aria-hidden="true">→</span>
-        </span>
+      <p className="report-category">{labels[item.kategori]}</p>
+      <h3>{item.namaBarang}</h3>
+      <p className="excerpt">{item.deskripsiPublik}</p>
+      <p className="report-location">
+        <Icon name="pin" />
+        {item.kampus} / {item.area}
+      </p>
+      <Badge status={item.status} />
+      <div className="card-meta">
+        <span>{dateText(item.waktuKejadian)}</span>
+        <Icon name="arrow" />
       </div>
     </a>
   );

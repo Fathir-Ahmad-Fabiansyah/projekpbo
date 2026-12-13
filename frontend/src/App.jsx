@@ -73,12 +73,15 @@ function Shell() {
   }
   const nav = [
     ["/", "Beranda"],
-    ["/laporan", "Cari Barang"],
-    ["/laporan/baru", "Laporkan Barang"],
-    ["/temuan", "Barang Temuan"],
-    ["/alur", "Alur Sistem"],
-    ["/klaim-saya", "Klaim Saya"],
-    ["/laporan-saya", "Laporan Saya"],
+    ["/laporan", "Cari barang"],
+    ["/alur", "Cara kerja"],
+    ...(user
+      ? [
+          ["/laporan-saya", "Laporan saya"],
+          ["/klaim-saya", "Klaim saya"],
+        ]
+      : []),
+    ...(user?.peran === "PETUGAS" ? [["/petugas", "Petugas"]] : []),
   ];
   let page;
   if (route === "/") page = <HomePage />;
@@ -147,10 +150,6 @@ function Shell() {
         Lewati ke konten
       </a>
       <header className="site-header">
-        <div className="context-ribbon">
-          <span className="live-dot" />
-          Barang hilang &amp; temuan untuk komunitas UPN “Veteran” Jakarta
-        </div>
         <div className="header-inner">
           <a className="brand" href="#/" aria-label="Foundly, beranda">
             <strong>Foundly</strong>
@@ -175,17 +174,19 @@ function Shell() {
               <a
                 key={path}
                 href={`#${path}`}
-                aria-current={route === path ? "page" : undefined}
+                aria-current={
+                  route === path ||
+                  (path === "/laporan" &&
+                    (route === "/temuan" || /^\/laporan\/\d+/.test(route)))
+                    ? "page"
+                    : undefined
+                }
               >
                 {label}
               </a>
             ))}
           </nav>
           <div className="header-account">
-            <a className="staff-link" href="#/petugas">
-              <span />
-              Petugas
-            </a>
             {loading ? (
               <span className="session-loading" role="status">
                 Memeriksa sesi…
@@ -211,15 +212,20 @@ function Shell() {
                 </button>
               </>
             ) : (
-              <a className="login-link" href="#/masuk">
-                Masuk
-              </a>
+              <>
+                <a className="login-link" href="#/masuk">
+                  Masuk
+                </a>
+                <a className="button signup-link" href="#/daftar">
+                  Daftar
+                </a>
+              </>
             )}
           </div>
         </div>
       </header>
       <main
-        className={`main-content ${route === "/" ? "home-content" : ""}`}
+        className={`main-content ${route === "/" ? "home-content" : ""} ${["/masuk", "/daftar"].includes(route) ? "auth-content" : ""}`}
         id="main"
         tabIndex="-1"
       >
@@ -257,32 +263,24 @@ function Shell() {
               <span>UPNVJ</span>
             </a>
             <p>
-              Barang hilang dan temuan, terhubung lewat laporan dan verifikasi
-              kepemilikan.
+              Tempat barang hilang dan temuan
+              <br />
+              di lingkungan UPN “Veteran” Jakarta
             </p>
-            <small>Proyek UAS Pemrograman Berorientasi Objek.</small>
           </div>
           <nav aria-label="Navigasi footer">
-            <h2>Navigasi</h2>
             <a href="#/laporan">Cari barang</a>
             <a href="#/laporan/baru">Buat laporan</a>
-            <a href="#/klaim-saya">Klaim saya</a>
+            <a href="#/alur">Cara kerja</a>
           </nav>
-          <div>
-            <h2>Penitipan &amp; pengambilan</h2>
-            <p>
-              Koordinasikan penitipan dengan petugas. Lokasi penyimpanan dicatat
-              ketika barang diterima.
-            </p>
-            <a className="text-link" href="#/alur">
-              Pelajari alur Foundly
-            </a>
+          <div className="footer-campus">
+            <p>Pondok Labu &amp; Limo</p>
+            <small>Dari warga kampus, untuk warga kampus</small>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 Foundly · UPN “Veteran” Jakarta</span>
+          <span>© 2026 Foundly / UPN “Veteran” Jakarta</span>
           <a href="#/riwayat">Riwayat penyerahan</a>
-          <span>Pondok Labu &amp; Limo</span>
         </div>
       </footer>
     </>

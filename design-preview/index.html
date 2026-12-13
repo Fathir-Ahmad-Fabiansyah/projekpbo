@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#4d563c" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Foundly — Preview desain</title>
+    <link rel="icon" href="../frontend/public/favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Lewati ke konten</a>
+    <header>
+      <div class="nav-wrap wrap">
+        <a class="brand" href="#/" aria-label="Foundly beranda"
+          >foundly<span class="brand-tag">UPNVJ</span></a
+        >
+        <nav id="navigation" aria-label="Navigasi utama">
+          <a href="#/" data-nav="/">Beranda</a>
+          <a href="#/barang" data-nav="/barang">Cari barang</a>
+          <a href="#/panduan" data-nav="/panduan">Cara kerja</a>
+        </nav>
+        <div class="account-nav">
+          <a href="#/masuk" class="login">Masuk</a
+          ><a href="#/daftar" class="button compact">Daftar</a>
+        </div>
+        <button
+          class="menu-button"
+          aria-expanded="false"
+          aria-controls="navigation"
+          aria-label="Buka menu"
+        >
+          ☰
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer>
+      <div class="wrap footer-top">
+        <div>
+          <a class="brand" href="#/"
+            >foundly<span class="brand-tag">UPNVJ</span></a
+          >
+          <p>
+            Tempat barang hilang dan temuan<br />di lingkungan UPN “Veteran”
+            Jakarta
+          </p>
+        </div>
+        <div class="footer-links">
+          <a href="#/barang">Cari barang</a><a href="#/lapor">Buat laporan</a
+          ><a href="#/panduan">Cara kerja</a>
+        </div>
+        <p class="footer-campus">
+          Pondok Labu & Limo<br /><span
+            >Dari warga kampus, untuk warga kampus</span
+          >
+        </p>
+      </div>
+      <div class="wrap footer-bottom">
+        <span>© 2026 Foundly</span
+        ><span>Preview desain / Data contoh / Form tidak mengirim data</span>
+      </div>
+    </footer>
+    <dialog id="preview-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" aria-label="Tutup dialog">×</button>
+      <p class="eyebrow">PREVIEW FOUNDLY</p>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-text"></p>
+      <button class="button dialog-done">Mengerti</button>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "responsiveChecks": 35,
+  "widths": [320, 390, 768, 1024, 1440],
+  "routes": 7,
+  "interactionChecks": [
+    "Search keyword and campus from home",
+    "Combined category and type filters, reset and empty state",
+    "Home type tabs, report detail, claim entry and preserved next route",
+    "Google preview explanation, Escape close and focus restoration",
+    "Registration validation, password visibility and simulated submission with reset",
+    "Login simulated submission",
+    "Found report intent, report form and simulated submission",
+    "Mobile menu, Escape and route close",
+    "Reduced motion",
+    "No page/HTTP errors, external/API requests or browser storage"
+  ],
+  "screenshots": 5,
+  "errors": [],
+  "unexpectedRequests": [],
+  "limitations": "Static preview with fictional data; no production API, actual Google login, backend or live deployment validation"
+}

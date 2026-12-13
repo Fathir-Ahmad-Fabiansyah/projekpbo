@@ -278,23 +278,13 @@ test("beranda, aset lokal, filter katalog, navigasi keyboard dan ukuran layar", 
   await page.goto(`${web}/#/`);
   await expect(
     page.getByRole("heading", {
-      name: "Barang Hilang? Temukan Kembali di Foundly.",
+      name: /Yang hilang,\s*kita cari kembali/,
     }),
   ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  const found = await call(page, "/api/laporan?jenis=PENEMUAN&size=1");
-  await expect(page.locator(".hero-counts dd").first()).toHaveText(
-    String(found.data.totalElements),
-  );
   await expect(page.locator(".home-grid .report-card").first()).toBeVisible();
   await screenshot(page, "07-beranda-desktop");
-  expect(
-    await page
-      .locator("img")
-      .evaluateAll((images) =>
-        images.every((image) => image.complete && image.naturalWidth > 0),
-      ),
-  ).toBe(true);
+  await expect(page.locator(".landing-hero img")).toHaveCount(0);
   expect(
     await page.evaluate(
       () =>
@@ -302,28 +292,28 @@ test("beranda, aset lokal, filter katalog, navigasi keyboard dan ukuran layar", 
         document.fonts.check('36px "Playfair Display"'),
     ),
   ).toBe(true);
-  await page.getByLabel("Cari barang di beranda").fill("Headphone kampus");
-  await page
-    .getByLabel("Kategori pencarian beranda")
-    .selectOption("ELEKTRONIK");
-  await page.getByRole("button", { name: "Cari Barang" }).click();
+  await page.getByLabel("Barang apa yang kamu cari?").fill("Headphone kampus");
+  await page.getByLabel("Lokasi kampus").selectOption("Pondok Labu");
+  await page.getByRole("button", { name: "Cari barang", exact: true }).click();
   await expect(page.getByLabel("Kata kunci", { exact: true })).toHaveValue(
     "Headphone kampus",
   );
-  await expect(page.getByLabel("Kategori", { exact: true })).toHaveValue(
-    "ELEKTRONIK",
+  await expect(page.getByLabel("Kampus", { exact: true })).toHaveValue(
+    "Pondok Labu",
   );
+  await page.getByLabel("Kategori", { exact: true }).selectOption("ELEKTRONIK");
+  await page.getByRole("button", { name: "Cari barang", exact: true }).click();
   await expect(page.locator(".report-card").first()).toBeVisible();
   await page
     .getByRole("button", { name: "Barang Temuan", exact: true })
     .click();
   await expect(page.locator(".report-card").first()).toBeVisible();
-  expect(await page.locator(".report-type").allTextContents()).toEqual(
-    expect.arrayContaining(["Barang Temuan"]),
+  expect(await page.locator(".report-kind").allTextContents()).toEqual(
+    expect.arrayContaining(["Ditemukan"]),
   );
   expect(
-    (await page.locator(".report-type").allTextContents()).every(
-      (type) => type === "Barang Temuan",
+    (await page.locator(".report-kind").allTextContents()).every(
+      (type) => type === "Ditemukan",
     ),
   ).toBe(true);
   await page.getByRole("button", { name: "Reset filter" }).click();
@@ -349,7 +339,7 @@ test("beranda, aset lokal, filter katalog, navigasi keyboard dan ukuran layar", 
   await expect(menu).toHaveAttribute("aria-expanded", "true");
   await page
     .getByRole("navigation", { name: "Menu utama" })
-    .getByRole("link", { name: "Cari Barang", exact: true })
+    .getByRole("link", { name: "Cari barang", exact: true })
     .focus();
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
@@ -357,7 +347,7 @@ test("beranda, aset lokal, filter katalog, navigasi keyboard dan ukuran layar", 
   await menu.click();
   await page
     .getByRole("navigation", { name: "Menu utama" })
-    .getByRole("link", { name: "Alur Sistem", exact: true })
+    .getByRole("link", { name: "Cara kerja", exact: true })
     .click();
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

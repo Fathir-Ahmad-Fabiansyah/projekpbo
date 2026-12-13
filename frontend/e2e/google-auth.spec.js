@@ -85,7 +85,7 @@ async function fixture(
       body: `
       window.google = { accounts: { id: {
         initialize(options) { window.__googleOptions = options; window.__googleNonces = [...(window.__googleNonces || []), options.nonce]; },
-        renderButton(element) { const button = document.createElement('button'); button.textContent = 'Lanjutkan dengan Google'; button.onclick = () => window.__googleOptions.callback({credential:'credential-provider-uji'}); element.appendChild(button); }
+        renderButton(element, options) { window.__googleButtonOptions = options; const button = document.createElement('button'); button.textContent = 'Lanjutkan dengan Google'; button.style.width = options.width + 'px'; button.onclick = () => window.__googleOptions.callback({credential:'credential-provider-uji'}); element.appendChild(button); }
       } } };
     `,
     });
@@ -206,4 +206,70 @@ test("akun login dapat menghubungkan Google; status tetap terlihat setelah reloa
   ).toBeVisible();
   expect(state.writes[0].path).toBe("/api/auth/google/link");
   expect(state.writes[0].csrf).toBe("csrf-uji");
+});
+
+test("Daftar memakai teks resmi signup dan callback meneruskan tujuan klaim", async ({
+  page,
+}) => {
+  const state = await fixture(page);
+  await page.goto("/#/daftar?next=%2Flaporan%2F1%2Fklaim");
+  const button = page.getByRole("button", {
+    name: "Lanjutkan dengan Google",
+    exact: true,
+  });
+  await expect(button).toBeVisible();
+  expect(await page.evaluate(() => window.__googleButtonOptions.text)).toBe(
+    "signup_with",
+  );
+  await expect(page.getByRole("form")).toHaveCount(1);
+  await button.click();
+  await expect(page).toHaveURL(/#\/laporan\/1\/klaim$/);
+  expect(state.writes).toEqual([
+    {
+      path: "/api/auth/google/login",
+      body: { credential: "credential-provider-uji" },
+      csrf: "csrf-uji",
+    },
+  ]);
+});
+
+test("tombol GIS mengikuti perubahan lebar tanpa mengganti nonce atau menumpuk tombol", async ({
+  page,
+}) => {
+  await fixture(page);
+  await expect(
+    page.getByRole("button", { name: "Lanjutkan dengan Google", exact: true }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => window.__googleButtonOptions.text)).toBe(
+    "signin_with",
+  );
+  const originalNonceCount = await page.evaluate(
+    () => window.__googleNonces.length,
+  );
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 960 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            window.__googleButtonOptions.width <=
+            document.querySelector(".google-button").clientWidth,
+        ),
+      )
+      .toBe(true);
+    await expect(
+      page.getByRole("button", {
+        name: "Lanjutkan dengan Google",
+        exact: true,
+      }),
+    ).toHaveCount(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  expect(await page.evaluate(() => window.__googleNonces.length)).toBe(
+    originalNonceCount,
+  );
 });

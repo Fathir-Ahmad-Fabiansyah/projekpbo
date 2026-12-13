@@ -1,0 +1,357 @@
+import { test, expect } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+
+// Fixture hanya untuk browser lokal; data contoh ini tidak dikirim ke produksi
+const reports = [
+  {
+    id: 1,
+    namaBarang: "Kartu mahasiswa",
+    jenis: "PENEMUAN",
+    kategori: "KARTU_IDENTITAS",
+    kampus: "Pondok Labu",
+    area: "Perpustakaan",
+    status: "TERSEDIA",
+  },
+  {
+    id: 2,
+    namaBarang: "Earphone putih",
+    jenis: "KEHILANGAN",
+    kategori: "ELEKTRONIK",
+    kampus: "Limo",
+    area: "Kantin",
+    status: "AKTIF",
+  },
+  {
+    id: 3,
+    namaBarang: "Totebag krem",
+    jenis: "PENEMUAN",
+    kategori: "UMUM",
+    kampus: "Pondok Labu",
+    area: "Ruang kelas",
+    status: "MENUNGGU_PENITIPAN",
+  },
+].map((r) => ({
+  ...r,
+  deskripsiPublik: "Deskripsi publik barang untuk pengujian tampilan",
+  detailLokasi: "Meja dekat pintu",
+  waktuKejadian: "2026-12-09T09:00:00",
+  panduanBuktiKlaim: "Jelaskan ciri khusus yang diketahui pemilik",
+}));
+
+const apiPattern = /^https?:\/\/[^/]+\/api\//;
+
+async function fixture(
+  page,
+  {
+    authenticated = false,
+    role = "PENGGUNA",
+    empty = false,
+    failing = false,
+  } = {},
+) {
+  let user = authenticated
+    ? { id: 5, nama: "Pengguna Uji", email: "contoh@example.test", peran: role }
+    : null;
+  const writes = [];
+  const reads = [];
+  await page.route(apiPattern, async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname;
+    const json = (body, status = 200) =>
+      route.fulfill({
+        status,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
+    if (request.method() === "POST") {
+      writes.push({
+        path,
+        body: request.postData() ? request.postDataJSON() : null,
+        csrf: request.headers()["x-csrf-token"],
+      });
+      if (path === "/api/auth/register") return json({ id: 8 }, 201);
+      if (path === "/api/auth/login") {
+        user = {
+          id: 8,
+          nama: "Pengguna Uji",
+          email: "contoh@example.test",
+          peran: role,
+        };
+        return json(user);
+      }
+      if (path === "/api/auth/logout") {
+        user = null;
+        return route.fulfill({ status: 204 });
+      }
+      return json({ detail: "Endpoint fixture tidak didukung" }, 400);
+    }
+    reads.push(request.url());
+    if (path === "/api/auth/me")
+      return json(user || { detail: "Login diperlukan" }, user ? 200 : 401);
+    if (path === "/api/auth/csrf")
+      return json({ headerName: "X-CSRF-TOKEN", token: "csrf-fixture" });
+    if (path === "/api/auth/google/config") return json({ enabled: false });
+    if (path === "/api/laporan") {
+      if (failing)
+        return json({ detail: "Katalog sementara tidak tersedia" }, 503);
+      const p = url.searchParams;
+      const size = Number(p.get("size") || 6),
+        page = Number(p.get("page") || 0);
+      const filtered = empty
+        ? []
+        : reports.filter(
+            (r) =>
+              (!p.get("jenis") || r.jenis === p.get("jenis")) &&
+              (!p.get("kategori") || r.kategori === p.get("kategori")) &&
+              (!p.get("kampus") || r.kampus === p.get("kampus")) &&
+              (!p.get("kataKunci") ||
+                r.namaBarang
+                  .toLowerCase()
+                  .includes(p.get("kataKunci").toLowerCase())),
+          );
+      return json({
+        data: filtered.slice(page * size, (page + 1) * size),
+        totalElements: filtered.length,
+        page,
+        size,
+      });
+    }
+    if (/^\/api\/laporan\/\d+$/.test(path))
+      return json(reports.find((r) => r.id === Number(path.split("/").pop())));
+    return json({ data: [], totalElements: 0, page: 0, size: 100 });
+  });
+  return { writes, reads };
+}
+
+test("beranda dan katalog memakai filter API serta membuka detail data asli response", async ({
+  page,
+}) => {
+  const state = await fixture(page);
+  await page.goto("/#/");
+  await expect(page.locator(".home-grid .report-card")).toHaveCount(3);
+  await expect(page.locator(".context-ribbon")).toHaveCount(0);
+  await expect(page.locator(".landing-hero img")).toHaveCount(0);
+  await expect(
+    page
+      .locator(".header-account")
+      .getByRole("link", { name: "Daftar", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Barang apa yang kamu cari?").fill("Earphone");
+  await page.getByLabel("Lokasi kampus").selectOption("Limo");
+  await page.getByRole("button", { name: "Cari barang", exact: true }).click();
+  await expect(page).toHaveURL(/#\/laporan\?/);
+  await expect(page.locator(".report-card")).toHaveCount(1);
+  expect(
+    state.reads.some(
+      (u) =>
+        new URL(u).searchParams.get("kataKunci") === "Earphone" &&
+        new URL(u).searchParams.get("kampus") === "Limo",
+    ),
+  ).toBe(true);
+  await page.getByRole("link", { name: "Buka Earphone putih" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Earphone putih", exact: true }),
+  ).toBeVisible();
+  await page.goto("/#/laporan?kategori=KARTU_IDENTITAS");
+  await expect(page.getByLabel("Kategori", { exact: true })).toHaveValue(
+    "KARTU_IDENTITAS",
+  );
+  await expect(page.locator(".report-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Reset filter" }).click();
+  await expect(page.locator(".report-card")).toHaveCount(3);
+  expect(state.writes).toEqual([]);
+});
+
+test("masuk dan daftar terpisah, mempertahankan next, dan mengirim payload dengan CSRF", async ({
+  page,
+}) => {
+  const { writes } = await fixture(page);
+  await page.goto("/#/masuk?next=%2Flaporan-saya");
+  await expect(page.getByRole("form")).toHaveCount(1);
+  await page.getByRole("link", { name: "Daftar sekarang" }).click();
+  await expect(page).toHaveURL(/#\/daftar\?next=%2Flaporan-saya$/);
+  const register = page.getByRole("form", { name: "Form pendaftaran" });
+  await expect(page.getByRole("form")).toHaveCount(1);
+  await register.getByLabel("Nama lengkap").fill("Pengguna Uji");
+  await register
+    .getByLabel("Email", { exact: true })
+    .fill("contoh@example.test");
+  await register.getByLabel("Password", { exact: true }).fill("PasswordUji123");
+  await page.getByRole("button", { name: "Tampilkan password" }).click();
+  await expect(
+    register.getByLabel("Password", { exact: true }),
+  ).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Sembunyikan password" }).click();
+  await register.getByRole("checkbox").check();
+  await register
+    .getByRole("button", { name: "Buat akun", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/masuk\?next=%2Flaporan-saya$/);
+  const login = page.getByRole("form", { name: "Form masuk" });
+  await login.getByLabel("Email", { exact: true }).fill("contoh@example.test");
+  await login.getByLabel("Password", { exact: true }).fill("PasswordUji123");
+  await login
+    .getByRole("button", { name: "Masuk ke Foundly", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/laporan-saya$/);
+  await expect(
+    page.getByRole("button", { name: "Keluar", exact: true }),
+  ).toBeVisible();
+  expect(writes).toEqual([
+    {
+      path: "/api/auth/register",
+      csrf: "csrf-fixture",
+      body: {
+        nama: "Pengguna Uji",
+        email: "contoh@example.test",
+        password: "PasswordUji123",
+      },
+    },
+    {
+      path: "/api/auth/login",
+      csrf: "csrf-fixture",
+      body: { email: "contoh@example.test", password: "PasswordUji123" },
+    },
+  ]);
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+});
+
+test("tujuan next eksternal ditolak dan formulir petugas fokus pada email", async ({
+  page,
+}) => {
+  await fixture(page);
+  await page.goto("/#/masuk?next=%2F%2Fexample.com");
+  await expect(
+    page.getByRole("link", { name: "Daftar sekarang" }),
+  ).toHaveAttribute("href", "#/daftar");
+  await page
+    .getByRole("button", { name: "Masuk sebagai petugas", exact: true })
+    .click();
+  await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
+  await expect(page).toHaveURL(/next=%2Fpetugas$/);
+});
+
+test("keadaan kosong dan gagal dimuat jelas tanpa data contoh di UI produksi", async ({
+  page,
+}) => {
+  await fixture(page, { empty: true });
+  await page.goto("/#/");
+  await expect(
+    page.getByRole("heading", { name: "Belum ada laporan terbaru" }),
+  ).toBeVisible();
+  await expect(page.locator(".report-card")).toHaveCount(0);
+  await page.unroute(apiPattern);
+  await fixture(page, { failing: true });
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText(
+    "Katalog sementara tidak tersedia",
+  );
+  await expect(
+    page.getByRole("button", { name: "Coba muat laporan lagi" }),
+  ).toBeVisible();
+});
+
+test("tujuh halaman responsif, menu ponsel, keyboard dan screenshot", async ({
+  page,
+}) => {
+  await fixture(page, { authenticated: true });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const paths = [
+    "/",
+    "/laporan",
+    "/laporan/1",
+    "/masuk",
+    "/daftar",
+    "/laporan/baru",
+    "/alur",
+  ];
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 960 });
+    for (const path of paths) {
+      await page.goto(`/#${path}`);
+      await expect(page.locator("main h1")).toBeVisible();
+      // Memastikan data/layout route saat ini selesai sebelum pengukuran
+      if (path === "/")
+        await expect(page.locator(".home-grid .report-card")).toHaveCount(3);
+      if (path === "/laporan")
+        await expect(page.locator(".report-card")).toHaveCount(3);
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        `${path} at ${width}px`,
+      ).toBe(true);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/");
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.click();
+  await page
+    .getByRole("navigation", { name: "Menu utama" })
+    .getByRole("link", { name: "Cari barang", exact: true })
+    .focus();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await menu.click();
+  await page
+    .getByRole("navigation", { name: "Menu utama" })
+    .getByRole("link", { name: "Cara kerja", exact: true })
+    .click();
+  await expect(page.locator(".menu-toggle")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  expect(errors).toEqual([]);
+  const dir = "../.local/redesign-react";
+  await mkdir(dir, { recursive: true });
+  for (const [name, path, width] of [
+    ["home-desktop", "/", 1440],
+    ["home-mobile", "/", 390],
+    ["catalog-desktop", "/laporan", 1440],
+  ]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto(`/#${path}`);
+    await expect(page.locator(".report-card").first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+  }
+});
+
+test("form masuk dan daftar anonim responsif serta tombol akun tetap terlihat", async ({
+  page,
+}) => {
+  await fixture(page);
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 960 });
+    for (const path of ["/masuk", "/daftar"]) {
+      await page.goto(`/#${path}`);
+      await expect(page.locator(".account-form h1")).toBeVisible();
+      await expect(page.getByRole("form")).toHaveCount(1);
+      await expect(
+        page
+          .locator(".header-account")
+          .getByRole("link", { name: "Daftar", exact: true }),
+      ).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        `${path} at ${width}px`,
+      ).toBe(true);
+    }
+  }
+  await mkdir("../.local/redesign-react", { recursive: true });
+  await page.goto("/#/masuk");
+  await page.screenshot({
+    path: "../.local/redesign-react/login-desktop.png",
+    fullPage: true,
+  });
+});
