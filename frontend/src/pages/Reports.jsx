@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { api } from "../api/index.js";
 import { GoogleSignIn } from "../GoogleSignIn.jsx";
 import {
@@ -19,11 +19,11 @@ import {
   labels,
   dateText,
   jakartaNowInput,
+  Avatar,
 } from "../ui.jsx";
 
 export function AuthPage({ register }) {
   const { user, setUser, setFlash } = useAuth();
-  const loginEmail = useRef(null);
   const [busy, setBusy] = useState("");
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
@@ -73,14 +73,22 @@ export function AuthPage({ register }) {
       <section className="panel account-settings">
         <p className="eyebrow">AKUN FOUNDLY</p>
         <h1>Pengaturan akun</h1>
+        <div
+          className="avatar account-photo"
+          role="img"
+          aria-label={`Foto profil ${user.nama}`}
+        >
+          <Avatar user={user} />
+        </div>
         <p>Anda sedang masuk sebagai {user.nama}</p>
         <GoogleSignIn
           link
-          onSuccess={() =>
+          onSuccess={async () => {
+            setUser(await api.request("/api/auth/me"));
             setFlash(
               "Akun Google berhasil dihubungkan. Anda bisa menggunakannya saat login berikutnya.",
-            )
-          }
+            );
+          }}
         />
         <a className="button" href="#/laporan-saya">
           Buka laporan saya
@@ -89,30 +97,21 @@ export function AuthPage({ register }) {
     );
   return (
     <div className="account-layout">
-      <aside className="account-story">
-        <p className="eyebrow">FOUNDLY / KOMUNITAS UPNVJ</p>
-        <h2>
-          Bantu barangnya <span>kembali ke pemilik</span>
-        </h2>
-        <p>
-          Satu akun untuk melaporkan barang, mengajukan klaim, dan mengikuti
-          proses pengembaliannya
-        </p>
-        <div className="account-story-note">
-          <Icon name="shield" />
-          <p>
-            Bukti kepemilikan hanya diperiksa oleh pihak yang berwenang dan
-            tidak ditampilkan di daftar barang
-          </p>
-        </div>
-      </aside>
       <section className="account-form" aria-labelledby="auth-title">
+        <a
+          className="brand account-brand"
+          href="#/"
+          aria-label="Foundly, beranda"
+        >
+          <strong>Foundly</strong>
+          <span>UPNVJ</span>
+        </a>
         <a className="account-back" href="#/">
           <Icon name="back" />
           Kembali ke beranda
         </a>
         <h1 id="auth-title">
-          {register ? "Buat akun Foundly" : "Selamat datang kembali"}
+          {register ? "Buat akun Foundly" : "Login ke Foundly"}
         </h1>
         <p>
           {register
@@ -138,14 +137,15 @@ export function AuthPage({ register }) {
               />
             </Field>
           )}
-          <Field label="Email">
+          <Field label={register ? "Email" : "Email atau username"}>
             <input
-              ref={register ? undefined : loginEmail}
               name="email"
-              type="email"
+              type={register ? "email" : "text"}
               autoComplete={register ? "email" : "username"}
               maxLength="255"
-              placeholder="nama@email.com"
+              placeholder={
+                register ? "nama@email.com" : "Email atau username kamu"
+              }
               required
             />
           </Field>
@@ -207,21 +207,6 @@ export function AuthPage({ register }) {
             {register ? "Masuk di sini" : "Daftar sekarang"}
           </a>
         </p>
-        {!register && (
-          <aside className="account-staff">
-            <span>Petugas kampus?</span>
-            <button
-              className="text-button"
-              type="button"
-              onClick={() => {
-                navigate("/masuk?next=%2Fpetugas");
-                loginEmail.current?.focus();
-              }}
-            >
-              Masuk sebagai petugas
-            </button>
-          </aside>
-        )}
       </section>
     </div>
   );

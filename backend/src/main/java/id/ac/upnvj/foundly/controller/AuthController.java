@@ -58,7 +58,7 @@ public class AuthController {
         securityContextRepository.saveContext(context, servletRequest, servletResponse);
 
         FoundlyUserPrincipal principal = (FoundlyUserPrincipal) authentication.getPrincipal();
-        return new PenggunaResponse(principal.id(), principal.nama(), principal.email(), principal.peran());
+        return new PenggunaResponse(principal.id(), principal.nama(), principal.email(), principal.peran(), principal.fotoProfil());
     }
 
     @GetMapping("/me")

@@ -1,5 +1,26 @@
 # Verifikasi aktual Foundly
 
+## Login sederhana, foto Google dan username Petugas — 13 Desember 2026
+
+**98 tes Java lulus, 0 failure/error/skipped**, JDK 21 dan PostgreSQL 18.7
+terisolasi pada loopback 15441, dengan database uji baru
+Pemeriksaan meliputi username/bootstrap Petugas, login gagal dan session,
+registrasi publik yang tidak dapat memilih role/username, claim foto dari
+token bertanda tangan, penolakan URL foto tidak aman, persistensi foto serta
+linking dan upgrade data V1–V5
+
+**25 tes browser, 7 tes API client, format dan build Vite lulus**
+Sembilan browser memakai Java/PostgreSQL nyata untuk alur inti dan direktori
+Sembilan Google UI serta tujuh redesign memakai mock API/provider, termasuk
+avatar setelah refresh dan kegagalan gambar, login username, serta form
+tanpa navbar/footer/panel samping pada lebar 320–1440 px
+Semua akun fixture dan database lokal terpisah dari produksi
+
+Source tidak berisi password admin bawaan
+Provisioning akun admin live masih memerlukan akses Railway pemilik
+Hasil deployment aktual dicatat terpisah di `AGENTS.md`
+Panduan ada di [admin uji coba](../admin-uji-coba.md)
+
 ## Daftar pengguna Petugas — 9 Desember 2026
 
 **86 tes Java lulus, 0 failure/error/skipped**, Java 21 dan PostgreSQL uji terisolasi

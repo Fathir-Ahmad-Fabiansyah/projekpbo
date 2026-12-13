@@ -53,7 +53,8 @@ public class GoogleIdentityVerifier {
             }
             String nama = payload.get("name") instanceof String name && !name.isBlank() ? name.trim() : "Pengguna Google";
             if (nama.length() > 120) nama = nama.substring(0, 120);
-            return new GoogleIdentity(subject, Pengguna.normalisasiEmail(email), nama, (String) nonce);
+            String foto = payload.get("picture") instanceof String picture ? Pengguna.fotoGoogleValid(picture) : null;
+            return new GoogleIdentity(subject, Pengguna.normalisasiEmail(email), nama, (String) nonce, foto);
         } catch (IOException exception) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Google belum dapat dihubungi. Coba lagi sebentar.");
         } catch (GeneralSecurityException | IllegalArgumentException exception) {

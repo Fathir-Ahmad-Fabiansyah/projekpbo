@@ -10,6 +10,7 @@ async function fixture(
     conflict = false,
     corsRejected = false,
     scriptFails = false,
+    photo = null,
   } = {},
 ) {
   let user = authenticated
@@ -65,6 +66,7 @@ async function fixture(
         });
       if (path.endsWith("/link")) {
         linked = true;
+        user.fotoProfil = photo;
         return route.fulfill({ status: 204 });
       }
       user = {
@@ -72,6 +74,7 @@ async function fixture(
         nama: "Pengguna Google",
         email: "contoh@example.test",
         peran: "PENGGUNA",
+        fotoProfil: photo,
       };
       return json(200, user);
     }
@@ -119,6 +122,37 @@ test("Google callback mengirim credential dengan CSRF, lalu masuk dan meneruskan
       session: { ...sessionStorage },
     })),
   ).toEqual({ local: {}, session: {} });
+});
+
+test("avatar Google tampil setelah login dan refresh, lalu memakai inisial jika foto gagal", async ({
+  page,
+}) => {
+  const photo = "https://lh3.googleusercontent.com/a/avatar-fixture";
+  await page.route(photo, (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#4d563c"/></svg>',
+    }),
+  );
+  await fixture(page, { photo });
+  await page
+    .getByRole("button", { name: "Lanjutkan dengan Google", exact: true })
+    .click();
+  const avatar = page.getByRole("link", {
+    name: "Akun Pengguna Google",
+    exact: true,
+  });
+  await expect(avatar.locator("img")).toHaveAttribute("src", photo);
+  await expect
+    .poll(() => avatar.locator("img").evaluate((img) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.reload();
+  await expect(avatar.locator("img")).toBeVisible();
+  await page.unroute(photo);
+  await page.route(photo, (route) => route.abort());
+  await page.reload();
+  await expect(avatar).toHaveText("P");
+  await expect(avatar.locator("img")).toHaveCount(0);
 });
 
 test("akun lama mendapat penjelasan, form password tetap ada dan nonce diperbarui", async ({

@@ -34,7 +34,7 @@ test.beforeAll(async ({ playwright }) => {
 async function login(page, email, secret) {
   await page.goto("/#/masuk");
   const form = page.getByRole("form", { name: "Form masuk" });
-  await form.getByLabel("Email", { exact: true }).fill(email);
+  await form.getByLabel("Email atau username", { exact: true }).fill(email);
   await form.getByLabel("Password", { exact: true }).fill(secret);
   await form
     .getByRole("button", { name: "Masuk ke Foundly", exact: true })

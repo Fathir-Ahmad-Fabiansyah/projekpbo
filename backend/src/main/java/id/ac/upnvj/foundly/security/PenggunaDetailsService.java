@@ -15,8 +15,15 @@ public class PenggunaDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        String emailNormal = Pengguna.normalisasiEmail(email);
-        return repository.findByEmail(emailNormal)
+        java.util.Optional<Pengguna> pengguna;
+        try {
+            pengguna = email != null && email.contains("@")
+                    ? repository.findByEmail(Pengguna.normalisasiEmail(email))
+                    : repository.findByUsername(Pengguna.normalisasiUsername(email));
+        } catch (IllegalArgumentException exception) {
+            throw new UsernameNotFoundException("Email atau password salah.");
+        }
+        return pengguna
                 .map(FoundlyUserPrincipal::dari)
                 .orElseThrow(() -> new UsernameNotFoundException("Email atau password salah."));
     }

@@ -72,7 +72,7 @@ public class GoogleAuthController {
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         contexts.saveContext(context, request, response);
-        return new PenggunaResponse(principal.id(), principal.nama(), principal.email(), principal.peran());
+        return new PenggunaResponse(principal.id(), principal.nama(), principal.email(), principal.peran(), principal.fotoProfil());
     }
 
     @PostMapping("/link")

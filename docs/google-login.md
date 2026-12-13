@@ -2,6 +2,8 @@
 
 Google Identity Services (GIS) menyediakan identitas pengguna. Backend Java memverifikasi ID token, kemudian memakai session Foundly yang sama seperti login password. Tidak meminta akses Gmail/Drive. Login email/password dipertahankan.
 
+Pembaruan 13 Desember: foto profil dari claim `picture` yang telah diverifikasi disimpan pada akun melalui migrasi PostgreSQL V5 dan dipakai untuk avatar, dengan inisial jika foto tidak tersedia. Akun Google lama perlu masuk ulang lewat Google sekali untuk mengisi foto; nama, email dan role lama tetap dipertahankan. Rincian ada di [akun dan admin uji coba](admin-uji-coba.md).
+
 ## Setup Google Cloud
 
 1. Buka [Google Auth Platform](https://console.cloud.google.com/auth/overview), lalu pilih/buat project **Foundly**.

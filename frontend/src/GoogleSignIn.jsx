@@ -84,7 +84,7 @@ export function GoogleSignIn({ link = false, register = false, onSuccess }) {
               );
               if (active) {
                 if (link) setLinked(true);
-                success.current(account);
+                await success.current(account);
               }
             } catch (failure) {
               if (active && failure.name !== "AbortError") {

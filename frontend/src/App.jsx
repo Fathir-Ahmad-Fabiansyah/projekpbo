@@ -7,6 +7,7 @@ import {
   Notice,
   Icon,
   RequireUser,
+  Avatar,
   navigate,
 } from "./ui.jsx";
 import {
@@ -28,6 +29,7 @@ function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const authScreen = !user && ["/masuk", "/daftar"].includes(route);
   useEffect(() => {
     setMenuOpen(false);
   }, [fullRoute]);
@@ -149,81 +151,78 @@ function Shell() {
       >
         Lewati ke konten
       </a>
-      <header className="site-header">
-        <div className="header-inner">
-          <a className="brand" href="#/" aria-label="Foundly, beranda">
-            <strong>Foundly</strong>
-            <span>UPNVJ</span>
-          </a>
-          <button
-            className="menu-toggle secondary"
-            ref={menuToggle}
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="main-navigation"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? "Tutup menu" : "Menu"}
-          </button>
-          <nav
-            id="main-navigation"
-            className={menuOpen ? "main-nav open" : "main-nav"}
-            aria-label="Menu utama"
-          >
-            {nav.map(([path, label]) => (
-              <a
-                key={path}
-                href={`#${path}`}
-                aria-current={
-                  route === path ||
-                  (path === "/laporan" &&
-                    (route === "/temuan" || /^\/laporan\/\d+/.test(route)))
-                    ? "page"
-                    : undefined
-                }
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="header-account">
-            {loading ? (
-              <span className="session-loading" role="status">
-                Memeriksa sesi…
-              </span>
-            ) : user ? (
-              <>
+      {!authScreen && (
+        <header className="site-header">
+          <div className="header-inner">
+            <a className="brand" href="#/" aria-label="Foundly, beranda">
+              <strong>Foundly</strong>
+              <span>UPNVJ</span>
+            </a>
+            <button
+              className="menu-toggle secondary"
+              ref={menuToggle}
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="main-navigation"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? "Tutup menu" : "Menu"}
+            </button>
+            <nav
+              id="main-navigation"
+              className={menuOpen ? "main-nav open" : "main-nav"}
+              aria-label="Menu utama"
+            >
+              {nav.map(([path, label]) => (
                 <a
-                  className="avatar"
-                  href="#/laporan-saya"
-                  aria-label={`Akun ${user.nama}`}
-                  title={user.nama}
+                  key={path}
+                  href={`#${path}`}
+                  aria-current={
+                    route === path ||
+                    (path === "/laporan" &&
+                      (route === "/temuan" || /^\/laporan\/\d+/.test(route)))
+                      ? "page"
+                      : undefined
+                  }
                 >
-                  {user.nama.slice(0, 1).toUpperCase()}
+                  {label}
                 </a>
-                <button
-                  className="icon-button"
-                  aria-label="Keluar"
-                  title="Keluar"
-                  disabled={loggingOut}
-                  onClick={logout}
-                >
-                  <Icon name="logout" />
-                </button>
-              </>
-            ) : (
-              <>
-                <a className="login-link" href="#/masuk">
-                  Masuk
+              ))}
+            </nav>
+            <div className="header-account">
+              {loading ? (
+                <span className="session-loading" role="status">
+                  Memeriksa sesi…
+                </span>
+              ) : user ? (
+                <>
+                  <a
+                    className="avatar"
+                    href="#/laporan-saya"
+                    aria-label={`Akun ${user.nama}`}
+                    title={user.nama}
+                  >
+                    <Avatar user={user} />
+                  </a>
+                  <button
+                    className="icon-button"
+                    aria-label="Keluar"
+                    title="Keluar"
+                    disabled={loggingOut}
+                    onClick={logout}
+                  >
+                    <Icon name="logout" />
+                  </button>
+                </>
+              ) : (
+                <a className="button login-link" href="#/masuk">
+                  Login
                 </a>
-                <a className="button signup-link" href="#/daftar">
-                  Daftar
-                </a>
-              </>
-            )}
+              )}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
       <main
         className={`main-content ${route === "/" ? "home-content" : ""} ${["/masuk", "/daftar"].includes(route) ? "auth-content" : ""}`}
         id="main"
@@ -255,34 +254,36 @@ function Shell() {
         )}
         {page}
       </main>
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <div className="footer-about">
-            <a className="brand" href="#/">
-              <strong>Foundly</strong>
-              <span>UPNVJ</span>
-            </a>
-            <p>
-              Tempat barang hilang dan temuan
-              <br />
-              di lingkungan UPN “Veteran” Jakarta
-            </p>
+      {!authScreen && (
+        <footer className="site-footer">
+          <div className="footer-inner">
+            <div className="footer-about">
+              <a className="brand" href="#/">
+                <strong>Foundly</strong>
+                <span>UPNVJ</span>
+              </a>
+              <p>
+                Tempat barang hilang dan temuan
+                <br />
+                di lingkungan UPN “Veteran” Jakarta
+              </p>
+            </div>
+            <nav aria-label="Navigasi footer">
+              <a href="#/laporan">Cari barang</a>
+              <a href="#/laporan/baru">Buat laporan</a>
+              <a href="#/alur">Cara kerja</a>
+            </nav>
+            <div className="footer-campus">
+              <p>Pondok Labu &amp; Limo</p>
+              <small>Dari warga kampus, untuk warga kampus</small>
+            </div>
           </div>
-          <nav aria-label="Navigasi footer">
-            <a href="#/laporan">Cari barang</a>
-            <a href="#/laporan/baru">Buat laporan</a>
-            <a href="#/alur">Cara kerja</a>
-          </nav>
-          <div className="footer-campus">
-            <p>Pondok Labu &amp; Limo</p>
-            <small>Dari warga kampus, untuk warga kampus</small>
+          <div className="footer-bottom">
+            <span>© 2026 Foundly / UPN “Veteran” Jakarta</span>
+            <a href="#/riwayat">Riwayat penyerahan</a>
           </div>
-        </div>
-        <div className="footer-bottom">
-          <span>© 2026 Foundly / UPN “Veteran” Jakarta</span>
-          <a href="#/riwayat">Riwayat penyerahan</a>
-        </div>
-      </footer>
+        </footer>
+      )}
     </>
   );
 }

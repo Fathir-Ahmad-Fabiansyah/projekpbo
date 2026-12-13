@@ -28,6 +28,8 @@ public interface PenggunaRepository extends JpaRepository<Pengguna, Long> {
             @Param("status") String status, @Param("google") String google, Pageable pageable);
 
     Optional<Pengguna> findByEmail(String email);
+    Optional<Pengguna> findByUsername(String username);
+    boolean existsByUsername(String username);
     Optional<Pengguna> findByGoogleSubject(String subject);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Pengguna p where p.id = :id")

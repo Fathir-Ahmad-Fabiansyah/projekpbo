@@ -48,6 +48,18 @@ class GoogleIdentityVerifierTests {
         assertThat(result).isEqualTo(new GoogleIdentity("google-subject-123", "nama@gmail.com", "Nama Google", "nonce-session-uji"));
     }
 
+    @Test void fotoDiambilDariClaimTokenTerverifikasi() throws Exception {
+        String foto = "https://lh3.googleusercontent.com/a/foto-uji=s96-c";
+        var result = verifier.verify(sign(payload().set("picture", foto), keys.getPrivate()));
+        assertThat(result.fotoProfil()).isEqualTo(foto);
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"http://lh3.googleusercontent.com/a/foto", "https://asing.example/foto", "javascript:alert(1)", "https://lh3.googleusercontent.com.asing.example/a", "https://user@lh3.googleusercontent.com/a", "https://lh3.googleusercontent.com:444/a"})
+    void fotoTidakAmanDiabaikanTanpaMenggagalkanLogin(String foto) throws Exception {
+        var result = verifier.verify(sign(payload().set("picture", foto), keys.getPrivate()));
+        assertThat(result.fotoProfil()).isNull();
+    }
+
     @ParameterizedTest @ValueSource(strings = {"audience", "issuer", "expired", "future", "unverified", "nonce", "subject", "signature"})
     void tokenPalsuAtauClaimsTidakValidDitolak(String invalid) throws Exception {
         var claims = payload();

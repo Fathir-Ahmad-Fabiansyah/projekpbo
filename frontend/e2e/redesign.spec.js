@@ -135,7 +135,7 @@ test("beranda dan katalog memakai filter API serta membuka detail data asli resp
   await expect(
     page
       .locator(".header-account")
-      .getByRole("link", { name: "Daftar", exact: true }),
+      .getByRole("link", { name: "Login", exact: true }),
   ).toBeVisible();
   await page.getByLabel("Barang apa yang kamu cari?").fill("Earphone");
   await page.getByLabel("Lokasi kampus").selectOption("Limo");
@@ -189,7 +189,9 @@ test("masuk dan daftar terpisah, mempertahankan next, dan mengirim payload denga
     .click();
   await expect(page).toHaveURL(/#\/masuk\?next=%2Flaporan-saya$/);
   const login = page.getByRole("form", { name: "Form masuk" });
-  await login.getByLabel("Email", { exact: true }).fill("contoh@example.test");
+  await login
+    .getByLabel("Email atau username", { exact: true })
+    .fill("contoh@example.test");
   await login.getByLabel("Password", { exact: true }).fill("PasswordUji123");
   await login
     .getByRole("button", { name: "Masuk ke Foundly", exact: true })
@@ -219,7 +221,7 @@ test("masuk dan daftar terpisah, mempertahankan next, dan mengirim payload denga
   ).toBe(0);
 });
 
-test("tujuan next eksternal ditolak dan formulir petugas fokus pada email", async ({
+test("tujuan next eksternal ditolak dan tujuan petugas tetap tersedia", async ({
   page,
 }) => {
   await fixture(page);
@@ -227,10 +229,8 @@ test("tujuan next eksternal ditolak dan formulir petugas fokus pada email", asyn
   await expect(
     page.getByRole("link", { name: "Daftar sekarang" }),
   ).toHaveAttribute("href", "#/daftar");
-  await page
-    .getByRole("button", { name: "Masuk sebagai petugas", exact: true })
-    .click();
-  await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
+  await page.goto("/#/masuk?next=%2Fpetugas");
+  await expect(page.getByRole("form", { name: "Form masuk" })).toBeVisible();
   await expect(page).toHaveURL(/next=%2Fpetugas$/);
 });
 
@@ -324,7 +324,7 @@ test("tujuh halaman responsif, menu ponsel, keyboard dan screenshot", async ({
   }
 });
 
-test("form masuk dan daftar anonim responsif serta tombol akun tetap terlihat", async ({
+test("form akun sederhana tanpa navbar atau panel samping tetap responsif", async ({
   page,
 }) => {
   await fixture(page);
@@ -335,10 +335,8 @@ test("form masuk dan daftar anonim responsif serta tombol akun tetap terlihat", 
       await expect(page.locator(".account-form h1")).toBeVisible();
       await expect(page.getByRole("form")).toHaveCount(1);
       await expect(
-        page
-          .locator(".header-account")
-          .getByRole("link", { name: "Daftar", exact: true }),
-      ).toBeVisible();
+        page.locator(".site-header, .site-footer, .account-story"),
+      ).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(
@@ -353,5 +351,26 @@ test("form masuk dan daftar anonim responsif serta tombol akun tetap terlihat", 
   await page.screenshot({
     path: "../.local/redesign-react/login-desktop.png",
     fullPage: true,
+  });
+});
+
+test("form login menerima username admin tanpa validasi email browser", async ({
+  page,
+}) => {
+  const { writes } = await fixture(page, { role: "PETUGAS" });
+  await page.goto("/#/masuk?next=%2Fpetugas");
+  const form = page.getByRole("form", { name: "Form masuk" });
+  await form
+    .getByLabel("Email atau username", { exact: true })
+    .fill("admin_uji_browser");
+  await form.getByLabel("Password", { exact: true }).fill("PasswordFixture123");
+  await form
+    .getByRole("button", { name: "Masuk ke Foundly", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/petugas$/);
+  expect(writes[0]).toEqual({
+    path: "/api/auth/login",
+    csrf: "csrf-fixture",
+    body: { email: "admin_uji_browser", password: "PasswordFixture123" },
   });
 });

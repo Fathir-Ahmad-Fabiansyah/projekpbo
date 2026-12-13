@@ -3,6 +3,24 @@ import { api } from "./api/index.js";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
+
+export function Avatar({ user }) {
+  const [failedPhoto, setFailedPhoto] = useState(null);
+  const photo = user.fotoProfil;
+  return photo &&
+    photo !== failedPhoto &&
+    /^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(photo) ? (
+    <img
+      className="avatar-photo"
+      src={photo}
+      alt=""
+      referrerPolicy="no-referrer"
+      onError={() => setFailedPhoto(photo)}
+    />
+  ) : (
+    <span>{user.nama.slice(0, 1).toUpperCase()}</span>
+  );
+}
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);

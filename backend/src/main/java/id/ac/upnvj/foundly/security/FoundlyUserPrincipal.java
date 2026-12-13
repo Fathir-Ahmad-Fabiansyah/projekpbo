@@ -9,10 +9,10 @@ import java.util.Collection;
 import java.util.List;
 
 public record FoundlyUserPrincipal(Long id, String nama, String email, String passwordHash,
-                                   PeranPengguna peran, boolean aktif) implements UserDetails {
+                                   PeranPengguna peran, boolean aktif, String fotoProfil) implements UserDetails {
     public static FoundlyUserPrincipal dari(Pengguna pengguna) {
         return new FoundlyUserPrincipal(pengguna.getId(), pengguna.getNama(), pengguna.getEmail(),
-                pengguna.getPasswordHash(), pengguna.getPeran(), pengguna.isAktif());
+                pengguna.getPasswordHash(), pengguna.getPeran(), pengguna.isAktif(), pengguna.getFotoProfil());
     }
 
     @Override

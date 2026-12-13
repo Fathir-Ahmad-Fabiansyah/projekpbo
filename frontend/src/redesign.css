@@ -513,11 +513,9 @@ textarea {
   gap: 24px;
 }
 .account-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 100px;
-  align-items: center;
-  min-height: 600px;
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 40px;
 }
 .account-story {
   padding: 48px 42px;
@@ -566,6 +564,27 @@ textarea {
 .account-form {
   max-width: 385px;
   width: 100%;
+}
+.account-brand {
+  margin-bottom: 28px;
+}
+.account-form .account-back {
+  display: flex;
+}
+.avatar {
+  overflow: hidden;
+}
+.avatar-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.account-photo {
+  width: 72px;
+  height: 72px;
+  font-size: 28px;
+  margin: 20px 0;
 }
 .account-back {
   display: inline-flex;

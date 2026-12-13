@@ -45,6 +45,7 @@ public class GoogleAccountService {
             pengguna = repository.saveAndFlush(pengguna);
         }
         pengguna.pastikanAktif();
+        pengguna.perbaruiFotoGoogle(identity.fotoProfil());
         // Nama/email/peran akun lama tidak diubah oleh klaim profil Google.
         return FoundlyUserPrincipal.dari(pengguna);
     }
@@ -64,6 +65,7 @@ public class GoogleAccountService {
             throw conflict("Akun Google sudah terhubung ke akun Foundly lain.");
         }
         pengguna.hubungkanGoogle(identity.subject());
+        pengguna.perbaruiFotoGoogle(identity.fotoProfil());
         repository.flush();
     }
 

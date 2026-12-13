@@ -32,12 +32,43 @@ class GoogleAuthIntegrationTests extends DatabaseIntegrationTest {
         return session;
     }
     private String credential(TestSession session, String subject, String email) throws Exception {
+        return credential(session, subject, email, null);
+    }
+    private String credential(TestSession session, String subject, String email, String foto) throws Exception {
         var config = session.get("/api/auth/google/config");
         assertThat(config.statusCode()).isEqualTo(200);
         assertThat(config.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
         String token = "token-uji-" + UUID.randomUUID();
-        when(verifier.verify(token)).thenReturn(new GoogleIdentity(subject, email, "Nama Google", json(config).get("nonce").asText()));
+        when(verifier.verify(token)).thenReturn(new GoogleIdentity(subject, email, "Nama Google", json(config).get("nonce").asText(), foto));
         return token;
+    }
+
+    @Test void fotoGoogleTersimpanDanDibacaKembaliTanpaMengubahProfilLain() throws Exception {
+        var session = new TestSession(port); String email = email(), subject = subject();
+        String foto = "https://lh3.googleusercontent.com/a/profil-uji=s96-c";
+        var login = session.post("/api/auth/google/login", Map.of("credential", credential(session, subject, email, foto), "fotoProfil", "https://asing.example/foto"));
+        assertThat(login.statusCode()).isEqualTo(200);
+        long id = json(login).get("id").asLong();
+        assertThat(json(login).get("fotoProfil").asText()).isEqualTo(foto);
+        assertThat(json(session.get("/api/auth/me")).get("fotoProfil").asText()).isEqualTo(foto);
+        assertThat(jdbc.queryForObject("select foto_profil from pengguna where id=?", String.class, id)).isEqualTo(foto);
+        session.post("/api/auth/logout", Map.of());
+        String terbaru = "https://lh3.googleusercontent.com/a/profil-baru=s96-c";
+        var again = session.post("/api/auth/google/login", Map.of("credential", credential(session, subject, "berubah@uji.local", terbaru)));
+        assertThat(json(again).get("fotoProfil").asText()).isEqualTo(terbaru);
+        assertThat(json(again).get("email").asText()).isEqualTo(email);
+        assertThat(json(again).get("id").asLong()).isEqualTo(id);
+        assertThat(json(again).get("peran").asText()).isEqualTo("PENGGUNA");
+    }
+
+    @Test void linkingMemperbaruiFotoDanTokenTanpaFotoMemakaiFallback() throws Exception {
+        String email = email(), subject = subject(); var local = localAccount(email);
+        String foto = "https://lh3.googleusercontent.com/a/link-uji";
+        assertThat(local.post("/api/auth/google/link", Map.of("credential", credential(local, subject, email, foto))).statusCode()).isEqualTo(204);
+        assertThat(json(local.get("/api/auth/me")).get("fotoProfil").asText()).isEqualTo(foto);
+        local.post("/api/auth/logout", Map.of());
+        var login = local.post("/api/auth/google/login", Map.of("credential", credential(local, subject, email)));
+        assertThat(json(login).get("fotoProfil").isNull()).isTrue();
     }
 
     @Test void googleMembuatPenggunaSessionDanMempertahankanIdentitas() throws Exception {

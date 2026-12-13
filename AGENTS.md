@@ -119,6 +119,15 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 13 Desember 2026 — Login sederhana, foto Google dan username admin
+
+- Pengguna meminta satu tombol Login, form tanpa navbar/panel samping, avatar sesuai foto Google serta akun admin untuk uji coba. Kredensial yang diberikan hanya untuk provisioning privat, tidak ditulis ke source, migration, dokumentasi, fixture atau log.
+- Navbar anonim cukup Login dan halaman autentikasi hanya satu form di tengah tanpa header/footer/panel samping atau tombol login Petugas tambahan. Foto berasal dari claim `picture` token Google yang diverifikasi, disimpan nullable melalui migrasi PostgreSQL V5 dan dikirim pada response akun; URL dibatasi ke HTTPS host avatar Google dan kegagalan gambar memakai inisial. Linking memuat ulang profil agar foto langsung terlihat; akun Google lama perlu login Google ulang sekali untuk mengisi foto.
+- Username admin ditambahkan nullable/unik dan hanya ditetapkan lewat bootstrap Petugas opt-in. Registrasi publik tetap tidak dapat memilih role atau username. Login email yang lama dipertahankan; form login menerima email atau username pada field API yang sama. Akun admin baru di production belum dibuat; plugin Railway ditemukan tetapi belum terpasang/terhubung, pengguna telah diberi opsi menghubungkannya.
+- Verifikasi lokal: 98 tes Java 21/PostgreSQL 18.7 lulus (0 failure/error/skipped), mencakup username/bootstrap, kegagalan login, penolakan role/username pada registrasi publik, foto dari token bertanda tangan dan URL tidak aman, persistensi/login ulang/linking, serta upgrade V1–V5. Runtime resmi diunduh dengan pemeriksaan SHA-256 dan disiapkan terpisah di `.local/`; database uji loopback 15441 baru, tanpa menyentuh database lain.
+- Format frontend, tujuh tes API client dan build Vite lulus. Seluruh 25 tes browser lulus: tujuh alur inti dan dua direktori dengan Java/PostgreSQL nyata, sembilan Google UI dan tujuh redesign dengan fixture/provider mock; termasuk avatar sesudah refresh/foto gagal, username, satu form tanpa navbar/panel samping dan ukuran 320–1440 px. Dua kegagalan awal pada suite nyata diperbaiki dengan memperbarui label Login pada tes dan mengaktifkan dua origin lokal yang memang dibutuhkan skenario CORS pada server demo; allowlist produksi tidak berubah. Log dan data fixture tetap ignored.
+- Panduan provisioning privat di `docs/admin-uji-coba.md` memakai placeholder dan bootstrap opt-in, tanpa password bawaan atau endpoint promosi akun publik. Berikutnya push/deploy source, cek UI live dan provisioning admin melalui Railway setelah akses tersedia. Akun admin produksi dengan kredensial permintaan belum dinyatakan dibuat.
+
 ### 13 Desember 2026 — Tipografi tegak dan mudah dibaca
 
 - Pengguna menolak tulisan miring pada judul beranda dan meminta tulisan yang jelas tanpa gaya dekoratif. Mengganti seluruh pemakaian Playfair dengan DM Sans lokal pada aplikasi React dan preview, mengganti markup dekoratif `em` menjadi `span`, serta menghapus deklarasi font Playfair yang tidak lagi dipakai. Font aset historis tetap disimpan; warna olive/cream dan alur aplikasi dipertahankan.

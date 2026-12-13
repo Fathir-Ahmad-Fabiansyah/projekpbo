@@ -95,7 +95,7 @@ async function register(page, email, name = "Mahasiswa Uji Browser") {
 async function login(page, email, secret = password, base = web) {
   await page.goto(`${base}/#/masuk`);
   const form = page.getByRole("form", { name: "Form masuk" });
-  await form.getByLabel("Email", { exact: true }).fill(email);
+  await form.getByLabel("Email atau username", { exact: true }).fill(email);
   await form.getByLabel("Password", { exact: true }).fill(secret);
   await form
     .getByRole("button", { name: "Masuk ke Foundly", exact: true })
@@ -156,7 +156,7 @@ async function screenshot(page, name) {
   });
 }
 
-test("tautan navigasi, bagikan, FAQ, halaman hilang, dan pintasan masuk petugas", async ({
+test("tautan navigasi, bagikan, FAQ, halaman hilang, dan tujuan masuk petugas", async ({
   page,
   context,
 }) => {
@@ -212,14 +212,10 @@ test("tautan navigasi, bagikan, FAQ, halaman hilang, dan pintasan masuk petugas"
   await page
     .getByRole("link", { name: "Kembali ke beranda", exact: true })
     .click();
-  await page.goto(`${web}/#/masuk`);
-  await page
-    .getByRole("button", { name: "Masuk sebagai petugas", exact: true })
-    .click();
+  await page.goto(`${web}/#/masuk?next=%2Fpetugas`);
   const form = page.getByRole("form", { name: "Form masuk" });
-  await expect(form.getByLabel("Email", { exact: true })).toBeFocused();
   await form
-    .getByLabel("Email", { exact: true })
+    .getByLabel("Email atau username", { exact: true })
     .fill(process.env.FOUNDLY_E2E_PETUGAS_EMAIL);
   await form
     .getByLabel("Password", { exact: true })
@@ -244,7 +240,7 @@ test("akun: validasi form, registrasi, login gagal/berhasil, dan pembatasan petu
   await register(page, email);
   await page
     .getByRole("form", { name: "Form masuk" })
-    .getByLabel("Email", { exact: true })
+    .getByLabel("Email atau username", { exact: true })
     .fill(email);
   await page
     .getByRole("form", { name: "Form masuk" })
@@ -265,7 +261,7 @@ test("akun: validasi form, registrasi, login gagal/berhasil, dan pembatasan petu
   expect((await call(page, "/api/petugas/klaim")).status).toBe(403);
   await page.getByRole("button", { name: "Keluar", exact: true }).click();
   await expect(
-    page.getByRole("link", { name: "Masuk", exact: true }),
+    page.getByRole("link", { name: "Login", exact: true }),
   ).toBeVisible();
   expect((await call(page, "/api/auth/me")).status).toBe(401);
 });

@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Locale;
+import java.net.URI;
 
 @Entity
 @Table(name = "pengguna")
@@ -27,6 +28,12 @@ public class Pengguna {
 
     @Column(name = "google_subject", length = 255, unique = true)
     private String googleSubject;
+
+    @Column(name = "foto_profil", length = 2048)
+    private String fotoProfil;
+
+    @Column(length = 40, unique = true)
+    private String username;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -103,6 +110,39 @@ public class Pengguna {
         googleSubject = subject;
     }
 
+    public void tetapkanUsernamePetugas(String username) {
+        pastikanPetugas();
+        this.username = normalisasiUsername(username);
+    }
+
+    public static String normalisasiUsername(String username) {
+        String hasil = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
+        if (!hasil.matches("[a-z][a-z0-9_]{2,39}")) {
+            throw new IllegalArgumentException("Username harus 3–40 karakter berupa huruf, angka atau garis bawah.");
+        }
+        return hasil;
+    }
+
+    /** Sumber foto hanya claim token Google yang sudah diverifikasi oleh backend. */
+    public void perbaruiFotoGoogle(String foto) {
+        pastikanAktif();
+        if (googleSubject == null) {
+            throw new IllegalStateException("Foto Google memerlukan akun Google yang terhubung.");
+        }
+        fotoProfil = fotoGoogleValid(foto);
+    }
+
+    public static String fotoGoogleValid(String foto) {
+        if (foto == null || foto.isBlank() || foto.length() > 2048) return null;
+        try {
+            URI uri = URI.create(foto);
+            return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null
+                    && uri.getHost().matches("lh[0-9]+\\.googleusercontent\\.com")
+                    && uri.getUserInfo() == null && uri.getPort() == -1 && uri.getFragment() == null
+                    ? foto : null;
+        } catch (IllegalArgumentException exception) { return null; }
+    }
+
     @PrePersist
     void sebelumSimpan() {
         LocalDateTime sekarang = LocalDateTime.now(ZONA_JAKARTA);
@@ -120,6 +160,8 @@ public class Pengguna {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getGoogleSubject() { return googleSubject; }
+    public String getFotoProfil() { return fotoProfil; }
+    public String getUsername() { return username; }
     public PeranPengguna getPeran() { return peran; }
     public boolean isAktif() { return aktif; }
 }
