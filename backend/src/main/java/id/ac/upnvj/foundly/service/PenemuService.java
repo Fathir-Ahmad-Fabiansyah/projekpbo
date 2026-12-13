@@ -1,0 +1,89 @@
+package id.ac.upnvj.foundly.service;
+
+import id.ac.upnvj.foundly.dto.*;
+import id.ac.upnvj.foundly.exception.*;
+import id.ac.upnvj.foundly.model.*;
+import id.ac.upnvj.foundly.repository.*;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+@Service
+@Transactional(readOnly = true)
+public class PenemuService {
+    private static final List<StatusKlaim> BELUM_DIPUTUSKAN = List.of(StatusKlaim.DIAJUKAN, StatusKlaim.DALAM_PEMERIKSAAN);
+    private static final List<StatusKlaim> AKTIF = List.of(StatusKlaim.DIAJUKAN, StatusKlaim.DALAM_PEMERIKSAAN, StatusKlaim.DISETUJUI);
+    private final LaporanRepository laporanRepository;
+    private final KlaimRepository klaimRepository;
+    private final AksesAkunService akses;
+
+    public PenemuService(LaporanRepository laporanRepository, KlaimRepository klaimRepository, AksesAkunService akses) {
+        this.laporanRepository = laporanRepository;
+        this.klaimRepository = klaimRepository;
+        this.akses = akses;
+    }
+
+    public LaporanResponse laporan(Long aktorId, Long id) {
+        Laporan laporan = cariLaporan(id);
+        laporan.pastikanPelapor(akses.aktif(aktorId));
+        return LaporanResponse.dari(laporan);
+    }
+
+    public HalamanResponse<KlaimPenemuResponse> klaim(Long aktorId, Long id, int page, int size) {
+        Laporan laporan = cariLaporan(id);
+        laporan.pastikanPenemu(akses.aktif(aktorId));
+        return HalamanResponse.dari(klaimRepository.findByLaporanTemuanId(id,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))).map(KlaimPenemuResponse::dari));
+    }
+
+    @Transactional
+    public KlaimPenemuResponse putuskan(Long aktorId, Long id, KeputusanKlaimRequest request) {
+        Pengguna penemu = akses.aktif(aktorId);
+        Long laporanId = klaimRepository.cariTemuanId(id)
+                .orElseThrow(() -> new DataTidakDitemukanException("Klaim tidak ditemukan"));
+        Laporan laporan = kunci(laporanId);
+        laporan.pastikanPenemu(penemu);
+        Klaim klaim = klaimRepository.findById(id)
+                .orElseThrow(() -> new DataTidakDitemukanException("Klaim tidak ditemukan"));
+        klaim.putuskanOlehPenemu(penemu, Boolean.TRUE.equals(request.disetujui()), request.alasan());
+        if (Boolean.TRUE.equals(request.disetujui())) laporan.tungguPenyerahan();
+        klaimRepository.flush();
+        return KlaimPenemuResponse.dari(klaim);
+    }
+
+    @Transactional
+    public void hapus(Long aktorId, Long id) {
+        Pengguna pemilik = akses.aktif(aktorId);
+        Laporan laporan = kunci(id);
+        laporan.pastikanPelapor(pemilik);
+        laporan.hapusDariPublik(pemilik);
+        if (laporan.getJenis() == JenisLaporan.PENEMUAN) {
+            for (Klaim klaim : klaimRepository.findByLaporanTemuanIdAndStatusInOrderByIdAsc(id, BELUM_DIPUTUSKAN)) {
+                klaim.tutupKarenaLaporanDihapus(pemilik);
+            }
+        }
+    }
+
+    @Transactional
+    public LaporanResponse selesaikanKehilangan(Long aktorId, Long id) {
+        Pengguna pemilik = akses.aktif(aktorId);
+        Laporan laporan = kunci(id);
+        laporan.pastikanPelapor(pemilik);
+        if (klaimRepository.existsByLaporanKehilanganIdAndStatusIn(id, AKTIF)) {
+            throw new KonflikProsesException("Laporan masih terkait klaim aktif, selesaikan atau tarik klaim tersebut dahulu");
+        }
+        laporan.selesaikanKehilangan();
+        return LaporanResponse.dari(laporan);
+    }
+
+    private Laporan cariLaporan(Long id) {
+        return laporanRepository.findById(id).filter(laporan -> !laporan.isDihapus())
+                .orElseThrow(() -> new LaporanTidakDitemukanException(id));
+    }
+
+    private Laporan kunci(Long id) {
+        return laporanRepository.kunci(id).filter(laporan -> !laporan.isDihapus())
+                .orElseThrow(() -> new LaporanTidakDitemukanException(id));
+    }
+}

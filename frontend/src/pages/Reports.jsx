@@ -265,7 +265,7 @@ export function ReportsPage({ foundOnly = false }) {
           <Icon name="shield" />
           <span>
             <small>VERIFIKASI KEPEMILIKAN</small>
-            <strong>Bukti diperiksa petugas</strong>
+            <strong>Bukti diperiksa penemu</strong>
           </span>
         </a>
       </div>
@@ -472,7 +472,7 @@ export function NewReportPage() {
       const data = await api.request("/api/laporan", { method: "POST", body });
       setFlash(
         kind === "PENEMUAN"
-          ? "Laporan berhasil dibuat. Lanjutkan penitipan barang kepada petugas."
+          ? "Laporan berhasil dibuat — lihat klaim masuk melalui Laporan saya"
           : "Laporan kehilangan berhasil dibuat. Anda dapat mencari temuan yang cocok.",
       );
       navigate(`/laporan/${data.id}`);
@@ -503,7 +503,7 @@ export function NewReportPage() {
             [
               "PENEMUAN",
               "Saya Menemukan Barang",
-              "Catat penemuan dan titipkan barang kepada petugas.",
+              "Catat penemuan, periksa klaim, dan kembalikan kepada pemiliknya",
             ],
             [
               "KEHILANGAN",
@@ -646,29 +646,29 @@ export function NewReportPage() {
         <FormSection
           number="4"
           title={
-            kind === "PENEMUAN"
-              ? "Komitmen Penitipan Fisik"
-              : "Tinjau Laporan Kehilangan"
+            kind === "PENEMUAN" ? "Periksa Klaim Pemilik" : "Kontak Pribadi"
           }
           text={
             kind === "PENEMUAN"
-              ? "Barang dapat diklaim setelah petugas menerima penitipan."
-              : "Pastikan lokasi dan ciri yang dicatat sesuai dengan barang Anda."
+              ? "Pemilik mengirim ciri spesifik dan kontak yang hanya dapat Anda lihat"
+              : "Kontak tidak tampil di katalog publik — saat mengklaim temuan, kontak klaim hanya dibuka kepada penemunya"
           }
         >
           {kind === "PENEMUAN" && (
             <div className="subtle-box">
-              <h3>Menunggu penitipan, lalu tersedia untuk diklaim.</h3>
+              <h3>Periksa cirinya sebelum menerima klaim</h3>
               <p>
-                Koordinasikan penyerahan barang dengan petugas. Lokasi
-                penyimpanan dicatat ketika barang diterima.
+                Buka Laporan saya untuk melihat klaim masuk, hubungi calon
+                pemilik, lalu tandai selesai setelah barang benar-benar
+                dikembalikan
               </p>
               <label className="check-label">
                 <input type="checkbox" required />
-                Saya bersedia menitipkan barang temuan kepada petugas.
+                Saya akan memeriksa bukti sebelum mengembalikan barang
               </label>
             </div>
           )}
+          {kind === "KEHILANGAN" && <ContactFields />}
           <label className="check-label">
             <input type="checkbox" required />
             Saya memastikan informasi laporan benar dan deskripsi publik tidak
@@ -703,6 +703,9 @@ export function ReportDetailPage({ id }) {
 }
 
 function ReportDetail({ item }) {
+  const { user } = useAuth();
+  const own = useCollection(user ? "/api/akun/laporan" : null);
+  const isOwner = own.data?.some((report) => report.id === item.id);
   const [shared, setShared] = useState("");
   const related = useLoad(
     `/api/laporan?size=3&kategori=${item.kategori}&kampus=${encodeURIComponent(item.kampus)}`,
@@ -727,17 +730,15 @@ function ReportDetail({ item }) {
             </p>
           </section>
           <section className="panel">
-            <h2>Status Penitipan Fisik</h2>
+            <h2>Status barang</h2>
             <Badge status={item.status} />
             <p>
               {item.jenis === "KEHILANGAN"
                 ? "Laporan kehilangan bukan catatan penitipan barang."
-                : item.status === "MENUNGGU_PENITIPAN"
-                  ? "Barang belum diterima petugas. Klaim dibuka setelah penitipan."
-                  : "Ikuti keputusan klaim dan konfirmasi penyerahan langsung dengan petugas."}
+                : "Ajukan ciri spesifik barang — penemu akan memeriksa klaim dan menghubungi pemilik"}
             </p>
             <a className="text-link" href="#/alur">
-              Baca alur penitipan dan klaim
+              Baca cara klaim barang
             </a>
           </section>
         </aside>
@@ -783,11 +784,17 @@ function ReportDetail({ item }) {
             <p>{item.panduanBuktiKlaim}</p>
             <p className="muted">
               Panduan membantu menyiapkan bukti. Kepemilikan tetap diputuskan
-              melalui pemeriksaan petugas.
+              setelah penemu memeriksa ciri spesifik barang
             </p>
           </section>
           <section className="panel detail-actions">
-            {item.jenis === "PENEMUAN" && item.status === "TERSEDIA" ? (
+            {isOwner ? (
+              <a className="button" href={`#/laporan/${item.id}/kelola`}>
+                {item.jenis === "PENEMUAN"
+                  ? "Lihat klaim masuk"
+                  : "Kelola laporan"}
+              </a>
+            ) : item.jenis === "PENEMUAN" && item.status === "TERSEDIA" ? (
               <a className="button" href={`#/laporan/${item.id}/klaim`}>
                 Ajukan Klaim Kepemilikan <span aria-hidden="true">→</span>
               </a>
@@ -853,10 +860,10 @@ export function ClaimPage({ id }) {
     <>
       <PageTitle
         eyebrow="BERANDA / CARI BARANG / AJUKAN KLAIM"
-        title="Buktikan bahwa ini milik Anda."
+        title="Buktikan bahwa ini milik Anda"
       >
-        Ajukan bukti privat. Petugas memeriksa kecocokan sebelum penyerahan
-        barang.
+        Sebutkan ciri spesifik dan kontak Anda — penemu memeriksa klaim sebelum
+        mengembalikan barang
       </PageTitle>
       <LoadState state={state}>
         {(item) =>
@@ -866,8 +873,7 @@ export function ClaimPage({ id }) {
             <section className="panel">
               <h2>Klaim belum dapat diajukan</h2>
               <p>
-                Pengajuan hanya dibuka untuk barang temuan yang tersedia setelah
-                penitipan.
+                Pengajuan hanya dibuka untuk barang temuan yang masih tersedia
               </p>
               <a href={`#/laporan/${id}`} className="button secondary">
                 Kembali ke detail
@@ -890,9 +896,8 @@ function ClaimForm({ item }) {
     event.preventDefault();
     setBusy(true);
     setError(null);
-    const supporting = new FormData(event.currentTarget).get(
-      "laporanKehilanganId",
-    );
+    const fields = new FormData(event.currentTarget);
+    const supporting = fields.get("laporanKehilanganId");
     try {
       await api.request("/api/klaim", {
         method: "POST",
@@ -900,9 +905,13 @@ function ClaimForm({ item }) {
           laporanTemuanId: item.id,
           laporanKehilanganId: supporting ? Number(supporting) : null,
           bukti: evidence,
+          nomorWhatsapp: fields.get("nomorWhatsapp"),
+          instagram: fields.get("instagram"),
         },
       });
-      setFlash("Klaim berhasil diajukan. Petugas akan memeriksa bukti Anda.");
+      setFlash(
+        "Klaim terkirim — penemu akan memeriksa ciri barang dan menghubungi Anda",
+      );
       navigate("/klaim-saya");
     } catch (e) {
       setError(e);
@@ -919,8 +928,8 @@ function ClaimForm({ item }) {
       >
         <h2>01 Bukti kepemilikan</h2>
         <p className="muted">
-          Sertakan 1–5 bukti teks. Siapkan dokumen pendukung untuk diperiksa
-          langsung oleh petugas.
+          Sertakan 1–5 bukti teks dengan ciri yang hanya diketahui pemilik,
+          seperti tanda tersembunyi, isi barang, atau sebagian nomor seri
         </p>
         <Notice error={error} />
         <div className="field">
@@ -951,7 +960,7 @@ function ClaimForm({ item }) {
               label={`Bukti kepemilikan ${index + 1}`}
               help={
                 index === 0
-                  ? "Jelaskan ciri yang hanya diketahui pemilik: nomor seri, tanda unik, atau isi barang."
+                  ? "Jelaskan ciri yang hanya diketahui pemilik: nomor seri, tanda unik, atau isi barang — minimal 10 karakter"
                   : undefined
               }
             >
@@ -959,6 +968,7 @@ function ClaimForm({ item }) {
                 value={text}
                 rows="4"
                 required
+                minLength="10"
                 maxLength="2000"
                 disabled={busy}
                 onChange={(event) =>
@@ -999,6 +1009,12 @@ function ClaimForm({ item }) {
           <input type="checkbox" required disabled={busy} />
           Saya menyatakan bukti ini benar dan merupakan milik saya.
         </label>
+        <h2>02 Kontak pemilik</h2>
+        <p className="privacy-note">
+          <Icon name="shield" /> Kontak hanya dapat dilihat penemu laporan ini,
+          tidak tampil di beranda
+        </p>
+        <ContactFields disabled={busy} />
         <div className="form-actions">
           <button disabled={busy}>{busy ? "Mengirim…" : "Ajukan klaim"}</button>
           <a className="button secondary" href={`#/laporan/${item.id}`}>
@@ -1022,10 +1038,42 @@ function ClaimForm({ item }) {
           </dd>
         </dl>
         <p className="muted">
-          Ciri rahasia Anda tidak ditampilkan di katalog publik. Lokasi
-          penyimpanan dikonfirmasi dengan petugas.
+          Ciri dan kontak Anda tidak tampil di katalog publik — konfirmasikan
+          penyerahan dengan penemu setelah klaim diterima
         </p>
       </aside>
+    </div>
+  );
+}
+
+function ContactFields({ disabled = false }) {
+  return (
+    <div className="form-grid">
+      <Field
+        label="Nomor WhatsApp"
+        help="Wajib diisi agar penemu bisa menghubungi Anda, contoh 081234567890"
+      >
+        <input
+          name="nomorWhatsapp"
+          type="tel"
+          autoComplete="tel"
+          required
+          maxLength="40"
+          disabled={disabled}
+          placeholder="081234567890"
+        />
+      </Field>
+      <Field
+        label="Instagram (opsional)"
+        help="Isi username saja, tanpa tautan"
+      >
+        <input
+          name="instagram"
+          maxLength="31"
+          disabled={disabled}
+          placeholder="username_kamu"
+        />
+      </Field>
     </div>
   );
 }

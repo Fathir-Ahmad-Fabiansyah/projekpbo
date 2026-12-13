@@ -1200,3 +1200,59 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+.report-management-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.danger-button {
+  background: transparent;
+  border: 1px solid #a94635;
+  color: #8f3426;
+}
+.danger-button:hover {
+  background: #faeee9;
+  color: #74291e;
+}
+.finder-contact {
+  background: var(--cream, #f3f2e9);
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-radius: 8px;
+}
+.finder-contact p {
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+.private-evidence {
+  padding-left: 1.4rem;
+}
+.private-evidence li {
+  margin-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.confirmation-dialog {
+  background: #faf9f5;
+  color: #292e24;
+  border: 1px solid #d5d7cb;
+  border-radius: 12px;
+  padding: clamp(1rem, 4vw, 2rem);
+  width: min(560px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+.confirmation-dialog::backdrop {
+  background: rgb(30 35 25 / 45%);
+}
+.confirmation-dialog h2 {
+  margin: 0 0 1rem;
+}
+.confirmation-dialog .field {
+  margin: 1.25rem 0;
+}
+.finder-claim h4 {
+  margin: 1rem 0 0.5rem;
+}

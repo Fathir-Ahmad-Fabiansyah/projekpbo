@@ -17,19 +17,25 @@ Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/
 | GET `/api/laporan/{id}` | Publik | Data publik dan panduan subclass |
 | POST `/api/laporan` | Login | Membuat laporan dan barang dengan status awal domain |
 | GET `/api/akun/laporan` | Login | Hanya laporan milik sendiri |
+| GET `/api/penemu/laporan/{id}` | Pemilik laporan | Laporan sendiri untuk halaman kelola |
+| GET `/api/penemu/laporan/{id}/klaim` | Penemu laporan terkait | Bukti dan kontak klaim privat, no-store |
+| POST `/api/penemu/klaim/{id}/keputusan` | Penemu laporan terkait | Terima/tolak langsung, alasan wajib saat menolak |
+| POST `/api/penemu/klaim/{id}/serahkan` | Penemu laporan terkait | Selesaikan penyerahan atomik setelah klaim diterima |
+| DELETE `/api/penemu/laporan/{id}` | Pemilik laporan | Arsip dari publik tanpa hard delete, batalkan klaim tertunda |
+| POST `/api/penemu/laporan/{id}/selesai` | Pemilik kehilangan | Tandai sudah ditemukan, selama tidak mendukung klaim aktif |
 | GET `/api/petugas/pengguna` | Petugas aktif | Daftar akun privat; pencarian nama/email, filter status/Google, paginasi; hanya baca |
 | GET `/api/petugas/laporan?status=...` | Petugas | Antrean temuan dengan DTO privat |
 | GET `/api/petugas/laporan/{id}` | Petugas | Ciri privat, pelapor, dan penitipan untuk pemeriksaan |
 | POST `/api/petugas/laporan/{id}/terima` | Petugas | Menerima penitipan sehingga TERSEDIA |
-| POST `/api/klaim` | Login | Mengajukan klaim dengan 1–5 bukti teks |
+| POST `/api/klaim` | Login | Mengajukan 1–5 bukti teks 10–2000 karakter, WhatsApp wajib, Instagram opsional |
 | GET `/api/klaim` | Login | Klaim milik sendiri, termasuk bukti privat |
 | GET `/api/klaim/{id}` | Pengaju/petugas | Detail klaim privat |
 | GET `/api/petugas/klaim?status=...` | Petugas | Antrean pemeriksaan |
 | POST `/api/petugas/klaim/{id}/periksa` | Petugas | Mengambil pemeriksaan DIAJUKAN → DALAM_PEMERIKSAAN |
 | POST `/api/petugas/klaim/{id}/keputusan` | Pemeriksa klaim | Menyetujui/menolak; penolakan wajib alasan |
-| POST `/api/klaim/{id}/batal` | Pengaju sebelum keputusan; petugas setelah disetujui | Pembatalan dengan alasan |
+| POST `/api/klaim/{id}/batal` | Pengaju sebelum keputusan; penemu terkait/petugas setelah disetujui | Pembatalan dengan alasan |
 | POST `/api/petugas/klaim/{id}/serahkan` | Petugas | Mencatat penyerahan dan seluruh penutupan terkait secara atomik |
-| GET `/api/penyerahan` | Login | Riwayat milik pengaju, atau seluruh riwayat untuk petugas |
+| GET `/api/penyerahan` | Login | Riwayat milik pengaju/penemu, atau seluruh riwayat untuk petugas |
 
 Daftar baru memiliki `data`, `page`, `size`, `totalElements`. Default page 0, size 20, maksimal 100. `status` opsional pada antrean petugas, bukan status yang dapat dikirim pada pembuatan laporan. Waktu API adalah LocalDateTime WIB.
 
@@ -58,7 +64,9 @@ Contoh pengajuan (angka disesuaikan data nyata):
 {
   "laporanTemuanId": 10,
   "laporanKehilanganId": null,
-  "bukti": ["Ciri tersembunyi milik saya", "Bukti pembelian siap diperiksa langsung"]
+  "bukti": ["Ciri tersembunyi milik saya", "Bukti pembelian siap diperiksa langsung"],
+  "nomorWhatsapp": "081200000001",
+  "instagram": "pemilik_uji"
 }
 ```
 
@@ -74,4 +82,8 @@ Contoh penyerahan:
 {"catatan":"Identitas penerima diperiksa langsung."}
 ```
 
-Pembuatan klaim dan penyerahan menghasilkan 201; mutasi lain 200; logout 204. Kesalahan: 400 format/validasi, 401 belum login, 403 pihak tidak berhak/CSRF, 404 data tidak ada, 409 transisi/duplikasi/konflik. Kegagalan infrastruktur dapat menghasilkan 500 dan harus membatalkan transaksi. Bukti/ciri privat tidak dikirim melalui endpoint publik. Semua aturan tetap diuji pada backend walaupun UI menyembunyikan tombol yang tidak relevan.
+Pembuatan klaim dan penyerahan Petugas menghasilkan 201; penyerahan penemu dan mutasi lain 200; logout/hapus laporan 204. Kesalahan: 400 format/validasi, 401 belum login, 403 pihak tidak berhak/CSRF, 404 data tidak ada, 409 transisi/duplikasi/konflik. Kegagalan infrastruktur dapat menghasilkan 500 dan harus membatalkan transaksi. Bukti/ciri/kontak privat tidak dikirim melalui endpoint publik. Semua aturan tetap diuji pada backend walaupun UI menyembunyikan tombol yang tidak relevan.
+
+Sejak V6, laporan penemuan langsung TERSEDIA tanpa wajib penitipan, dan laporan kehilangan baru wajib nomorWhatsapp dengan instagram opsional
+Kontak klaim hanya dikembalikan endpoint penemu terkait; DTO klaim biasa/Petugas tidak memuat kontak
+Panduan alur, pengarsipan, migrasi dan batas privasi: [klaim penemu](../klaim-penemu.md)

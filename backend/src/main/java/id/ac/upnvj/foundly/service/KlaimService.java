@@ -39,7 +39,11 @@ public class KlaimService {
             throw new KonflikProsesException("Anda sudah memiliki klaim aktif untuk temuan ini.");
         }
         Laporan kehilangan = request.laporanKehilanganId() == null ? null : kunciLaporan(request.laporanKehilanganId());
-        Klaim klaim = new Klaim(temuan, kehilangan, pengaju, request.bukti());
+        if (request.bukti().stream().anyMatch(teks -> teks.trim().length() < 10)) {
+            throw new IllegalArgumentException("Jelaskan setiap ciri spesifik minimal 10 karakter, tanpa menghitung spasi di awal dan akhir");
+        }
+        Klaim klaim = new Klaim(temuan, kehilangan, pengaju, request.bukti(),
+                new KontakPemilik(request.nomorWhatsapp(), request.instagram()));
         return KlaimResponse.dari(klaimRepository.saveAndFlush(klaim));
     }
 
@@ -98,6 +102,18 @@ public class KlaimService {
     public PenyerahanResponse serahkan(Long aktorId, Long klaimId, String catatan) {
         Pengguna petugas = akses.petugas(aktorId);
         Klaim klaim = kunciKlaim(klaimId);
+        return catatPenyerahan(petugas, klaim, catatan);
+    }
+
+    @Transactional
+    public PenyerahanResponse serahkanOlehPenemu(Long aktorId, Long klaimId, String catatan) {
+        Pengguna penemu = akses.aktif(aktorId);
+        Klaim klaim = kunciKlaim(klaimId);
+        klaim.getLaporanTemuan().pastikanPenemu(penemu);
+        return catatPenyerahan(penemu, klaim, catatan);
+    }
+
+    private PenyerahanResponse catatPenyerahan(Pengguna petugas, Klaim klaim, String catatan) {
         Penyerahan penyerahan = new Penyerahan(klaim, petugas, catatan);
         Laporan kehilangan = klaim.getLaporanKehilangan();
         if (kehilangan != null) {
@@ -120,7 +136,7 @@ public class KlaimService {
         Pengguna pembaca = akses.aktif(aktorId);
         Page<Penyerahan> hasil = pembaca.getPeran() == PeranPengguna.PETUGAS
                 ? penyerahanRepository.findAll(halaman(page, size))
-                : penyerahanRepository.findByKlaimPengajuId(aktorId, halaman(page, size));
+                : penyerahanRepository.findByKlaimPengajuIdOrKlaimLaporanTemuanPelaporId(aktorId, aktorId, halaman(page, size));
         return HalamanResponse.dari(hasil.map(PenyerahanResponse::dari));
     }
 

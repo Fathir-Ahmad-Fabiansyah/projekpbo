@@ -165,7 +165,7 @@ class FoundlyApplicationTests extends DatabaseIntegrationTest {
         assertThat(dibuat.statusCode()).isEqualTo(201);
         JsonNode data = json.readTree(dibuat.body());
         long id = data.get("id").asLong();
-        assertThat(data.get("status").asText()).isEqualTo("MENUNGGU_PENITIPAN");
+        assertThat(data.get("status").asText()).isEqualTo("TERSEDIA");
         assertThat(jdbc.queryForObject("select pelapor_id from laporan where id=?", Long.class, id))
                 .isEqualTo(penggunaId);
 
@@ -307,7 +307,7 @@ class FoundlyApplicationTests extends DatabaseIntegrationTest {
                 {"jenis":"%s","kategori":"%s","namaBarang":"%s",
                  "deskripsiPublik":"Barang berwarna hitam","ciriPrivat":"RAHASIA-UJI",
                  "kampus":"Pondok Labu","area":"Kantin","detailLokasi":"Dekat meja depan",
-                 "waktuKejadian":"2026-01-01T10:00:00"}
+                 "waktuKejadian":"2026-01-01T10:00:00","nomorWhatsapp":"081200000001"}
                 """.formatted(jenis, kategori, nama);
     }
 

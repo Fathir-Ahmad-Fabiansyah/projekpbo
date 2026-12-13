@@ -6,6 +6,14 @@ database PostgreSQL 18, dan frontend React + CSS yang terhubung ke API Java.
 
 ## Tahap saat ini
 
+Alur penemu tersedia pada perubahan 13 Desember 2026: klaim dengan ciri spesifik,
+WhatsApp wajib/Instagram opsional, pemeriksaan dan keputusan oleh penemu, serta
+konfirmasi pengembalian dan hapus laporan dari daftar publik tanpa menghapus riwayat
+Penitipan Petugas tidak lagi menjadi syarat pengajuan klaim
+Kontak klaim hanya dibuka kepada penemu laporan terkait melalui DTO privat
+Lihat [panduan klaim penemu dan privasi](docs/klaim-penemu.md) serta
+[hasil verifikasi aktual](docs/uas/verifikasi.md)
+
 Portal Petugas memiliki tab **Pengguna** untuk melihat akun terdaftar, mencari
 nama/email, memfilter status aktif dan Google terhubung, serta berpindah halaman.
 Akses diperiksa oleh backend; fitur hanya membaca data. Lihat
@@ -24,7 +32,7 @@ PBO tetap dipertahankan; hasil pengujian terbaru dicatat di dokumen verifikasi.
 Alur inti UAS sudah tersedia: registrasi/login/logout session cookie, laporan dan
 pencarian, penerimaan penitipan oleh petugas, klaim berbukti teks, pemeriksaan,
 persetujuan/penolakan, serta penyerahan dan riwayat. React memanggil backend Java;
-data disimpan pada PostgreSQL melalui JPA dan Flyway V1–V3. Ciri privat, bukti klaim,
+data disimpan pada PostgreSQL melalui JPA dan Flyway V1–V6. Ciri privat, bukti klaim,
 dan identitas pelapor tidak masuk response publik. Backend dan PostgreSQL kini
 Online di Railway; health API publik sudah menghasilkan UP. Web Vercel dan
 pengujian alur cloud masih dikerjakan.

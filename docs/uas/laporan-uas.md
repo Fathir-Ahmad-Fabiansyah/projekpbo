@@ -53,7 +53,7 @@ Backend memakai Java 21, Spring Boot 4.1.2, JPA/Hibernate, Flyway, Spring Securi
 
 Cookie `FOUNDLY_SESSION` bersifat HttpOnly, SameSite=Lax, dan Secure dapat diaktifkan melalui konfigurasi HTTPS. Request perubahan data mengirim token CSRF. Origin frontend harus diizinkan secara eksplisit bersama credentials; hostname frontend/backend harus sama. Aplikasi lokal tetap terikat loopback. Tidak ada deployment/publikasi pada pekerjaan ini.
 
-## Sembilan class domain dan tanggung jawab
+## Sepuluh class domain dan tanggung jawab
 
 File berada pada `backend/src/main/java/id/ac/upnvj/foundly/model/`.
 
@@ -64,10 +64,11 @@ File berada pada `backend/src/main/java/id/ac/upnvj/foundly/model/`.
 | `KartuIdentitas` | State diwarisi; discriminator KARTU_IDENTITAS | Override panduan identitas pendukung | Panduan yang menghindari nomor identitas di ruang publik |
 | `BarangUmum` | State diwarisi; discriminator UMUM | Override panduan ciri tersembunyi/isi/foto lama | Panduan barang yang tidak selalu bernomor seri |
 | `Pengguna` | nama, email, passwordHash, peran, aktif | normalisasiEmail, pastikanPetugas, samaDengan, petugasResmi | Identitas akun dan pemeriksaan hak domain; registrasi default PENGGUNA |
-| `Laporan` | jenis, status, lokasi, waktu, barang, pelapor, metadata penitipan, version | terimaPenitipan, pastikanDapatDiklaim, tungguPenyerahan, selesaikanPenemuan/Kehilangan | Lifecycle laporan dan prasyarat penitipan |
+| `Laporan` | jenis, status, lokasi, waktu, barang, pelapor, metadata penitipan, version | terimaPenitipan, pastikanDapatDiklaim, tungguPenyerahan, selesaikanPenemuan/Kehilangan | Lifecycle laporan, akses pemilik, dan arsip dari publik |
 | `Klaim` | status, temuan/kehilangan, pengaju/petugas, alasan, waktu, version, List bukti | mulaiPemeriksaan, setujui, tolak, batalkan, selesaikan, pastikanDapatDibaca | Bukti dan transisi klaim yang sah |
 | `BuktiKlaim` | keterangan privat, waktu, relasi klaim | Constructor memvalidasi isi/panjang | Satu bukti teks milik klaim, immutable dari API domain publik |
-| `Penyerahan` | klaim, petugas, waktu, catatan | Constructor memeriksa prasyarat klaim disetujui | Mencatat kejadian pengembalian barang satu kali |
+| `KontakPemilik` | nomorWhatsapp, instagram privat | Constructor memvalidasi dan menormalisasi kontak | Class nilai tertanam pada laporan kehilangan dan klaim |
+| `Penyerahan` | klaim, pencatat penemu/Petugas, waktu, catatan | Constructor memeriksa prasyarat klaim disetujui | Mencatat kejadian pengembalian barang satu kali |
 
 Subclass menggunakan state warisan yang memang relevan, bukan menduplikasi field. Panduan berbeda benar-benar dipanggil ketika controller mengembalikan laporan. Diagram relasi dan multiplicity tersedia di [class diagram](class-diagram.md).
 
@@ -108,17 +109,17 @@ Switch kategori di `LaporanService` masih memerlukan perubahan saat kategori bar
 
 ## Aturan bisnis, privasi, dan transaksi
 
-- Laporan penemuan dimulai `MENUNGGU_PENITIPAN`. Petugas menerima lokasi penitipan; laporan menjadi `TERSEDIA`.
+- Sejak 13 Desember, laporan penemuan langsung `TERSEDIA` dan dapat diklaim tanpa penitipan; Petugas tetap dapat menerima penitipan opsional
 - Pengaju harus akun aktif dan bukan pelapor temuan yang sama. Laporan kehilangan pendukung opsional; jika dipilih wajib kehilangan aktif milik pengaju.
-- Bukti teks 1–5, masing-masing tidak kosong dan maksimal 2000 karakter. Bukti hanya untuk pengaju/petugas; pelapor temuan tidak otomatis boleh membacanya.
-- Klaim `DIAJUKAN` diambil menjadi `DALAM_PEMERIKSAAN`. Hanya petugas pemeriksa tersebut dapat menyetujui/menolak; petugas tidak boleh memeriksa klaim sendiri. Penolakan wajib alasan.
+- Klaim memerlukan 1–5 bukti teks 10–2000 karakter, WhatsApp wajib dan Instagram opsional — bukti dibaca pengaju/penemu terkait/Petugas, kontak hanya dibuka kepada penemu terkait
+- Penemu pemilik laporan dapat langsung menerima/menolak klaim tertunda — alur Petugas tetap melalui `DALAM_PEMERIKSAAN` dan hanya petugas pemeriksa dapat membuat keputusan di endpoint Petugas; penolakan wajib alasan
 - Persetujuan membuat klaim `DISETUJUI` dan temuan `MENUNGGU_PENYERAHAN`. Persetujuan belum berarti barang sudah dikembalikan.
-- Pengaju dapat menarik klaim sebelum keputusan. Persetujuan hanya dapat dibatalkan petugas dengan alasan; temuan kembali `TERSEDIA`.
+- Pengaju dapat menarik klaim sebelum keputusan — persetujuan dapat dibatalkan penemu terkait/Petugas dengan alasan; temuan kembali `TERSEDIA`
 - Penyerahan dicatat setelah persetujuan. Dalam satu transaksi: insert penyerahan, klaim selesai, temuan selesai, kehilangan pendukung selesai jika ada, dan klaim lain yang belum diputuskan ditolak dengan alasan barang sudah diserahkan.
 
 `KlaimService` mengunci baris laporan temuan dengan PESSIMISTIC_WRITE sebelum membaca state klaim untuk mutasi. Jika perlu, laporan kehilangan dikunci setelah temuan. `@Version` menolak penimpaan state lama. Partial unique index PostgreSQL membatasi satu klaim DISETUJUI/SELESAI per temuan dan satu klaim aktif per pengaju/temuan; `penyerahan.klaim_id` juga unique. Konflik dikembalikan sebagai 409. Tidak ada setter status umum atau hard delete transaksi.
 
-DTO publik tidak memuat identitas pelapor, ciri privat, bukti, atau lokasi lemari penitipan. DTO petugas terpisah. Pendaftaran publik selalu membuat PENGGUNA; bootstrap petugas hanya melalui profile lokal dengan kredensial environment tanpa password bawaan.
+DTO publik tidak memuat identitas pelapor, ciri privat, bukti, kontak, atau lokasi lemari penitipan. Kontak hanya dibuka oleh DTO khusus penemu setelah kepemilikan laporan diperiksa. DTO petugas terpisah. Pendaftaran publik selalu membuat PENGGUNA; bootstrap petugas hanya melalui profile lokal dengan kredensial environment tanpa password bawaan.
 
 ## GUI dan event handling
 
@@ -130,6 +131,7 @@ DTO publik tidak memuat identitas pelapor, ciri privat, bukti, atau lokasi lemar
 | `#/laporan/baru` | Submit data publik/privat dan lokasi/waktu | Constructor Barang/subclass/Laporan dan persist JPA |
 | `#/laporan/{id}` | Baca panduan/status publik dan salin tautan | DTO publik tanpa ciri privat, identitas pelapor atau lokasi penyimpanan |
 | `#/laporan/{id}/klaim` | Pilih kehilangan opsional, tambah/hapus 1–5 bukti, ajukan klaim | KlaimService → domain Klaim/BuktiKlaim |
+| `#/laporan/{id}/kelola` | Lihat ciri/kontak pengaju, terima/tolak, serah terima, hapus laporan | PenemuService dan KlaimService, validasi kepemilikan dan transaksi |
 | `#/laporan-saya` | Tabel, ringkasan dan filter laporan milik akun | GET /api/akun/laporan, seluruh halaman dimuat |
 | `#/klaim-saya` | Timeline, status, keputusan dan tarik klaim dengan alasan | Pemeriksaan pemilik dan transisi domain; /aktivitas menjadi alias |
 | `#/petugas` | Terima, periksa, keputusan, pembatalan persetujuan, catat penyerahan | Role backend, lock, transaksi dan domain |
@@ -148,7 +150,7 @@ Frame detail `6:487` hanya berisi kerangka; isi detail diambil dari frame terpis
 
 ## Implementasi database dan batas produk
 
-SQL MySQL V1/V2/V3 di `db/migration/` dipertahankan sebagai arsip. Migrasi PostgreSQL V1/V2/V3 berada di `db/postgresql/`; Flyway hanya membaca lokasi baru. V3 membuat `klaim`, `bukti_klaim`, `penyerahan`, metadata penitipan, index, dan perluasan CHECK status. Total tabel bisnis terimplementasi enam: pengguna, barang, laporan, klaim, bukti_klaim, penyerahan; tabel Flyway bukan class/tabel bisnis tambahan. Upgrade data lama dibuktikan tes terpisah. Lihat [ERD](../erd.md) untuk perbedaan skema nyata dan target.
+SQL MySQL V1/V2/V3 di `db/migration/` dipertahankan sebagai arsip. Migrasi PostgreSQL V1/V2/V3 berada di `db/postgresql/`; Flyway hanya membaca lokasi baru. V3 membuat `klaim`, `bukti_klaim`, `penyerahan`, metadata penitipan, index, dan perluasan CHECK status. V6 menambah kontak pada laporan/klaim dan waktu arsip pada laporan serta membuka klaim langsung ke penemu. Laporan lama yang menunggu penitipan menjadi TERSEDIA, tanpa mengarang kontak atau menghapus metadata. Total tabel bisnis terimplementasi enam: pengguna, barang, laporan, klaim, bukti_klaim, penyerahan; tabel Flyway bukan class/tabel bisnis tambahan. Upgrade data lama dibuktikan tes terpisah. Lihat [ERD](../erd.md) untuk perbedaan skema nyata dan target.
 
 Upload foto/lampiran, metadata file bukti, saran komunitas/strategi pencocokan, filter waktu, update umum laporan, daftar lokasi resmi, dan unit penitipan resmi tetap pengembangan lanjutan. Form memakai teks lokasi karena daftar resmi belum tersedia. UI kini mengikuti file Figma yang diberikan pengguna, dengan penyesuaian kontrak backend yang dijelaskan di atas; finalisasi kelompok tetap diperlukan. Batas ini tidak menghilangkan rencana produk lama.
 

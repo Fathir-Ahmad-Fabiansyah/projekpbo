@@ -299,7 +299,8 @@ export function DepositCard({ data, onChange }) {
         <p className="private-box preserve-text">{data.ciriPrivat}</p>
       </details>
       <Notice error={error} />
-      {report.status === "MENUNGGU_PENITIPAN" ? (
+      {["MENUNGGU_PENITIPAN", "TERSEDIA"].includes(report.status) &&
+      !data.penerimaPenitipan ? (
         <form onSubmit={submit} className="action-form">
           <Field
             label="Lokasi penitipan"
@@ -339,7 +340,7 @@ export function HistoryPage() {
       >
         {user.peran === "PETUGAS"
           ? "Catatan pengembalian barang yang telah diselesaikan petugas."
-          : "Catatan barang yang telah diserahkan kepada Anda."}
+          : "Catatan barang yang Anda kembalikan atau terima"}
       </PageTitle>
       <LoadState state={state} emptyTitle="Belum ada penyerahan tercatat">
         {(data) => (
@@ -363,7 +364,7 @@ export function HistoryPage() {
                       Diserahkan kepada <strong>{item.penerima.nama}</strong>
                     </p>
                     <p className="muted">
-                      {dateText(item.waktuPenyerahan)} · Petugas{" "}
+                      {dateText(item.waktuPenyerahan)} · Dicatat oleh{" "}
                       {item.petugas.nama}
                     </p>
                     {item.catatan && (

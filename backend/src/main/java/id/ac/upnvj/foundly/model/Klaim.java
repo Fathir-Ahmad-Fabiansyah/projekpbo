@@ -39,6 +39,10 @@ public class Klaim {
     @OneToMany(mappedBy = "klaim", cascade = CascadeType.PERSIST)
     @OrderBy("id ASC")
     private List<BuktiKlaim> bukti = new ArrayList<>();
+    @Embedded
+    private KontakPemilik kontak;
+    @Column(nullable = false)
+    private boolean ditutupOtomatis;
 
     protected Klaim() { }
 
@@ -58,6 +62,36 @@ public class Klaim {
         this.diajukanAt = sekarang();
         this.updatedAt = diajukanAt;
         for (String keterangan : keteranganBukti) { bukti.add(new BuktiKlaim(this, keterangan)); }
+    }
+
+    public Klaim(Laporan temuan, Laporan kehilangan, Pengguna pengaju, List<String> bukti,
+                 KontakPemilik kontak) {
+        this(temuan, kehilangan, pengaju, bukti);
+        if (kontak == null) throw new IllegalArgumentException("Kontak WhatsApp wajib diisi");
+        this.kontak = kontak;
+    }
+
+    public void putuskanOlehPenemu(Pengguna penemu, boolean disetujui, String alasan) {
+        laporanTemuan.pastikanPenemu(penemu);
+        if (status != StatusKlaim.DIAJUKAN && status != StatusKlaim.DALAM_PEMERIKSAAN) {
+            throw new KonflikProsesException("Klaim ini sudah diputuskan");
+        }
+        if (disetujui) laporanTemuan.pastikanDapatDiklaim(pengaju);
+        alasanKeputusan = bersihkanAlasan(alasan, !disetujui);
+        // Kolom petugas_id historis mencatat pemeriksa, yang kini juga dapat berupa penemu.
+        petugas = penemu;
+        diperiksaAt = sekarang();
+        status = disetujui ? StatusKlaim.DISETUJUI : StatusKlaim.DITOLAK;
+    }
+
+    public void tutupKarenaLaporanDihapus(Pengguna penemu) {
+        laporanTemuan.pastikanPenemu(penemu);
+        if (status != StatusKlaim.DIAJUKAN && status != StatusKlaim.DALAM_PEMERIKSAAN) {
+            throw new KonflikProsesException("Hanya klaim yang belum diputuskan dapat ditutup");
+        }
+        status = StatusKlaim.DIBATALKAN;
+        alasanKeputusan = "Laporan temuan dihapus oleh penemu";
+        diperiksaAt = sekarang();
     }
 
     public void mulaiPemeriksaan(Pengguna pemeriksa) {
@@ -113,11 +147,13 @@ public class Klaim {
 
     /** Dipanggil service saat temuan diserahkan kepada pemilik klaim lain. */
     public void tutupKarenaBarangDiserahkan(Pengguna pencatat) {
-        pencatat.pastikanPetugas();
+        // Penutupan turunan bukan keputusan atas klaim sendiri: seluruh klaim lain harus ditutup.
+        pastikanPengelola(pencatat);
         if (status != StatusKlaim.DIAJUKAN && status != StatusKlaim.DALAM_PEMERIKSAAN) {
             throw new KonflikProsesException("Hanya klaim yang belum diputuskan dapat ditutup otomatis.");
         }
         petugas = pencatat;
+        ditutupOtomatis = true;
         status = StatusKlaim.DITOLAK;
         alasanKeputusan = "Barang telah diserahkan melalui klaim lain yang terverifikasi.";
         diperiksaAt = sekarang();
@@ -139,9 +175,17 @@ public class Klaim {
     }
 
     private void pastikanBukanPengaju(Pengguna aktor) {
-        aktor.pastikanPetugas();
+        pastikanPengelola(aktor);
         if (pengaju.samaDengan(aktor)) {
-            throw new AccessDeniedException("Petugas tidak dapat memproses klaimnya sendiri.");
+            throw new AccessDeniedException("Pemeriksa tidak dapat memproses klaimnya sendiri");
+        }
+    }
+
+    private void pastikanPengelola(Pengguna aktor) {
+        aktor.pastikanAktif();
+        if (aktor.getPeran() != PeranPengguna.PETUGAS
+                && !laporanTemuan.getPelapor().samaDengan(aktor)) {
+            throw new AccessDeniedException("Hanya penemu laporan terkait atau petugas dapat memproses klaim");
         }
     }
 
@@ -171,4 +215,5 @@ public class Klaim {
     public LocalDateTime getDiajukanAt() { return diajukanAt; }
     public LocalDateTime getDiperiksaAt() { return diperiksaAt; }
     public List<BuktiKlaim> getBukti() { return List.copyOf(bukti); }
+    public KontakPemilik getKontak() { return kontak; }
 }

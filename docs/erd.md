@@ -1,5 +1,14 @@
 # ERD target Foundly
 
+## Pembaruan alur penemu — 13 Desember 2026
+
+Skema aktif sudah mencakup V1–V6
+V6 menambah kontak privat nomor_whatsapp/instagram pada laporan dan klaim serta dihapus_at pada laporan
+Temuan langsung TERSEDIA, penitipan Petugas opsional, dan penemu terkait dapat membaca bukti serta memutuskan klaim
+Kontak hanya dibuka ke penemu laporan terkait melalui DTO khusus, tidak ke publik atau DTO Petugas
+Kolom petugas_id historis dapat menunjuk penemu sebagai pemeriksa/pencatat; akun tersebut tetap PENGGUNA
+Rincian aktif ada di [klaim penemu](klaim-penemu.md); bagian rancangan awal di bawah dibaca dengan pembaruan ini
+
 Dokumen ini adalah rancangan database target untuk fitur inti Foundly. Rancangan
 difinalisasi pada 6 November 2026 sebagai acuan migrasi Flyway dan entity JPA
 berikutnya. Pada 21 November 2026 implementasi mencapai **V3**: `pengguna`, `barang`,

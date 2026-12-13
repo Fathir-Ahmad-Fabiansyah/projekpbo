@@ -40,7 +40,7 @@ class WorkflowIntegrationTests extends DatabaseIntegrationTest {
         var result = actor.http().post("/api/laporan", Map.of("jenis", jenis, "kategori", "ELEKTRONIK",
                 "namaBarang", "Perangkat " + UUID.randomUUID(), "deskripsiPublik", "Hitam dan ringan",
                 "ciriPrivat", "SERIAL-PRIVAT-ALUR", "kampus", "Pondok Labu", "area", "FIK",
-                "detailLokasi", "Meja depan", "waktuKejadian", "2026-01-01T10:00:00"));
+                "detailLokasi", "Meja depan", "waktuKejadian", "2026-01-01T10:00:00", "nomorWhatsapp", "081200000001"));
         assertThat(result.statusCode()).isEqualTo(201);
         return json(result).get("id").asLong();
     }
@@ -53,6 +53,7 @@ class WorkflowIntegrationTests extends DatabaseIntegrationTest {
     private long claim(Account actor, long temuan, Long kehilangan) throws Exception {
         Map<String, Object> body = new HashMap<>();
         body.put("laporanTemuanId", temuan); body.put("laporanKehilanganId", kehilangan);
+        body.put("nomorWhatsapp", "081200000001");
         body.put("bukti", List.of("BUKTI-PRIVAT-ALUR", "Nomor seri cocok dengan bukti pembelian"));
         var result = actor.http().post("/api/klaim", body);
         assertThat(result.statusCode()).as(result.body()).isEqualTo(201);
@@ -92,9 +93,9 @@ class WorkflowIntegrationTests extends DatabaseIntegrationTest {
         Fixture f = fixture();
         long sebelum = jdbc.queryForObject("select count(*) from klaim", Long.class);
         for (Object bukti : List.of(List.of(), List.of(" "), List.of("x".repeat(2001)), List.of("1", "2", "3", "4", "5", "6"))) {
-            assertThat(f.pemilik().http().post("/api/klaim", Map.of("laporanTemuanId", f.temuan(), "bukti", bukti)).statusCode()).isEqualTo(400);
+            assertThat(f.pemilik().http().post("/api/klaim", Map.of("nomorWhatsapp", "081200000001", "laporanTemuanId", f.temuan(), "bukti", bukti)).statusCode()).isEqualTo(400);
         }
-        assertThat(f.pemilik().http().post("/api/klaim", Map.of("laporanTemuanId", f.temuan())).statusCode()).isEqualTo(400);
+        assertThat(f.pemilik().http().post("/api/klaim", Map.of("nomorWhatsapp", "081200000001", "laporanTemuanId", f.temuan())).statusCode()).isEqualTo(400);
         assertThat(jdbc.queryForObject("select count(*) from klaim", Long.class)).isEqualTo(sebelum);
         assertThat(jdbc.queryForObject("select count(*) from bukti_klaim b left join klaim k on k.id=b.klaim_id where k.id is null", Long.class)).isZero();
     }
@@ -103,19 +104,20 @@ class WorkflowIntegrationTests extends DatabaseIntegrationTest {
         Fixture f = fixture();
         long kehilanganOrangLain = report(f.penemu(), "KEHILANGAN");
         long belumDititipkan = report(f.penemu(), "PENEMUAN");
-        for (long target : List.of(kehilanganOrangLain, belumDititipkan)) {
-            assertThat(f.pemilik().http().post("/api/klaim", Map.of("laporanTemuanId", target, "bukti", List.of("Bukti"))).statusCode()).isEqualTo(409);
+        assertThat(claim(f.pemilik(), belumDititipkan, null)).isPositive();
+        for (long target : List.of(kehilanganOrangLain)) {
+            assertThat(f.pemilik().http().post("/api/klaim", Map.of("nomorWhatsapp", "081200000001", "laporanTemuanId", target, "bukti", List.of("Nomor seri berbeda"))).statusCode()).isEqualTo(409);
         }
-        assertThat(f.penemu().http().post("/api/klaim", Map.of("laporanTemuanId", f.temuan(), "bukti", List.of("Bukti"))).statusCode()).isEqualTo(409);
-        assertThat(f.pemilik().http().post("/api/klaim", Map.of("laporanTemuanId", f.temuan(), "laporanKehilanganId", kehilanganOrangLain, "bukti", List.of("Bukti"))).statusCode()).isEqualTo(403);
-        assertThat(f.pemilik().http().post("/api/klaim", Map.of("laporanTemuanId", 9223372036854775807L, "bukti", List.of("Bukti"))).statusCode()).isEqualTo(404);
+        assertThat(f.penemu().http().post("/api/klaim", Map.of("nomorWhatsapp", "081200000001", "laporanTemuanId", f.temuan(), "bukti", List.of("Nomor seri berbeda"))).statusCode()).isEqualTo(409);
+        assertThat(f.pemilik().http().post("/api/klaim", Map.of("nomorWhatsapp", "081200000001", "laporanTemuanId", f.temuan(), "laporanKehilanganId", kehilanganOrangLain, "bukti", List.of("Nomor seri berbeda"))).statusCode()).isEqualTo(403);
+        assertThat(f.pemilik().http().post("/api/klaim", Map.of("nomorWhatsapp", "081200000001", "laporanTemuanId", 9223372036854775807L, "bukti", List.of("Nomor seri berbeda"))).statusCode()).isEqualTo(404);
         long temuanMilikPengaju = report(f.pemilik(), "PENEMUAN");
-        assertThat(f.pemilik().http().post("/api/klaim", Map.of("laporanTemuanId", f.temuan(), "laporanKehilanganId", temuanMilikPengaju, "bukti", List.of("Bukti"))).statusCode()).isEqualTo(409);
+        assertThat(f.pemilik().http().post("/api/klaim", Map.of("nomorWhatsapp", "081200000001", "laporanTemuanId", f.temuan(), "laporanKehilanganId", temuanMilikPengaju, "bukti", List.of("Nomor seri berbeda"))).statusCode()).isEqualTo(409);
     }
 
     @Test void klaimAktifTidakBolehDuplikatTetapiBolehDiajukanLagiSetelahDitarik() throws Exception {
         Fixture f = fixture(); long id = claim(f.pemilik(), f.temuan(), null);
-        assertThat(f.pemilik().http().post("/api/klaim", Map.of("laporanTemuanId", f.temuan(), "bukti", List.of("Lain"))).statusCode()).isEqualTo(409);
+        assertThat(f.pemilik().http().post("/api/klaim", Map.of("nomorWhatsapp", "081200000001", "laporanTemuanId", f.temuan(), "bukti", List.of("Tanda lain yang berbeda"))).statusCode()).isEqualTo(409);
         assertThat(f.penemu().http().post("/api/klaim/" + id + "/batal", Map.of("alasan", "Tarik")).statusCode()).isEqualTo(403);
         assertThat(f.pemilik().http().post("/api/klaim/" + id + "/batal", Map.of("alasan", "Ternyata barang berbeda")).statusCode()).isEqualTo(200);
         assertThat(claim(f.pemilik(), f.temuan(), null)).isNotEqualTo(id);
@@ -244,7 +246,7 @@ class WorkflowIntegrationTests extends DatabaseIntegrationTest {
             laporan.terimaPenitipan(penggunaRepository.findById(petugas.id()).orElseThrow(), "Lemari");
             laporanRepository.flush();
         })).isInstanceOfAny(OptimisticLockingFailureException.class, jakarta.persistence.OptimisticLockException.class);
-        assertThat(status("laporan", id)).isEqualTo("MENUNGGU_PENITIPAN");
+        assertThat(status("laporan", id)).isEqualTo("TERSEDIA");
     }
 
     @Test void corsHanyaMengizinkanOriginYangDikonfigurasiDenganCredentials() throws Exception {

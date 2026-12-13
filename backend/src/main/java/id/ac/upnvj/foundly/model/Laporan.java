@@ -44,6 +44,9 @@ public class Laporan {
     private LocalDateTime diterimaAt;
     @Column(length = 500)
     private String lokasiPenitipan;
+    @Embedded
+    private KontakPemilik kontak;
+    private LocalDateTime dihapusAt;
 
     protected Laporan() { }
 
@@ -70,7 +73,7 @@ public class Laporan {
         this.waktuKejadian = waktuKejadian;
         // Status awal ditentukan object, tidak diterima dari pemanggil API.
         this.status = jenis == JenisLaporan.KEHILANGAN
-                ? StatusLaporan.AKTIF : StatusLaporan.MENUNGGU_PENITIPAN;
+                ? StatusLaporan.AKTIF : StatusLaporan.TERSEDIA;
     }
     @PrePersist
     void sebelumSimpan() {
@@ -83,7 +86,10 @@ public class Laporan {
 
     public void terimaPenitipan(Pengguna petugas, String lokasi) {
         petugas.pastikanPetugas();
-        pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.MENUNGGU_PENITIPAN);
+        if (dihapusAt != null || penerimaPenitipan != null || jenis != JenisLaporan.PENEMUAN
+                || status != StatusLaporan.TERSEDIA && status != StatusLaporan.MENUNGGU_PENITIPAN) {
+            throw new KonflikProsesException("Penitipan hanya dapat diterima sekali untuk temuan yang tersedia");
+        }
         if (lokasi == null || lokasi.isBlank() || lokasi.trim().length() > 500) {
             throw new IllegalArgumentException("Lokasi penitipan wajib diisi, maksimal 500 karakter.");
         }
@@ -95,6 +101,7 @@ public class Laporan {
 
     public void pastikanDapatDiklaim(Pengguna pengaju) {
         pengaju.pastikanAktif();
+        if (dihapusAt != null) throw new KonflikProsesException("Laporan sudah dihapus");
         pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.TERSEDIA);
         if (pelapor.samaDengan(pengaju)) {
             throw new KonflikProsesException("Pelapor temuan tidak dapat mengklaim laporannya sendiri.");
@@ -128,6 +135,31 @@ public class Laporan {
         status = StatusLaporan.SELESAI;
     }
 
+    public void pastikanPelapor(Pengguna aktor) {
+        aktor.pastikanAktif();
+        if (!pelapor.samaDengan(aktor)) throw new AccessDeniedException("Hanya pemilik laporan dapat mengelola laporan ini");
+    }
+
+    public void pastikanPenemu(Pengguna aktor) {
+        pastikanPelapor(aktor);
+        if (jenis != JenisLaporan.PENEMUAN) throw new KonflikProsesException("Laporan ini bukan laporan penemuan");
+    }
+
+    public void tetapkanKontakKehilangan(KontakPemilik kontak) {
+        if (jenis != JenisLaporan.KEHILANGAN || kontak == null) {
+            throw new IllegalArgumentException("Kontak pemilik hanya untuk laporan kehilangan");
+        }
+        this.kontak = kontak;
+    }
+
+    public void hapusDariPublik(Pengguna aktor) {
+        pastikanPelapor(aktor);
+        if (status == StatusLaporan.MENUNGGU_PENYERAHAN) {
+            throw new KonflikProsesException("Selesaikan penyerahan atau batalkan persetujuan sebelum menghapus laporan");
+        }
+        if (dihapusAt == null) dihapusAt = LocalDateTime.now(ZONA_JAKARTA);
+    }
+
     private void pastikanStatus(JenisLaporan jenisWajib, StatusLaporan statusWajib) {
         if (jenis != jenisWajib || status != statusWajib) {
             throw new KonflikProsesException("Laporan harus berjenis " + jenisWajib
@@ -146,4 +178,6 @@ public class Laporan {
     public Pengguna getPenerimaPenitipan() { return penerimaPenitipan; }
     public LocalDateTime getDiterimaAt() { return diterimaAt; }
     public String getLokasiPenitipan() { return lokasiPenitipan; }
+    public KontakPemilik getKontak() { return kontak; }
+    public boolean isDihapus() { return dihapusAt != null; }
 }

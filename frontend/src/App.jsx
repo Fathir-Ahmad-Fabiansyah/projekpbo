@@ -20,6 +20,7 @@ import {
 import { HistoryPage } from "./pages/Workflow.jsx";
 import { ActivityPage, MyReportsPage, StaffPage } from "./pages/Dashboard.jsx";
 import { HomePage, SystemPage } from "./pages/Home.jsx";
+import { ManageReportPage } from "./pages/ManageReport.jsx";
 
 function Shell() {
   const fullRoute = useRoute();
@@ -101,6 +102,12 @@ function Shell() {
     page = (
       <RequireUser>
         <ClaimPage key={route} id={route.split("/")[2]} />
+      </RequireUser>
+    );
+  else if (/^\/laporan\/\d+\/kelola$/.test(route))
+    page = (
+      <RequireUser>
+        <ManageReportPage key={route} id={route.split("/")[2]} />
       </RequireUser>
     );
   else if (/^\/laporan\/\d+$/.test(route))

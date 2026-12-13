@@ -55,7 +55,9 @@ export function HomePage() {
             </span>
             <div>
               <h2>Aku menemukan barang</h2>
-              <p>Buat laporan dan titipkan barangnya kepada petugas</p>
+              <p>
+                Buat laporan, periksa klaim masuk, dan bantu barangnya kembali
+              </p>
             </div>
             <Icon name="arrow" />
           </a>
@@ -161,12 +163,12 @@ export function HomePage() {
             [
               "02",
               "Buktikan kepemilikan",
-              "Kalau barangnya milikmu, ajukan klaim dan kirim bukti kepada petugas",
+              "Kalau barangnya milikmu, kirim ciri spesifik dan kontak WhatsApp kepada penemu",
             ],
             [
               "03",
               "Ambil setelah disetujui",
-              "Petugas memeriksa bukti lalu mencatat penyerahan barang kepada pemilik",
+              "Penemu memeriksa ciri barang, menghubungi pemilik, lalu mencatat pengembaliannya",
             ],
           ].map(([n, title, text]) => (
             <div key={n}>
@@ -213,17 +215,17 @@ export function SystemPage() {
     ],
     [
       "Alur penemu",
-      "Melaporkan dan menitipkan barang yang ditemukan",
+      "Melaporkan, memeriksa klaim, dan mengembalikan barang",
       [
         ["Masuk", "Penemu menggunakan akun pengguna yang sama.", "/masuk"],
         [
           "Formulir laporan",
-          "Isi laporan temuan, lalu titipkan barang kepada petugas.",
+          "Isi laporan temuan agar pemilik dapat mengajukan klaim",
           "/laporan/baru?jenis=PENEMUAN",
         ],
         [
           "Laporan saya",
-          "Pantau penerimaan penitipan dan status barang.",
+          "Lihat klaim masuk, terima atau tolak berdasarkan ciri, lalu tandai pengembalian selesai",
           "/laporan-saya",
         ],
       ],
@@ -254,10 +256,10 @@ export function SystemPage() {
     <>
       <PageTitle
         eyebrow="DOKUMENTASI SISTEM / FOUNDLY UPNVJ"
-        title="Tiga alur. Satu sistem yang terjaga."
+        title="Cara barang kembali kepada pemilik"
       >
-        Pengguna dapat menjadi pelapor, penemu, atau pengaju klaim. Petugas
-        memeriksa bukti dan mencatat penyerahan.
+        Penemu memeriksa klaim dari pemilik dan mencatat pengembalian barang
+        Petugas tetap dapat membantu pemeriksaan dan penitipan
       </PageTitle>
       <div className="system-flows">
         {flows.map(([title, description, steps]) => (
@@ -284,19 +286,19 @@ export function SystemPage() {
         {[
           [
             "Apakah harus membuat laporan kehilangan sebelum mengklaim?",
-            "Tidak. Laporan kehilangan pendukung bersifat opsional. Anda tetap perlu memberikan bukti kepemilikan yang diperiksa petugas.",
+            "Laporan kehilangan pendukung bersifat opsional — Anda wajib menyebutkan ciri spesifik dan nomor WhatsApp saat mengajukan klaim",
           ],
           [
             "Kapan barang temuan dapat diklaim?",
-            "Setelah petugas menerima penitipan dan status barang menjadi Tersedia klaim. Persetujuan klaim belum berarti barang sudah diserahkan.",
+            "Segera setelah laporan temuan diterbitkan dan berstatus Tersedia klaim — penemu menandai selesai setelah barang benar-benar dikembalikan",
           ],
           [
             "Siapa yang dapat melihat ciri dan bukti privat?",
-            "Ciri privat laporan hanya dibuka kepada petugas. Bukti klaim hanya dapat dibaca oleh pengaju klaim dan petugas.",
+            "Ciri privat laporan hanya untuk petugas — bukti klaim dapat diperiksa pengaju, penemu laporan terkait, dan petugas, sedangkan kontak klaim hanya dibuka kepada penemu laporan terkait",
           ],
           [
-            "Ke mana barang harus dititipkan?",
-            "Koordinasikan dengan petugas yang menangani laporan. Lokasi penyimpanan dicatat saat penerimaan barang; Foundly belum menetapkan daftar unit penitipan resmi.",
+            "Apakah harus menitipkan barang sebelum klaim dibuka?",
+            "Tidak — penemu dapat langsung menangani klaim dan pengembalian, atau meminta bantuan petugas untuk penitipan",
           ],
         ].map(([q, a]) => (
           <details key={q}>

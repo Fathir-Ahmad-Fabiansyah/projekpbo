@@ -1,6 +1,6 @@
 # Class diagram implementasi Foundly
 
-Diagram ini menggambarkan **kode yang sudah ditulis**, bukan seluruh tabel rencana produk. Terdapat sembilan class domain, termasuk abstract class dan tiga subclass dengan state warisan. Controller, service, DTO, repository, dan enum tidak ditambahkan ke hitungan domain.
+Diagram ini menggambarkan **kode yang sudah ditulis**, bukan seluruh tabel rencana produk. Terdapat sepuluh class domain, termasuk abstract class, tiga subclass dengan state warisan dan class nilai KontakPemilik. Controller, service, DTO, repository, dan enum tidak ditambahkan ke hitungan domain.
 
 ```mermaid
 classDiagram
@@ -53,6 +53,8 @@ classDiagram
         -LocalDateTime waktuKejadian
         -String lokasiPenitipan
         -long version
+        -KontakPemilik kontak
+        -LocalDateTime dihapusAt
         +terimaPenitipan(petugas, lokasi)
         +pastikanDapatDiklaim(pengaju)
         +pastikanKehilanganPendukung(pengaju)
@@ -60,6 +62,8 @@ classDiagram
         +bukaKembaliSetelahPembatalan()
         +selesaikanPenemuan()
         +selesaikanKehilangan()
+        +pastikanPenemu(aktor)
+        +hapusDariPublik(aktor)
     }
     class Klaim {
         -Long id
@@ -75,6 +79,14 @@ classDiagram
         +selesaikan(pencatat)
         +pastikanDapatDibaca(pembaca)
         +getBukti() List~BuktiKlaim~
+        +putuskanOlehPenemu(penemu, disetujui, alasan)
+    }
+    class KontakPemilik {
+        -String nomorWhatsapp
+        -String instagram
+        +KontakPemilik(nomorWhatsapp, instagram)
+        +getNomorWhatsapp() String
+        +getInstagram() String
     }
     class BuktiKlaim {
         -Long id
@@ -103,7 +115,9 @@ classDiagram
     Pengguna "0..1" <-- "0..*" Klaim : pemeriksa
     Klaim "1" *-- "1..5" BuktiKlaim : bukti privat
     Klaim "1" <-- "0..1" Penyerahan : diselesaikan
-    Pengguna "1" <-- "0..*" Penyerahan : petugas pencatat
+    Pengguna "1" <-- "0..*" Penyerahan : penemu atau petugas pencatat
+    Laporan "1" *-- "0..1" KontakPemilik : kontak kehilangan privat
+    Klaim "1" *-- "0..1" KontakPemilik : kontak klaim privat
 ```
 
 Composition `Laporan`–`Barang` berarti deskripsi barang dimiliki khusus satu laporan (`barang_id` unique), tidak dibagikan ke laporan lain. Composition `Klaim`–`BuktiKlaim` berarti bukti dibuat melalui klaim dan tidak dapat dipindah atau dihapus lewat collection dari luar. Ini **kepemilikan domain**, bukan perintah cascade delete: aplikasi tidak menyediakan hard delete transaksi dan foreign key memakai RESTRICT.
@@ -117,6 +131,8 @@ classDiagram
     class KlaimController
     class PetugasController
     class KlaimService
+    class PenemuController
+    class PenemuService
     class KlaimRepository {
         <<interface>>
     }
@@ -134,6 +150,10 @@ classDiagram
     LaporanController --> LaporanService
     LaporanService --> LaporanRepository
     KlaimController --> KlaimService
+    PenemuController --> PenemuService
+    PenemuController --> KlaimService
+    PenemuService --> KlaimRepository
+    PenemuService --> LaporanRepository
     PetugasController --> KlaimService
     KlaimService --> KlaimRepository
     KlaimService --> LaporanRepository

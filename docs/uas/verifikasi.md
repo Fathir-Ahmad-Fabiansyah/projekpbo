@@ -1,5 +1,25 @@
 # Verifikasi aktual Foundly
 
+## Klaim langsung ke penemu dan kontak privat — 13 Desember 2026
+
+**107 tes Java lulus, 0 failure/error/skipped**, JDK 21/PostgreSQL 18.7 pada loopback 15441 dan database baru
+Mencakup upgrade V1–V6, kontak wajib/opsional dan normalisasi, tanpa kontak di DTO publik/Petugas, akses penemu terkait saja, CSRF/akun nonaktif, keputusan langsung tanpa penitipan, alasan penolakan, satu penerima bersamaan, arsip tanpa kehilangan bukti, pembatasan selesai kehilangan dan rollback penyerahan
+Skenario Petugas yang pernah mengklaim barang yang sama membuktikan penutupan otomatis dibedakan dari keputusan manual atas klaim sendiri
+
+**28 skenario browser lulus**: 12 dengan Java/PostgreSQL nyata (tujuh alur lama, dua direktori, tiga penemu) dan 16 memakai API/provider mock (sembilan Google, tujuh redesign)
+27 lulus pada run penuh terakhir; satu navigasi terkena reload konteks Vite saat awal, lalu ditambah penantian navigasi siap dan lulus saat diulang
+Empat skenario navigasi/penemu diulang setelah dialog diperbaiki agar Escape mengembalikan fokus ke tombol pembuka; semua lulus
+Penemu membaca bukti/kontak, menerima/menolak, menyelesaikan penyerahan, menghapus laporan, dan melihat hasil yang tersimpan setelah refresh
+Form kehilangan dan klaim mewajibkan WhatsApp, Instagram opsional; akun lain ditolak oleh API dan halaman kelola
+Lebar 320/390/768/1440 tidak overflow; screenshot desktop/mobile halaman klaim penemu ditinjau
+
+**Tujuh tes API client, pemeriksaan format frontend dan build Vite lulus**
+Log lokal: `.local/penemu-backend-final.log`, `.local/penemu-browser-final.log`; screenshot dan fixture fiktif tetap di `.local/`
+Database uji, akun dan credential lokal terpisah dari produksi; tidak melakukan consent Google pribadi atau membuat laporan/klaim produksi
+Source siap untuk deploy dengan Flyway V6, tanpa variabel hosting tambahan
+Uji alur cloud dengan akun pemilik belum dinyatakan selesai
+Rincian: [klaim penemu dan privasi](../klaim-penemu.md)
+
 ## Login sederhana, foto Google dan username Petugas — 13 Desember 2026
 
 **98 tes Java lulus, 0 failure/error/skipped**, JDK 21 dan PostgreSQL 18.7

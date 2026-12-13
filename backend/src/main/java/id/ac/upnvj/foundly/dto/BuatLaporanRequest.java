@@ -14,5 +14,7 @@ public record BuatLaporanRequest(
         @NotBlank @Size(max = 120) String area,
         @NotBlank @Size(max = 500) String detailLokasi,
         // Aturan tidak boleh di masa depan diperiksa Laporan dengan zona Asia/Jakarta.
-        @NotNull LocalDateTime waktuKejadian) {
+        @NotNull LocalDateTime waktuKejadian,
+        @Size(max = 40) String nomorWhatsapp,
+        @Size(max = 31) String instagram) {
 }

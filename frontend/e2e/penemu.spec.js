@@ -1,0 +1,302 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+
+const web = process.env.FOUNDLY_E2E_WEB_URL || "http://localhost:5173";
+const number = "081299990088";
+const instagram = "pemilik_browser_uji";
+const proof = "Jahitan merah di dalam kompartemen dan stiker segitiga kecil";
+
+async function request(
+  page,
+  path,
+  body,
+  method = body === undefined ? "GET" : "POST",
+) {
+  return page.evaluate(
+    async ({ path, body, method }) => {
+      const headers = {};
+      if (method !== "GET") {
+        const csrf = await (await fetch("/api/auth/csrf")).json();
+        headers[csrf.headerName] = csrf.token;
+        headers["Content-Type"] = "application/json";
+      }
+      const response = await fetch(path, {
+        method,
+        credentials: "include",
+        headers,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      return { status: response.status, text: await response.text() };
+    },
+    { path, body, method },
+  );
+}
+
+async function account(browser, name) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(web);
+  const email = `penemu-${randomUUID()}@browser.uji.local`;
+  const password = "PasswordUjiBrowser123";
+  expect(
+    (await request(page, "/api/auth/register", { nama: name, email, password }))
+      .status,
+  ).toBe(201);
+  expect(
+    (await request(page, "/api/auth/login", { email, password })).status,
+  ).toBe(200);
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Keluar", exact: true }),
+  ).toBeVisible();
+  return { context, page };
+}
+
+async function report(page, jenis = "PENEMUAN") {
+  const name = `Dompet browser ${randomUUID().slice(0, 8)}`;
+  const response = await request(page, "/api/laporan", {
+    jenis,
+    kategori: "UMUM",
+    namaBarang: name,
+    deskripsiPublik: "Dompet hitam di ruang baca",
+    ciriPrivat: "Kunci rahasia hanya penemu dan petugas",
+    kampus: "Limo",
+    area: "FIK",
+    detailLokasi: "Meja ruang baca",
+    waktuKejadian: "2026-11-01T10:00:00",
+    nomorWhatsapp: number,
+    instagram,
+  });
+  expect(response.status, response.text).toBe(201);
+  return JSON.parse(response.text);
+}
+
+test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari halaman sendiri", async ({
+  browser,
+}) => {
+  const finder = await account(browser, "Penemu Browser");
+  const owner = await account(browser, "Pemilik Browser");
+  const competitor = await account(browser, "Pengaju Lain");
+  const errors = [];
+  finder.page.on("pageerror", (e) => errors.push(e.message));
+  try {
+    // Form temuan langsung membuka klaim, tanpa penerimaan Petugas.
+    await finder.page.goto(`${web}/#/laporan/baru?jenis=PENEMUAN`);
+    const name = `Dompet alur ${randomUUID().slice(0, 8)}`;
+    await finder.page.getByLabel("Nama barang", { exact: true }).fill(name);
+    await finder.page.getByLabel("Kampus", { exact: true }).fill("Limo");
+    await finder.page.getByLabel("Area / gedung", { exact: true }).fill("FIK");
+    await finder.page
+      .getByLabel("Detail lokasi", { exact: true })
+      .fill("Ruang baca");
+    await finder.page
+      .getByLabel("Waktu kejadian (WIB)", { exact: true })
+      .fill("2026-11-01T10:00");
+    await finder.page
+      .getByLabel("Deskripsi publik", { exact: true })
+      .fill("Dompet hitam di meja ruang baca");
+    await finder.page
+      .getByLabel("Ciri privat", { exact: true })
+      .fill("Kunci rahasia hanya penemu dan petugas");
+    await finder.page
+      .getByLabel("Saya akan memeriksa bukti sebelum mengembalikan barang")
+      .check();
+    await finder.page
+      .getByLabel("Saya memastikan informasi laporan benar", { exact: false })
+      .check();
+    await finder.page
+      .getByRole("button", { name: "Terbitkan laporan", exact: true })
+      .click();
+    await expect(finder.page).toHaveURL(/#\/laporan\/\d+$/);
+    const id = Number(finder.page.url().match(/laporan\/(\d+)/)[1]);
+    await owner.page.goto(`${web}/#/laporan/${id}`);
+    await owner.page
+      .getByRole("link", { name: "Ajukan Klaim Kepemilikan" })
+      .click();
+    const claimForm = owner.page.getByRole("form", {
+      name: "Form klaim kepemilikan",
+    });
+    await claimForm.getByLabel("Bukti kepemilikan 1").fill(proof);
+    await claimForm.getByRole("checkbox").check();
+    await claimForm
+      .getByRole("button", { name: "Ajukan klaim", exact: true })
+      .click();
+    expect(
+      await claimForm
+        .getByLabel("Nomor WhatsApp")
+        .evaluate((input) => input.validity.valueMissing),
+    ).toBe(true);
+    await expect(owner.page).toHaveURL(/\/klaim$/);
+    await claimForm.getByLabel("Nomor WhatsApp").fill(number);
+    await claimForm.getByLabel("Instagram (opsional)").fill(instagram);
+    await claimForm
+      .getByRole("button", { name: "Ajukan klaim", exact: true })
+      .click();
+    await expect(owner.page).toHaveURL(/#\/klaim-saya$/);
+    const other = await request(competitor.page, "/api/klaim", {
+      laporanTemuanId: id,
+      bukti: ["Isi kompartemen berbeda dan tanda yang tidak sesuai"],
+      nomorWhatsapp: "081299990099",
+    });
+    expect(other.status).toBe(201);
+    const rejected = JSON.parse(other.text).id;
+    await finder.page.goto(`${web}/#/laporan-saya`);
+    const row = finder.page.getByRole("row").filter({ hasText: name });
+    await row.getByRole("link", { name: "Lihat klaim masuk" }).click();
+    await expect(finder.page.getByText(number, { exact: true })).toBeVisible();
+    await expect(finder.page.getByText(proof, { exact: true })).toBeVisible();
+    const rejectedCard = finder.page.getByRole("article", {
+      name: `Klaim masuk #${rejected}`,
+      exact: true,
+    });
+    await rejectedCard.getByRole("button", { name: "Tolak klaim" }).click();
+    let dialog = finder.page.getByRole("dialog");
+    await dialog
+      .getByLabel("Alasan penolakan")
+      .fill("Tanda tersembunyi tidak cocok");
+    await dialog
+      .getByRole("button", { name: "Konfirmasi tolak", exact: true })
+      .click();
+    await expect(
+      rejectedCard.getByText("Ditolak", { exact: true }),
+    ).toBeVisible();
+    const acceptedCard = finder.page
+      .getByRole("article")
+      .filter({ hasText: proof });
+    await acceptedCard.getByRole("button", { name: "Terima klaim" }).click();
+    await finder.page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Konfirmasi terima", exact: true })
+      .click();
+    await expect(
+      finder.page.getByRole("button", { name: "Hapus laporan", exact: true }),
+    ).toBeDisabled();
+    await acceptedCard
+      .getByRole("button", { name: "Barang sudah diserahkan", exact: true })
+      .click();
+    dialog = finder.page.getByRole("dialog");
+    await dialog.getByRole("checkbox").check();
+    await dialog
+      .getByRole("button", { name: "Tandai laporan selesai", exact: true })
+      .click();
+    await expect(
+      finder.page.getByText("Barang sudah dikembalikan — laporan selesai"),
+    ).toBeVisible();
+    await finder.page.reload();
+    await expect(
+      finder.page.getByText("Barang sudah dikembalikan — laporan selesai"),
+    ).toBeVisible();
+    await finder.page
+      .getByRole("button", { name: "Hapus laporan", exact: true })
+      .click();
+    await finder.page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Ya, hapus laporan", exact: true })
+      .click();
+    await expect(finder.page).toHaveURL(/#\/laporan-saya$/);
+    expect((await request(owner.page, `/api/laporan/${id}`)).status).toBe(404);
+    expect(errors).toEqual([]);
+  } finally {
+    await finder.context.close();
+    await owner.context.close();
+    await competitor.context.close();
+  }
+});
+
+test("kontak hanya terlihat oleh penemu terkait, tombol kelola ditolak untuk akun lain dan mobile tidak meluber", async ({
+  browser,
+}) => {
+  const finder = await account(browser, "Penemu Privat");
+  const owner = await account(browser, "Pemilik Privat");
+  try {
+    const found = await report(finder.page);
+    const made = await request(owner.page, "/api/klaim", {
+      laporanTemuanId: found.id,
+      bukti: [proof],
+      nomorWhatsapp: number,
+      instagram,
+    });
+    expect(made.status).toBe(201);
+    await owner.page.goto(`${web}/#/laporan/${found.id}`);
+    await expect(owner.page.getByText(number, { exact: true })).toHaveCount(0);
+    await expect(
+      owner.page.getByRole("link", { name: "Lihat klaim masuk" }),
+    ).toHaveCount(0);
+    await owner.page.goto(`${web}/#/laporan/${found.id}/kelola`);
+    await expect(owner.page.getByRole("alert")).toContainText(
+      "Hanya pemilik laporan",
+    );
+    await expect(owner.page.getByText(number, { exact: true })).toHaveCount(0);
+    await finder.page.goto(`${web}/#/laporan/${found.id}/kelola`);
+    await expect(finder.page.getByText(number, { exact: true })).toBeVisible();
+    for (const width of [320, 390, 768, 1440]) {
+      await finder.page.setViewportSize({ width, height: 1000 });
+      const evidenceDir = process.env.FOUNDLY_E2E_EVIDENCE_DIR;
+      if (evidenceDir && [320, 1440].includes(width)) {
+        await mkdir(evidenceDir, { recursive: true });
+        await finder.page.screenshot({
+          path: `${evidenceDir}/penemu-${width}.png`,
+          fullPage: true,
+        });
+      }
+      expect(
+        await finder.page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await finder.page.getByRole("button", { name: "Terima klaim" }).click();
+      await expect(finder.page.getByRole("dialog")).toBeVisible();
+      expect(
+        await finder.page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await finder.page.keyboard.press("Escape");
+      await expect(finder.page.getByRole("dialog")).toHaveCount(0);
+      await expect(
+        finder.page.getByRole("button", { name: "Terima klaim" }),
+      ).toBeFocused();
+    }
+    expect(
+      (await request(owner.page, `/api/penemu/laporan/${found.id}/klaim`))
+        .status,
+    ).toBe(403);
+  } finally {
+    await finder.context.close();
+    await owner.context.close();
+  }
+});
+
+test("laporan kehilangan mewajibkan WhatsApp, Instagram opsional, dan dapat ditandai ditemukan", async ({
+  browser,
+}) => {
+  const owner = await account(browser, "Pelapor Kehilangan");
+  try {
+    await owner.page.goto(`${web}/#/laporan/baru?jenis=KEHILANGAN`);
+    await expect(owner.page.getByLabel("Nomor WhatsApp")).toHaveAttribute(
+      "required",
+      "",
+    );
+    await expect(
+      owner.page.getByLabel("Instagram (opsional)"),
+    ).not.toHaveAttribute("required", "");
+    const lost = await report(owner.page, "KEHILANGAN");
+    await owner.page.goto(`${web}/#/laporan/${lost.id}/kelola`);
+    await owner.page
+      .getByRole("button", { name: "Barang sudah ditemukan", exact: true })
+      .click();
+    await owner.page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Tandai laporan selesai", exact: true })
+      .click();
+    await expect(
+      owner.page.getByText("Selesai", { exact: true }),
+    ).toBeVisible();
+    const publicReport = await request(owner.page, `/api/laporan/${lost.id}`);
+    expect(publicReport.text).not.toContain(number);
+    expect(publicReport.text).not.toContain(instagram);
+  } finally {
+    await owner.context.close();
+  }
+});

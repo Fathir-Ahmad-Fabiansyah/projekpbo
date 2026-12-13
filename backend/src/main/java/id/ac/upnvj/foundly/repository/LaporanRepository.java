@@ -14,12 +14,13 @@ public interface LaporanRepository extends JpaRepository<Laporan, Long> {
     Optional<Laporan> kunci(@Param("id") Long id);
 
     Page<Laporan> findByPelaporId(Long pelaporId, Pageable pageable);
+    Page<Laporan> findByPelaporIdAndDihapusAtIsNull(Long pelaporId, Pageable pageable);
     Page<Laporan> findByJenisAndStatus(JenisLaporan jenis, StatusLaporan status, Pageable pageable);
     Page<Laporan> findByJenis(JenisLaporan jenis, Pageable pageable);
 
     @Query("""
         select l from Laporan l join l.barang b
-        where l.jenis = coalesce(:jenis, l.jenis)
+        where l.dihapusAt is null and l.jenis = coalesce(:jenis, l.jenis)
           and type(b) = coalesce(:tipeBarang, type(b))
           and (:kataKunci = '' or lower(b.nama) like lower(concat('%', :kataKunci, '%'))
                or lower(b.deskripsiPublik) like lower(concat('%', :kataKunci, '%')))

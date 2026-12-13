@@ -15,5 +15,7 @@ public interface KlaimRepository extends JpaRepository<Klaim, Long> {
     boolean existsByLaporanTemuanIdAndPengajuIdAndStatusIn(Long temuanId, Long pengajuId, List<StatusKlaim> status);
     List<Klaim> findByLaporanTemuanIdAndStatusInOrderByIdAsc(Long temuanId, List<StatusKlaim> status);
     Page<Klaim> findByPengajuId(Long pengajuId, Pageable pageable);
+    Page<Klaim> findByLaporanTemuanId(Long temuanId, Pageable pageable);
+    boolean existsByLaporanKehilanganIdAndStatusIn(Long kehilanganId, List<StatusKlaim> status);
     Page<Klaim> findByStatus(StatusKlaim status, Pageable pageable);
 }

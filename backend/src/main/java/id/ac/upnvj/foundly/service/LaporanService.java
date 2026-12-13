@@ -31,15 +31,18 @@ public class LaporanService {
         };
         Laporan laporan = new Laporan(pelapor, request.jenis(), barang, request.kampus(), request.area(),
                 request.detailLokasi(), request.waktuKejadian());
+        if (request.jenis() == JenisLaporan.KEHILANGAN) {
+            laporan.tetapkanKontakKehilangan(new KontakPemilik(request.nomorWhatsapp(), request.instagram()));
+        }
         return LaporanResponse.dari(repository.save(laporan));
     }
     public LaporanResponse detail(Long id) {
-        return LaporanResponse.dari(repository.findById(id)
+        return LaporanResponse.dari(repository.findById(id).filter(laporan -> !laporan.isDihapus())
                 .orElseThrow(() -> new LaporanTidakDitemukanException(id)));
     }
     public HalamanResponse<LaporanResponse> milikSaya(Long penggunaId, int page, int size) {
         penggunaRepository.findByIdAndAktifTrue(penggunaId).orElseThrow(AkunTidakAktifException::new);
-        return HalamanResponse.dari(repository.findByPelaporId(penggunaId,
+        return HalamanResponse.dari(repository.findByPelaporIdAndDihapusAtIsNull(penggunaId,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))).map(LaporanResponse::dari));
     }
     public DaftarLaporanResponse cari(JenisLaporan jenis, KategoriBarang kategori, String kataKunci,

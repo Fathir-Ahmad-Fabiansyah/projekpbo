@@ -67,9 +67,9 @@ export function MyReportsPage() {
             help: "Masih dalam pencarian",
           },
           {
-            label: "Menunggu penitipan",
-            value: count("MENUNGGU_PENITIPAN"),
-            help: "Serahkan kepada petugas",
+            label: "Temuan tersedia",
+            value: count("TERSEDIA"),
+            help: "Buka klaim masuk untuk memeriksa pengaju",
           },
           {
             label: "Selesai",
@@ -105,6 +105,7 @@ export function MyReportsPage() {
                         <th>Tipe</th>
                         <th>Waktu kejadian</th>
                         <th>Status</th>
+                        <th>Aksi</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -124,6 +125,16 @@ export function MyReportsPage() {
                           </td>
                           <td data-label="Status">
                             <Badge status={item.status} />
+                          </td>
+                          <td data-label="Aksi">
+                            <a
+                              className="button secondary"
+                              href={`#/laporan/${item.id}/kelola`}
+                            >
+                              {item.jenis === "PENEMUAN"
+                                ? "Lihat klaim masuk"
+                                : "Kelola laporan"}
+                            </a>
                           </td>
                         </tr>
                       ))}
@@ -162,7 +173,7 @@ export function MyReportsPage() {
 const statusCopy = {
   DIAJUKAN: [
     "Pengajuan Anda sudah tercatat.",
-    "Petugas akan memeriksa bukti kepemilikan yang Anda kirimkan.",
+    "Penemu akan memeriksa ciri spesifik yang Anda kirimkan dan dapat menghubungi WhatsApp Anda",
   ],
   DALAM_PEMERIKSAAN: [
     "Kepemilikan Anda sedang diverifikasi.",
@@ -170,7 +181,7 @@ const statusCopy = {
   ],
   DISETUJUI: [
     "Klaim disetujui. Siapkan pengambilan.",
-    "Hubungi petugas untuk konfirmasi penyerahan. Bawa identitas dan bukti pendukung.",
+    "Tunggu penemu menghubungi WhatsApp Anda untuk mengatur serah terima — bawa bukti pendukung",
   ],
   SELESAI: [
     "Barang telah kembali kepada Anda.",
@@ -178,7 +189,7 @@ const statusCopy = {
   ],
   DITOLAK: [
     "Pemeriksaan klaim telah selesai.",
-    "Baca alasan keputusan petugas. Anda dapat melanjutkan pencarian laporan lain.",
+    "Baca alasan keputusan pemeriksa klaim Anda dapat melanjutkan pencarian laporan lain.",
   ],
   DIBATALKAN: [
     "Pengajuan klaim dibatalkan.",
@@ -211,7 +222,7 @@ function ClaimTimeline({ claim }) {
         <li className={stage >= 1 ? "current" : ""}>
           <span>02</span>
           <div>
-            <strong>Pemeriksaan petugas</strong>
+            <strong>Pemeriksaan klaim</strong>
             <p>
               {final
                 ? labels[claim.status] + ". Periksa catatan keputusan."
@@ -219,7 +230,7 @@ function ClaimTimeline({ claim }) {
                   ? "Pemeriksaan selesai dan klaim disetujui."
                   : stage === 1
                     ? `Sedang diperiksa oleh ${claim.petugas?.nama || "petugas"}.`
-                    : "Menunggu petugas mengambil pemeriksaan."}
+                    : "Menunggu penemu memeriksa ciri barang"}
             </p>
           </div>
         </li>
@@ -233,7 +244,7 @@ function ClaimTimeline({ claim }) {
                 : final
                   ? "Tidak dilanjutkan melalui klaim ini."
                   : stage === 2
-                    ? "Menunggu serah terima fisik dengan petugas."
+                    ? "Menunggu penemu mengonfirmasi barang sudah diserahkan"
                     : "Dilakukan setelah klaim disetujui."}
             </p>
           </div>
@@ -325,7 +336,8 @@ export function ActivityPage() {
         <div>
           <h2>Bukti Anda tersimpan secara privat.</h2>
           <p>
-            Hanya pengaju dan petugas berwenang yang dapat membaca bukti klaim.{" "}
+            Bukti dapat dibaca pengaju, penemu laporan terkait, dan petugas —
+            kontak hanya dibuka kepada penemu{" "}
             {filtered[0] && statusCopy[filtered[0].status]?.[1]}
           </p>
         </div>
@@ -339,7 +351,7 @@ export function ActivityPage() {
 
 export function StaffPage() {
   const [tab, setTab] = useState("klaim");
-  const [depositStatus, setDepositStatus] = useState("MENUNGGU_PENITIPAN");
+  const [depositStatus, setDepositStatus] = useState("TERSEDIA");
   const [claimStatus, setClaimStatus] = useState("");
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);

@@ -87,9 +87,9 @@ class DomainFoundlyTests {
         assertThatThrownBy(() -> temuan.terimaPenitipan(petugas, "Lemari")).isInstanceOf(KonflikProsesException.class);
     }
 
-    @Test void klaimBelumDititipkanDanKlaimSendiriDitolak() {
-        assertThatThrownBy(() -> new Klaim(temuan(), null, pemilik, List.of("Nomor seri")))
-                .isInstanceOf(KonflikProsesException.class);
+    @Test void klaimBolehTanpaPenitipanTetapiKlaimSendiriDitolak() {
+        assertThat(new Klaim(temuan(), null, pemilik, List.of("Nomor seri")).getStatus())
+                .isEqualTo(StatusKlaim.DIAJUKAN);
         assertThatThrownBy(() -> new Klaim(tersedia(), null, penemu, List.of("Nomor seri")))
                 .isInstanceOf(KonflikProsesException.class);
     }

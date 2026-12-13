@@ -44,6 +44,7 @@ test.beforeAll(async ({ playwright }) => {
         area: "Gedung FIK",
         detailLokasi: "Meja uji",
         waktuKejadian: "2026-11-01T09:00:00",
+        nomorWhatsapp: "081200000001",
       });
     }
   } finally {
@@ -130,8 +131,10 @@ async function report(page, { kind, name, secret }) {
     .fill("2026-11-01T09:00");
   if (kind === "PENEMUAN")
     await page
-      .getByLabel("Saya bersedia menitipkan barang temuan kepada petugas.")
+      .getByLabel("Saya akan memeriksa bukti sebelum mengembalikan barang")
       .check();
+  if (kind === "KEHILANGAN")
+    await page.getByLabel("Nomor WhatsApp").fill("081200000001");
   await page
     .getByLabel(
       "Saya memastikan informasi laporan benar dan deskripsi publik tidak membuka ciri rahasia.",
@@ -164,6 +167,7 @@ test("tautan navigasi, bagikan, FAQ, halaman hilang, dan tujuan masuk petugas", 
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${web}/#/`);
   const navigation = page.getByRole("navigation", { name: "Menu utama" });
+  await expect(navigation).toBeVisible();
   const links = await navigation.getByRole("link").evaluateAll((elements) =>
     elements.map((element) => ({
       name: element.textContent,
@@ -347,7 +351,7 @@ test("beranda, aset lokal, filter katalog, navigasi keyboard dan ukuran layar", 
     .click();
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Tiga alur. Satu sistem yang terjaga.",
+    "Cara barang kembali kepada pemilik",
   );
   await page
     .getByText("Apakah harus membuat laporan kehilangan sebelum mengklaim?", {
@@ -355,7 +359,7 @@ test("beranda, aset lokal, filter katalog, navigasi keyboard dan ukuran layar", 
     })
     .click();
   await expect(
-    page.getByText("Tidak. Laporan kehilangan pendukung bersifat opsional.", {
+    page.getByText("Laporan kehilangan pendukung bersifat opsional", {
       exact: false,
     }),
   ).toBeVisible();
@@ -406,6 +410,7 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
       area: "Perpustakaan",
       detailLokasi: "Meja belajar",
       waktuKejadian: "2026-11-01T09:00:00",
+      nomorWhatsapp: "081200000001",
     });
     expect(created.status).toBe(201);
     const foundId = created.data.id;
@@ -448,6 +453,7 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
       .getByLabel("Saya menyatakan bukti ini benar dan merupakan milik saya.")
       .check();
     await screenshot(owner, "09-form-klaim");
+    await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
       .getByRole("button", { name: "Ajukan klaim", exact: true })
       .click();
@@ -470,6 +476,7 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
     const second = await call(owner, "/api/klaim", {
       laporanTemuanId: foundId,
       bukti: ["Penjelasan yang perlu diperiksa kembali"],
+      nomorWhatsapp: "081200000001",
     });
     expect(second.status).toBe(201);
     await staff.goto(`${web}/#/petugas`);
@@ -503,6 +510,7 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
     const third = await call(owner, "/api/klaim", {
       laporanTemuanId: foundId,
       bukti: ["Tanda bintang dan isi kompartemen sesuai"],
+      nomorWhatsapp: "081200000001",
     });
     expect(third.status).toBe(201);
     expect(
@@ -616,7 +624,7 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
     await login(finder, finderEmail);
     const foundId = await report(finder, { kind: "PENEMUAN", name, secret });
     await expect(
-      finder.getByText("Barang belum diterima petugas.", { exact: false }),
+      finder.getByText("Ajukan ciri spesifik barang", { exact: false }),
     ).toBeVisible();
     await screenshot(finder, "02-detail-menunggu-penitipan");
     await register(owner, ownerEmail, "Pemilik Uji Browser");
@@ -642,7 +650,9 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
     await deposit
       .getByRole("button", { name: "Terima penitipan", exact: true })
       .click();
-    await expect(deposit).toHaveCount(0);
+    await expect(
+      deposit.getByRole("button", { name: "Terima penitipan", exact: true }),
+    ).toHaveCount(0);
     await owner.goto(`${web}/#/laporan/${foundId}`);
     await owner.getByRole("link", { name: "Ajukan Klaim Kepemilikan" }).click();
     await owner
@@ -660,6 +670,7 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
     await owner
       .getByLabel("Saya menyatakan bukti ini benar dan merupakan milik saya.")
       .check();
+    await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
       .getByRole("button", { name: "Ajukan klaim", exact: true })
       .click();
@@ -677,6 +688,7 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
     await owner
       .getByLabel("Saya menyatakan bukti ini benar dan merupakan milik saya.")
       .check();
+    await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
       .getByRole("button", { name: "Ajukan klaim", exact: true })
       .click();
@@ -865,7 +877,7 @@ test("keadaan loading/kosong/gagal dan sesi berakhir ditampilkan", async ({
     .getByLabel("Waktu kejadian (WIB)", { exact: true })
     .fill("2026-11-01T09:00");
   await page
-    .getByLabel("Saya bersedia menitipkan barang temuan kepada petugas.")
+    .getByLabel("Saya akan memeriksa bukti sebelum mengembalikan barang")
     .check();
   await page
     .getByLabel(
