@@ -119,6 +119,13 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 15 Desember 2026 — Perapian pencarian dan pilihan jenis laporan
+
+- Pengguna meminta tata letak pada dua screenshot dirapikan, terutama pencarian barang. Reproduksi lokal membuktikan ring fokus input pencarian menempel ke ikon/tombol dan legend Jenis laporan masuk ke grid sehingga dua pilihan terletak diagonal pada 768/1024/1440 px.
+- Memisahkan kotak input/ikon dan tombol pencarian, menyamakan tinggi kontrol/filter dan menata ulang jarak/filter aktif. Fokus keyboard tetap terlihat pada kotak input melalui focus-within; tombol turun ke baris sendiri di ponsel. Pilihan penemuan/kehilangan kini memakai grid tersendiri di bawah legend, dua kolom desktop dan satu kolom ponsel.
+- Menggunakan data fiktif dan interceptor API lokal untuk review visual; tidak membaca file setup admin privat atau membuat data cloud. Kontrak pencarian, jenis laporan, Java/database dan autentikasi dipertahankan. Berikutnya verifikasi fungsi filter/reset/Enter, pilihan radio, tata letak responsif, build dan deployment.
+- Format ketiga file frontend, build Vite dan tujuh skenario `redesign.spec.js` lulus. Pemeriksaan tambahan lima ukuran 320/390/768/1024/1440 px membuktikan filter kata kunci/kategori/kampus/area/jenis terkirim melalui Enter, reset membersihkan input, kedua radio berfungsi, pilihan sejajar pada desktop dan menumpuk pada ponsel, tanpa page error/overflow. Screenshot pencarian desktop/ponsel dan formulir desktop ditinjau langsung; bukti sebelum/sesudah disimpan ignored di `.local/search-*` dan `.local/report-intent-*`. Tes backend tidak diulang untuk perubahan tata letak ini. Berikutnya kirim source dan verifikasi live.
+
 ### 15 Desember 2026 — Logo sebagai huruf F pada wordmark
 
 - Pengguna mengoreksi maksud permintaan sebelumnya: logo menggantikan huruf F dan disambung teks “oundly”, bukan meniadakan seluruh tulisan. Navbar, footer dan halaman akun kini memakai susunan logo + oundly; label UPNVJ tetap tidak ditambahkan.

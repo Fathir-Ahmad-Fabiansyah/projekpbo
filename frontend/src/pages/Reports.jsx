@@ -283,19 +283,22 @@ export function ReportsPage({ foundOnly = false }) {
       >
         <div className="search-top">
           <div className="search-main">
-            <Icon name="search" />
-            <label className="sr-only" htmlFor="catalog-search">
-              Kata kunci
-            </label>
-            <input
-              id="catalog-search"
-              name="kataKunci"
-              value={draft.kataKunci}
-              onChange={change}
-              maxLength="120"
-              placeholder="Ketik kata kunci, merek, warna, atau nama barang…"
-            />
-            <button>Cari barang</button>
+            <div className="search-input">
+              <Icon name="search" />
+              <label className="sr-only" htmlFor="catalog-search">
+                Kata kunci
+              </label>
+              <input
+                id="catalog-search"
+                type="search"
+                name="kataKunci"
+                value={draft.kataKunci}
+                onChange={change}
+                maxLength="120"
+                placeholder="Nama barang, merek, atau ciri umum"
+              />
+            </div>
+            <button type="submit">Cari barang</button>
           </div>
           {!foundOnly && (
             <FilterTabs
@@ -517,35 +520,37 @@ export function NewReportPage() {
         <Notice error={error} />
         <fieldset className="intent-selector">
           <legend>Jenis laporan</legend>
-          {[
-            [
-              "PENEMUAN",
-              "Saya Menemukan Barang",
-              "Catat penemuan, periksa klaim, dan kembalikan kepada pemiliknya",
-            ],
-            [
-              "KEHILANGAN",
-              "Saya Kehilangan Barang",
-              "Catat kehilangan untuk membantu pencarian barang Anda.",
-            ],
-          ].map(([value, title, text]) => (
-            <label key={value} className={kind === value ? "selected" : ""}>
-              <input
-                type="radio"
-                name="jenis"
-                value={value}
-                checked={kind === value}
-                onChange={() => {
-                  setKind(value);
-                  setPhoto(null);
-                }}
-              />
-              <span>
-                <strong>{title}</strong>
-                <small>{text}</small>
-              </span>
-            </label>
-          ))}
+          <div className="intent-options">
+            {[
+              [
+                "PENEMUAN",
+                "Saya Menemukan Barang",
+                "Catat penemuan, periksa klaim, dan kembalikan kepada pemiliknya",
+              ],
+              [
+                "KEHILANGAN",
+                "Saya Kehilangan Barang",
+                "Catat kehilangan untuk membantu pencarian barang Anda.",
+              ],
+            ].map(([value, title, text]) => (
+              <label key={value} className={kind === value ? "selected" : ""}>
+                <input
+                  type="radio"
+                  name="jenis"
+                  value={value}
+                  checked={kind === value}
+                  onChange={() => {
+                    setKind(value);
+                    setPhoto(null);
+                  }}
+                />
+                <span>
+                  <strong>{title}</strong>
+                  <small>{text}</small>
+                </span>
+              </label>
+            ))}
+          </div>
         </fieldset>
         <FormSection
           number="1"
