@@ -123,6 +123,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 - Menghapus blok Cara kerja Foundly yang ditunjuk pengguna serta CSS khusus blok tersebut. Beranda menghubungkan daftar laporan langsung ke bagian Belum ketemu barangmu dengan jarak yang lebih pendek dan garis pemisah.
 - Format, build Vite, dan dua tes browser beranda dan navigasi lulus, termasuk pemeriksaan pada 320 sampai 1440 piksel.
+- Commit `b0a6348` berhasil diterapkan Vercel. Beranda publik pada 320, 390, 768, dan 1440 px langsung menampilkan bagian Belum ketemu barangmu setelah daftar laporan. Garis pemisah dan tujuan tautan Laporkan kehilangan diperiksa. Preview lokal dihentikan.
 
 ### 15 Desember 2026 — Tata letak detail barang yang responsif
 
