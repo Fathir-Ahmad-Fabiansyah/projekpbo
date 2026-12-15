@@ -89,7 +89,7 @@ export function HomePage() {
           <input
             id="home-search"
             name="kataKunci"
-            placeholder="Misalnya kartu mahasiswa atau earphone"
+            placeholder="Misalnya KTM atau earphone"
             maxLength="120"
           />
         </div>
