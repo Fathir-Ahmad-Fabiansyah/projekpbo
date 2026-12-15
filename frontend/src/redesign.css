@@ -195,18 +195,38 @@ textarea {
   margin: 0;
 }
 .landing-intents {
-  border-top: 1px solid #c9cebd;
+  display: grid;
+  gap: 12px;
 }
 .landing-intent {
   display: flex;
-  align-items: center;
-  gap: 23px;
-  padding: 29px 5px;
-  border-bottom: 1px solid #c9cebd;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 20px;
+  min-width: 0;
+  border: 1px solid #c9cebd;
+  border-radius: 7px;
+  background: #fffefa;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
-.landing-intent:hover {
+.landing-intent:hover,
+.landing-intent:focus-visible {
   background: #f0f1e9;
+  border-color: var(--olive);
   text-decoration: none;
+}
+.landing-intent:active {
+  background: var(--sand);
+}
+.landing-intent-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
 }
 .landing-intent h2 {
   font-family: "DM Sans", Arial, sans-serif;
@@ -220,9 +240,20 @@ textarea {
   color: var(--muted);
   margin: 0;
 }
-.landing-intent > svg {
-  margin-left: auto;
-  flex-shrink: 0;
+.landing-intent-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--olive);
+  font-size: 13px;
+  font-weight: 700;
+}
+.landing-intent-action svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
 }
 .landing-intent-icon {
   width: 49px;
@@ -978,20 +1009,12 @@ textarea {
     max-width: 450px;
   }
   .landing-intents {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border: 1px solid #c9cebd;
-    border-radius: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .landing-intent {
     padding: 20px 16px;
     gap: 13px;
-    border-bottom: 0;
-    align-items: start;
-    flex-wrap: wrap;
-  }
-  .landing-intent + .landing-intent {
-    border-left: 1px solid #c9cebd;
+    flex-direction: column;
   }
   .landing-intent-icon {
     width: 34px;
@@ -1006,9 +1029,6 @@ textarea {
   }
   .landing-intent p {
     font-size: 12px;
-  }
-  .landing-intent > svg {
-    display: none;
   }
   .landing-search {
     padding: 20px;

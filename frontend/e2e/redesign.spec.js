@@ -172,6 +172,49 @@ test("beranda dan katalog memakai filter API serta membuka detail data asli resp
   expect(state.writes).toEqual([]);
 });
 
+for (const { name, destination, heading } of [
+  {
+    name: "Aku kehilangan barang",
+    destination: "/temuan",
+    heading: "Barang temuan di kampus",
+  },
+  {
+    name: "Aku menemukan barang",
+    destination: "/laporan/baru?jenis=PENEMUAN",
+    heading: "Buat Laporan Barang Kampus",
+  },
+]) {
+  test(`aksi "${name}" membuka login langsung dan melanjutkan ke tujuan`, async ({
+    page,
+  }) => {
+    await fixture(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/");
+    const action = page.getByRole("link", { name: new RegExp(name) });
+    const loginHash = `#/masuk?next=${encodeURIComponent(destination)}`;
+    await expect(action.getByText("Masuk", { exact: true })).toBeVisible();
+    await expect(action).toHaveAttribute("href", loginHash);
+    await action.click();
+    await expect(page).toHaveURL((url) => url.hash === loginHash);
+    const login = page.getByRole("form", { name: "Form masuk" });
+    await expect(login).toBeVisible();
+    await login.getByLabel("Email atau username").fill("contoh@example.test");
+    await login.getByLabel("Password", { exact: true }).fill("PasswordUji123");
+    await login
+      .getByRole("button", { name: "Masuk ke Foundly", exact: true })
+      .click();
+    await expect(page).toHaveURL((url) => url.hash === `#${destination}`);
+    await expect(
+      page.getByRole("heading", { name: heading, exact: true }),
+    ).toBeVisible();
+    await page.goto("/#/");
+    await expect(action).toHaveAttribute("href", `#${destination}`);
+    await action.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL((url) => url.hash === `#${destination}`);
+  });
+}
+
 test("masuk dan daftar terpisah, mempertahankan next, dan mengirim payload dengan CSRF", async ({
   page,
 }) => {

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  useAuth,
   useLoad,
   navigate,
   LoadState,
@@ -11,6 +12,7 @@ import {
 import { ReportCard } from "./Reports.jsx";
 
 export function HomePage() {
+  const { user } = useAuth();
   const [kind, setKind] = useState("");
   const [version, setVersion] = useState(0);
   const latest = useLoad(
@@ -24,6 +26,10 @@ export function HomePage() {
       if (value.trim()) params.set(key, value.trim());
     navigate(`/laporan?${params}`);
   }
+  const actionHref = (destination) =>
+    user
+      ? `#${destination}`
+      : `#/masuk?next=${encodeURIComponent(destination)}`;
   return (
     <>
       <section className="landing-hero" aria-labelledby="home-title">
@@ -40,27 +46,36 @@ export function HomePage() {
           </p>
         </div>
         <div className="landing-intents">
-          <a className="landing-intent" href="#/temuan">
+          <a className="landing-intent" href={actionHref("/temuan")}>
             <span className="landing-intent-icon">
               <Icon name="search" />
             </span>
-            <div>
+            <div className="landing-intent-copy">
               <h2>Aku kehilangan barang</h2>
               <p>Cek laporan temuan, siapa tahu barangmu sudah ditemukan</p>
+              <span className="landing-intent-action">
+                {user ? "Lihat temuan" : "Masuk"}
+                <Icon name="arrow" />
+              </span>
             </div>
-            <Icon name="arrow" />
           </a>
-          <a className="landing-intent" href="#/laporan/baru?jenis=PENEMUAN">
+          <a
+            className="landing-intent"
+            href={actionHref("/laporan/baru?jenis=PENEMUAN")}
+          >
             <span className="landing-intent-icon">
               <Icon name="bag" />
             </span>
-            <div>
+            <div className="landing-intent-copy">
               <h2>Aku menemukan barang</h2>
               <p>
                 Buat laporan, periksa klaim masuk, dan bantu barangnya kembali
               </p>
+              <span className="landing-intent-action">
+                {user ? "Buat laporan" : "Masuk"}
+                <Icon name="arrow" />
+              </span>
             </div>
-            <Icon name="arrow" />
           </a>
         </div>
       </section>

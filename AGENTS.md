@@ -119,6 +119,13 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 15 Desember 2026 — Aksi beranda langsung ke Login
+
+- Menegaskan dua aksi beranda dengan kartu terpisah, label aksi, panah yang terlihat di HP, serta umpan balik hover, fokus keyboard, dan tekan. Seluruh kartu menjadi tautan navigasi.
+- Klik dari sesi anonim membuka Login Foundly dengan tujuan yang dipilih. Setelah login, aksi kehilangan membuka katalog temuan dan aksi menemukan membuka formulir penemuan. Pengguna dengan sesi aktif langsung menuju tujuan kartu.
+- Jika sesi selesai dibaca setelah pengguna membuka Login dari kartu, halaman meneruskan sesi aktif ke tujuan yang tersimpan. Halaman akun tetap tersedia melalui tautan profil.
+- Build Vite, format, 8 tes klien API, dan 18 skenario browser dengan fixture lulus. Chrome lokal memeriksa tap pada 320/390 px dan hover serta klik pada 1440 px. Screenshot kartu di HP ditinjau langsung.
+
 ### 15 Desember 2026 — Pilihan kategori barang kampus
 
 - Menambah Tas & dompet, Kunci, Pakaian & aksesori, Buku & alat tulis, dan Botol minum sebagai kategori yang bisa dicari dan dipilih saat membuat laporan. Migrasi V8 menyimpan kategori rinci pada BarangUmum. Laporan lama tetap memuat klasifikasi yang sudah dicatat.

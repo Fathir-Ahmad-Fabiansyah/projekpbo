@@ -36,6 +36,10 @@ export function AuthPage({ register }) {
   const nextPath = next?.startsWith("/") && !next.startsWith("//") ? next : "/";
   const nextQuery =
     nextPath !== "/" ? `?next=${encodeURIComponent(nextPath)}` : "";
+  const continueAfterSessionCheck = Boolean(user && !register && nextQuery);
+  React.useEffect(() => {
+    if (continueAfterSessionCheck) navigate(nextPath);
+  }, [continueAfterSessionCheck, nextPath]);
   function googleSuccess(account) {
     setUser(account);
     setFlash(`Selamat datang, ${account.nama}.`);
@@ -70,6 +74,7 @@ export function AuthPage({ register }) {
       setBusy("");
     }
   }
+  if (continueAfterSessionCheck) return null;
   if (user)
     return (
       <section className="panel account-settings">
