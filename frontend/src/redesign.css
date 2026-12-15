@@ -67,7 +67,7 @@ textarea {
 .brand {
   flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: 3px;
   min-width: 0;
 }
 .brand strong {
@@ -862,7 +862,7 @@ textarea {
     gap: 16px;
   }
   .brand {
-    gap: 9px;
+    gap: 3px;
   }
   .brand strong {
     font-size: 29px;

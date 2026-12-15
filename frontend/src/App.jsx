@@ -169,6 +169,7 @@ function Shell() {
                 width="28"
                 height="40"
               />
+              <strong>oundly</strong>
             </a>
             <button
               className="menu-toggle secondary"
@@ -278,6 +279,7 @@ function Shell() {
                   width="28"
                   height="40"
                 />
+                <strong>oundly</strong>
               </a>
               <p>
                 Tempat barang hilang dan temuan

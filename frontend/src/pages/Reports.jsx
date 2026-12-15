@@ -111,6 +111,7 @@ export function AuthPage({ register }) {
             width="28"
             height="40"
           />
+          <strong>oundly</strong>
         </a>
         <a className="account-back" href="#/">
           <Icon name="back" />
