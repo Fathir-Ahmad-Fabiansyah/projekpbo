@@ -125,6 +125,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - Beranda, filter katalog, dan formulir laporan memakai daftar kategori yang sama. Kartu laporan menampilkan label dan ikon dari daftar tersebut.
 - Build, format, 8 tes klien API, dan 7 skenario browser frontend lulus. Pemeriksaan tambahan memverifikasi tautan katalog dan radio formulir pada 320, 390, 768, dan 1440 px dengan data fiktif. Screenshot pilihan kategori di HP ditinjau langsung.
 - Java 21 dan PostgreSQL lokal menjalankan `clean verify` dengan 118 tes lulus. Tes mencakup simpan, baca, dan filter setiap kategori, pemisahan Barang umum dari kategori rinci, serta upgrade V1–V8. Tes awal menemukan parameter SQL tanpa tipe saat filter kategori kosong. Query yang memakai perbandingan dengan discriminator bertipe lulus saat seluruh suite diulang.
+- Commit `6600305` berhasil diterapkan oleh Vercel dan Railway. Chrome memeriksa delapan tautan kategori pada domain produksi dan setiap API filter merespons HTTP 200 dengan kategori yang sesuai. Form pada empat lebar diperiksa menggunakan fixture sesi browser tanpa menerbitkan laporan. Bukti lokal di `.local/kategori-live.json`. Server Vite dan PostgreSQL pengujian dihentikan.
 
 ### 15 Desember 2026 — Perapian pencarian dan pilihan jenis laporan
 
