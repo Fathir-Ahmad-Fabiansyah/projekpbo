@@ -124,6 +124,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - Pengguna meminta tulisan foundly di samping logo dihilangkan agar hanya tersisa logo. Menghapus wordmark Foundly dan label UPNVJ pada identitas navbar, footer dan halaman akun; gambar F yang sudah disetujui tetap digunakan.
 - Tautan logo mempertahankan nama aksesibel untuk pembaca layar, termasuk penambahan aria-label pada footer setelah teks visual dihapus. Perubahan terbatas pada tampilan merek.
 - Pemeriksaan format dua file React dan build Vite lulus. Dua tes browser responsif yang sudah tersedia lulus: tujuh halaman × lima lebar (320–1440 px), menu/keyboard dan sepuluh kombinasi form akun anonim. Tidak mengulang tes backend karena perubahan hanya menghapus teks merek. Berikutnya kirim source dan verifikasi hasil live.
+- Source `901a2bacbbc547b78945b7af6de017f38050c0d0` dipush ke origin/main dan Vercel foundlyupnvj melaporkan sukses. Chrome read-only di www memverifikasi enam kombinasi beranda/login/daftar × 320/1440 px: semua tautan brand hanya berisi satu logo termuat, teks visual kosong, nama aksesibel tersedia, tanpa overflow/page error. Screenshot header desktop ditinjau langsung; bukti lokal `.local/logo-only-live.json`. Preview lokal dihentikan. GitHub Actions run 15 masih berjalan ketika pemeriksaan ini dicatat; tidak mengklaim hasilnya sudah selesai. Catatan penutup ini tidak mengubah source yang diuji.
 
 ### 15 Desember 2026 — Audit web, logo dan foto temuan
 
