@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api/index.js";
+import { PhotoPicker, ReportPhoto } from "../ReportPhoto.jsx";
 import {
   useLoad,
   useAuth,
@@ -31,6 +32,54 @@ export function ManageReportPage({ id }) {
         )}
       </LoadState>
     </>
+  );
+}
+
+function ManagePhoto({ report, onChange }) {
+  const [photo, setPhoto] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const { setFlash } = useAuth();
+  async function save(remove = false) {
+    setBusy(true);
+    setError(null);
+    try {
+      const body = new FormData();
+      if (photo) body.append("foto", photo);
+      await api.request(`/api/penemu/laporan/${report.id}/foto`, {
+        method: remove ? "DELETE" : "PUT",
+        ...(remove ? {} : { body }),
+      });
+      setPhoto(null);
+      setFlash(remove ? "Foto barang dihapus." : "Foto barang disimpan.");
+      onChange();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel photo-management" aria-label="Kelola foto barang">
+      <h2>Foto barang</h2>
+      <ReportPhoto item={report} />
+      <PhotoPicker value={photo} onChange={setPhoto} disabled={busy} />
+      <Notice error={error} />
+      <div className="form-actions">
+        <button disabled={!photo || busy} onClick={() => save()}>
+          {busy ? "Menyimpan…" : "Simpan foto"}
+        </button>
+        {report.fotoUrl && (
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => save(true)}
+          >
+            Hapus foto
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -114,6 +163,13 @@ function ManageReport({ report, version, onChange }) {
         </p>
       )}
       <Notice error={error} />
+      {found && (
+        <ManagePhoto
+          key={report.fotoUrl || "empty"}
+          report={report}
+          onChange={onChange}
+        />
+      )}
       {found && (
         <section aria-label="Klaim masuk">
           <h2>Klaim masuk</h2>

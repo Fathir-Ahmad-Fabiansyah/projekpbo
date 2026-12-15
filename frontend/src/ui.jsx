@@ -416,6 +416,17 @@ export function useCollection(path, version = 0) {
 }
 
 export function ItemVisual({ item, compact = false }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [item.fotoUrl]);
+  if (item.fotoUrl && !failed)
+    return (
+      <img
+        className={`item-visual report-photo ${compact ? "compact" : ""}`}
+        src={item.fotoUrl}
+        alt={`Foto ${item.namaBarang}`}
+        onError={() => setFailed(true)}
+      />
+    );
   return (
     <div
       className={`item-visual ${compact ? "compact" : ""}`}

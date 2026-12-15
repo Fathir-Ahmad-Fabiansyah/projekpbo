@@ -162,6 +162,13 @@ function Shell() {
         <header className="site-header">
           <div className="header-inner">
             <a className="brand" href="#/" aria-label="Foundly, beranda">
+              <img
+                className="brand-mark"
+                src="/foundly-mark.svg"
+                alt=""
+                width="28"
+                height="40"
+              />
               <strong>Foundly</strong>
               <span>UPNVJ</span>
             </a>
@@ -266,6 +273,13 @@ function Shell() {
           <div className="footer-inner">
             <div className="footer-about">
               <a className="brand" href="#/">
+                <img
+                  className="brand-mark"
+                  src="/foundly-mark.svg"
+                  alt=""
+                  width="28"
+                  height="40"
+                />
                 <strong>Foundly</strong>
                 <span>UPNVJ</span>
               </a>

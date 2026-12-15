@@ -1,5 +1,28 @@
 # Verifikasi aktual Foundly
 
+## Audit web dan foto temuan — 15 Desember 2026
+
+- 112 tes backend penuh lulus pada Java 21/PostgreSQL 18, termasuk upgrade V1–V7;
+  enam tes foto final lulus setelah penambahan orientasi EXIF, orphan removal dan
+  pembacaan foto atomik. Total 113 skenario backend unik terverifikasi di kedua
+  putaran, bukan klaim satu run 113 tes. Semua tanpa failure/error/skipped.
+- Delapan tes API client, format frontend dengan end-of-line auto dan build Vite
+  lulus. JAR final berhasil dikemas setelah server audit Windows dihentikan agar
+  tidak mengunci file. Dua tes upload/pratinjau browser final lulus sesudah koreksi
+  pembatalan file null; hash foto identik setelah restart backend.
+- Seluruh 30 skenario browser terverifikasi: 29 lulus awal, satu tes lintas hostname
+  lulus saat runner memakai localhost sebagai origin awal yang berbeda dari
+  127.0.0.1. Ada 14 skenario backend/database nyata dan 16 API/provider mock.
+  Tidak melonggarkan CORS/session/CSRF untuk memperbaiki konfigurasi runner.
+- Audit publik live: 25 kombinasi halaman/lebar 320–1440 px tanpa page error atau
+  overflow; iframe Google resmi tampil, Google enabled:true. API privat anonim
+  401, preflight PUT www 200 dan origin luar 403. Tidak login pribadi/mutasi cloud.
+
+Perintah dan batas fitur ada di [foto temuan](../foto-temuan.md); cakupan audit,
+temuan, kegagalan awal dan hasil pengiriman ada di
+[laporan audit](../audit-15-desember-2026.md). Bukti lokal `.local/audit-*`
+diabaikan Git; tidak mengirim fixture, kredensial, atau foto pengguna ke repo.
+
 ## Klaim langsung ke penemu dan kontak privat — 13 Desember 2026
 
 **107 tes Java lulus, 0 failure/error/skipped**, JDK 21/PostgreSQL 18.7 pada loopback 15441 dan database baru

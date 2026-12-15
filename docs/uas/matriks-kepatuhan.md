@@ -1,5 +1,12 @@
 # Matriks kepatuhan UAS Foundly
 
+Pembaruan 15 Desember 2026: foto publik opsional laporan temuan tersedia pada V7,
+terpisah dari bukti klaim yang tetap teks privat. Upload lampiran bukti klaim
+masih roadmap. Java 21 dan kontrak domain PBO dipertahankan; lihat
+[audit](../audit-15-desember-2026.md) dan [foto temuan](../foto-temuan.md).
+Pernyataan upload/deployment masih rencana pada bukti November di bawah adalah
+catatan historis, bukan keadaan source saat ini.
+
 Pembaruan 3 Desember 2026: database aktif PostgreSQL 18.7, Java tetap 21. Seluruh
 57 skenario backend lama dipertahankan dan ditambah satu tes constraint PostgreSQL:
 **58 lulus, 0 gagal/error/skip** (16 domain, 26 HTTP, 15 alur, 1 upgrade). Empat tes

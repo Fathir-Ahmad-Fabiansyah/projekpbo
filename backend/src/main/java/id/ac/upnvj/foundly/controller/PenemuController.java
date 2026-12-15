@@ -15,9 +15,21 @@ import org.springframework.web.bind.annotation.*;
 public class PenemuController {
     private final PenemuService service;
     private final KlaimService klaimService;
-    public PenemuController(PenemuService service, KlaimService klaimService) {
+    private final FotoLaporanService fotoService;
+    public PenemuController(PenemuService service, KlaimService klaimService, FotoLaporanService fotoService) {
         this.service = service;
         this.klaimService = klaimService;
+        this.fotoService = fotoService;
+    }
+
+    @PutMapping(value = "/laporan/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public LaporanResponse foto(@AuthenticationPrincipal FoundlyUserPrincipal aktor, @PathVariable @Positive Long id,
+            @RequestPart("foto") org.springframework.web.multipart.MultipartFile foto) {
+        return fotoService.ubah(id, aktor.id(), foto);
+    }
+    @DeleteMapping("/laporan/{id}/foto")
+    public LaporanResponse hapusFoto(@AuthenticationPrincipal FoundlyUserPrincipal aktor, @PathVariable @Positive Long id) {
+        return fotoService.ubah(id, aktor.id(), null);
     }
 
     @GetMapping("/laporan/{id}")

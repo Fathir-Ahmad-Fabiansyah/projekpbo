@@ -1,9 +1,17 @@
 # Class diagram implementasi Foundly
 
-Diagram ini menggambarkan **kode yang sudah ditulis**, bukan seluruh tabel rencana produk. Terdapat sepuluh class domain, termasuk abstract class, tiga subclass dengan state warisan dan class nilai KontakPemilik. Controller, service, DTO, repository, dan enum tidak ditambahkan ke hitungan domain.
+Diagram ini menggambarkan **kode yang sudah ditulis**, bukan seluruh tabel rencana produk. Terdapat sebelas class domain, termasuk abstract class, tiga subclass dengan state warisan, class nilai KontakPemilik dan FotoLaporan (V7). Controller, service, DTO, repository, dan enum tidak ditambahkan ke hitungan domain.
 
 ```mermaid
 classDiagram
+    class FotoLaporan {
+        -Long id
+        -byte[] data
+        +FotoLaporan(data)
+        +getId() Long
+        +getData() byte[]
+    }
+    Laporan "1" *-- "0..1" FotoLaporan : foto publik
     class Barang {
         <<abstract>>
         -Long id
@@ -55,6 +63,8 @@ classDiagram
         -long version
         -KontakPemilik kontak
         -LocalDateTime dihapusAt
+        -FotoLaporan foto
+        +ubahFoto(foto)
         +terimaPenitipan(petugas, lokasi)
         +pastikanDapatDiklaim(pengaju)
         +pastikanKehilanganPendukung(pengaju)

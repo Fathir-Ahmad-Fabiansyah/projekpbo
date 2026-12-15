@@ -1256,3 +1256,46 @@ textarea {
 .finder-claim h4 {
   margin: 1rem 0 0.5rem;
 }
+:root .brand-mark {
+  width: 28px;
+  height: 40px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.report-photo {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  object-fit: contain;
+  background: #eeeee6;
+  border-radius: 8px;
+}
+.report-card .card-photo {
+  height: 170px;
+  margin: 12px 0;
+  object-fit: cover;
+}
+.photo-picker {
+  min-width: 0;
+  margin-top: 20px;
+}
+.photo-picker input[type="file"] {
+  max-width: 100%;
+  width: 100%;
+  padding: 10px;
+}
+.photo-preview img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  background: #eeeee6;
+}
+.photo-preview p {
+  overflow-wrap: anywhere;
+}
+.photo-management {
+  margin: 22px 0;
+}
+.photo-management > .report-photo {
+  max-height: 280px;
+}

@@ -47,6 +47,16 @@ public class Laporan {
     @Embedded
     private KontakPemilik kontak;
     private LocalDateTime dihapusAt;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "foto_id", unique = true)
+    private FotoLaporan foto;
+
+    public FotoLaporan getFoto() { return foto; }
+    public void ubahFoto(FotoLaporan foto) {
+        if (jenis != JenisLaporan.PENEMUAN || dihapusAt != null)
+            throw new KonflikProsesException("Foto hanya untuk laporan temuan yang belum dihapus.");
+        this.foto = foto;
+    }
 
     protected Laporan() { }
 

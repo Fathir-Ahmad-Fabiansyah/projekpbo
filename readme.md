@@ -6,6 +6,11 @@ database PostgreSQL 18, dan frontend React + CSS yang terhubung ke API Java.
 
 ## Tahap saat ini
 
+Audit 15 Desember 2026 menambahkan satu foto publik opsional per laporan temuan,
+logo F sesuai referensi pengguna, serta koreksi label kehilangan dan pencarian
+literal. Foto dapat ditambah/diganti/dihapus oleh pemilik melalui Laporan saya.
+Lihat [panduan foto](docs/foto-temuan.md) dan [cakupan audit](docs/audit-15-desember-2026.md).
+
 Alur penemu tersedia pada perubahan 13 Desember 2026: klaim dengan ciri spesifik,
 WhatsApp wajib/Instagram opsional, pemeriksaan dan keputusan oleh penemu, serta
 konfirmasi pengembalian dan hapus laporan dari daftar publik tanpa menghapus riwayat
@@ -32,17 +37,17 @@ PBO tetap dipertahankan; hasil pengujian terbaru dicatat di dokumen verifikasi.
 Alur inti UAS sudah tersedia: registrasi/login/logout session cookie, laporan dan
 pencarian, penerimaan penitipan oleh petugas, klaim berbukti teks, pemeriksaan,
 persetujuan/penolakan, serta penyerahan dan riwayat. React memanggil backend Java;
-data disimpan pada PostgreSQL melalui JPA dan Flyway V1–V6. Ciri privat, bukti klaim,
+data disimpan pada PostgreSQL melalui JPA dan Flyway V1–V7. Ciri privat, bukti klaim,
 dan identitas pelapor tidak masuk response publik. Backend dan PostgreSQL kini
 Online di Railway; health API publik sudah menghasilkan UP. Web Vercel dan
-pengujian alur cloud masih dikerjakan.
+alur privat cloud dengan akun pengguna masih memerlukan konfirmasi pemilik.
 
 `TARGET_GUI = WEB_FINAL`: pengguna menyampaikan dosen mengizinkan web sebagai
 penyesuaian naskah desktop. Tidak ada bukti izin tertulis yang dibuat-buat. Java 21
-dipertahankan. Lampiran/upload, saran kecocokan, filter waktu dan update umum laporan
-tetap rencana produk. Frontend disesuaikan dengan [desain Figma pengguna](https://www.figma.com/design/rbIK49XQSjpxrnYq10XION/Untitled?node-id=9-176)
+dipertahankan. Lampiran bukti klaim, saran kecocokan, filter waktu dan update umum
+laporan tetap rencana produk. Frontend disesuaikan dengan [desain Figma pengguna](https://www.figma.com/design/rbIK49XQSjpxrnYq10XION/Untitled?node-id=9-176)
 pada 27 November 2026: beranda, katalog, formulir laporan/klaim, ruang pengguna,
-dan portal petugas. Statistik berasal dari API; foto laporan belum tersedia.
+dan portal petugas. Statistik dan foto barang berasal dari API, tanpa data contoh produksi.
 Lihat [bukti desktop](docs/uas/bukti/figma/07-beranda-desktop.png),
 [bukti mobile](docs/uas/bukti/figma/08-beranda-mobile.png), dan
 [verifikasi frontend](docs/uas/verifikasi.md).
@@ -51,7 +56,7 @@ Lihat [bukti desktop](docs/uas/bukti/figma/07-beranda-desktop.png),
 atau demo Windows terisolasi tanpa Docker. `.env` lama tidak diubah; MariaDB XAMPP
 bukan database verifikasi V3. Materi UAS:
 
-- [Integrasi GitHub → Railway/Render + Vercel](docs/uas/deploy-render-vercel.md): backend Railway Online; konfigurasi Vercel tersedia, web belum dipublikasikan. Tampilan memakai React yang sudah ada.
+- [Integrasi GitHub → Railway/Render + Vercel](docs/uas/deploy-render-vercel.md): situs aktif di https://www.foundlyupnvj.site/ dengan backend Railway. Tampilan memakai React yang sudah ada.
 
 - [Matriks rubrik dan bukti](docs/uas/matriks-kepatuhan.md)
 - [Laporan UAS](docs/uas/laporan-uas.md) dan [class diagram implementasi](docs/uas/class-diagram.md)

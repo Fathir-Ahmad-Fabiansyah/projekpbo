@@ -1,0 +1,81 @@
+import React, { useEffect, useState } from "react";
+import { Field } from "./ui.jsx";
+
+export function ReportPhoto({ item, className = "" }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [item.fotoUrl]);
+  if (!item.fotoUrl || failed) return null;
+  return (
+    <img
+      className={`report-photo ${className}`}
+      src={item.fotoUrl}
+      alt={`Foto ${item.namaBarang}`}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+export function PhotoPicker({ value, onChange, disabled = false }) {
+  const [preview, setPreview] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!value) {
+      setPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(value);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [value]);
+  return (
+    <div className="photo-picker">
+      <Field
+        label="Foto barang (opsional)"
+        help="Satu JPEG/PNG, maksimal 2 MiB dan 12 megapiksel. Foto tampil publik: tutupi nomor identitas, nomor seri, dan ciri rahasia."
+      >
+        <input
+          type="file"
+          accept="image/jpeg,image/png"
+          disabled={disabled}
+          onChange={(event) => {
+            const file = event.target.files[0];
+            event.target.value = "";
+            if (!file) return;
+            if (!["image/jpeg", "image/png"].includes(file.type)) {
+              onChange(null);
+              setError("Pilih foto JPEG atau PNG.");
+              return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+              onChange(null);
+              setError("Foto maksimal 2 MiB.");
+              return;
+            }
+            setError("");
+            onChange(file);
+          }}
+        />
+      </Field>
+      {error && (
+        <p role="alert" className="notice error">
+          {error}
+        </p>
+      )}
+      {value && preview && (
+        <div className="photo-preview">
+          <img src={preview} alt="Pratinjau foto barang" />
+          <p>{value.name}</p>
+          <button
+            type="button"
+            className="secondary"
+            disabled={disabled}
+            onClick={() => onChange(null)}
+          >
+            Batalkan pilihan foto
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

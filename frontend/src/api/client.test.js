@@ -7,6 +7,26 @@ const response = (status, data) =>
     headers: { "Content-Type": "application/json" },
   });
 
+test("foto multipart mempertahankan boundary browser, cookie dan CSRF", async () => {
+  const calls = [];
+  const client = createApiClient({
+    baseUrl: "",
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      return url.endsWith("/csrf")
+        ? response(200, { headerName: "X-CSRF-TOKEN", token: "foto-uji" })
+        : response(201, { id: 1 });
+    },
+  });
+  const body = new FormData();
+  body.append("foto", new Blob(["foto-uji"], { type: "image/png" }), "tas.png");
+  await client.request("/api/laporan", { method: "POST", body });
+  assert.equal(calls[1].options.body, body);
+  assert.equal(calls[1].options.headers["Content-Type"], undefined);
+  assert.equal(calls[1].options.headers["X-CSRF-TOKEN"], "foto-uji");
+  assert.equal(calls[1].options.credentials, "include");
+});
+
 test("mutasi mengambil CSRF dan mengirim cookie tanpa menyimpan kredensial", async () => {
   const calls = [];
   const client = createApiClient({

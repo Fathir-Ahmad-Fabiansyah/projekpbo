@@ -27,7 +27,9 @@ export function createApiClient({
   async function request(path, { method = "GET", body, signal } = {}) {
     try {
       const headers = { Accept: "application/json" };
-      if (body !== undefined) headers["Content-Type"] = "application/json";
+      const multipart = body instanceof FormData;
+      if (body !== undefined && !multipart)
+        headers["Content-Type"] = "application/json";
       if (!["GET", "HEAD"].includes(method)) {
         if (!csrf)
           csrf = await decode(
@@ -43,7 +45,9 @@ export function createApiClient({
         credentials: "include",
         headers,
         signal,
-        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        ...(body !== undefined
+          ? { body: multipart ? body : JSON.stringify(body) }
+          : {}),
       });
       if (
         response.status === 401 &&

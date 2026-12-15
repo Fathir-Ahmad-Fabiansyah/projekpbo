@@ -1,6 +1,6 @@
 # proyekOOPSMT3 — Foundly
 
-Catatan keputusan proyek, diperbarui 13 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
+Catatan keputusan proyek, diperbarui 15 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
 
 ## Konteks dan tujuan
 
@@ -43,7 +43,7 @@ Instruksi konteks awal pengguna: pekerjaan berada dalam proyek yang lebih luas b
 
 Peran target: `PENGGUNA` dan `PETUGAS`; petugas menangani fungsi administrasi versi awal. ERD target, relasi, privasi, dan aturan status difinalisasi di `docs/erd.md`. Mekanisme autentikasi sudah diputuskan dan diterapkan. Penyimpanan file fisik, daftar lokasi terkontrol, serta unit penitipan belum diputuskan.
 
-Pisahkan informasi publik dari ciri/bukti privat untuk verifikasi. Jangan menampilkan bukti sensitif pada API daftar laporan publik. Saran kecocokan atau kecocokan satu ciri tidak boleh otomatis menetapkan kepemilikan.
+Pisahkan informasi publik dari ciri/bukti privat untuk verifikasi. Jangan menampilkan bukti sensitif pada API daftar laporan publik. Saran kecocokan atau kecocokan satu ciri tidak boleh otomatis menetapkan kepemilikan. Foto publik temuan memakai penyimpanan PostgreSQL V7 sejak pekerjaan 15 Desember 2026; lampiran bukti klaim tetap belum dibuat.
 
 ## Kebutuhan PBO
 
@@ -91,7 +91,7 @@ Setiap konsep perlu dapat dipetakan ke file, method, dan skenario demonstrasi. H
 
 SQL/data MySQL lama dipertahankan. Database aktif sejak 3 Desember adalah PostgreSQL 18 dengan migrasi V1/V2/V3 terpisah; data MySQL belum diimpor. Alur inti UAS tetap mencakup penitipan, klaim berbukti teks, pemeriksaan/keputusan, pembatalan, penyerahan atomik dan riwayat. Java 21, domain PBO, kontrak API serta React + CSS dipertahankan. Pengujian PostgreSQL lulus 58 backend, 4 API client dan 7 browser. Panduan aktif ada di `docs/uas/` dan README; dokumen tahap 1/2 adalah sejarah tahapan.
 
-Berikutnya yang belum selesai: nama/NIM dan kontribusi aktual anggota, finalisasi laporan/slide kelompok, rekaman presentasi seluruh anggota dan pengumpulan LeADS. Rencana produk upload/lampiran, saran komunitas/strategi pencocokan, filter waktu, update umum laporan, daftar lokasi resmi, dan unit penitipan resmi tetap belum diimplementasikan. Backend/database Railway sudah ditampilkan Online pada screenshot pengguna; integrasi web Vercel dan pengujian alur cloud belum selesai. Nomor migrasi lanjutan mengikuti nomor terakhir yang tersedia saat pekerjaan dimulai, bukan memaksakan urutan V4–V6 rencana lama.
+Berikutnya yang belum selesai: nama/NIM dan kontribusi aktual anggota, finalisasi laporan/slide kelompok, rekaman presentasi seluruh anggota dan pengumpulan LeADS. Lampiran bukti klaim, saran komunitas/strategi pencocokan, filter waktu, update umum laporan, daftar lokasi resmi, dan unit penitipan resmi tetap belum diimplementasikan. Foto publik temuan ditambahkan pada V7 (15 Desember). Backend/database Railway dan web Vercel aktif; domain kanonis https://www.foundlyupnvj.site/ diperiksa read-only, sedangkan alur dengan akun produksi pengguna belum diuji agen. Nomor migrasi lanjutan mengikuti nomor terakhir yang tersedia saat pekerjaan dimulai, bukan memaksakan urutan V4–V6 rencana lama.
 
 ## Cara kerja yang diminta pengguna
 
@@ -118,6 +118,23 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - ERD target sudah dibuat di `docs/erd.md`. Diagram class konseptual masih berada di percakapan dan belum memiliki file final tersendiri.
 
 ## Riwayat perubahan
+
+### 15 Desember 2026 — Audit web, logo dan foto temuan
+
+- Permintaan pengguna mencakup audit foundlyupnvj.site, penggantian logo sesuai gambar kiriman, perbaikan bug dan pengecekan upload foto. Pembacaan source membuktikan foto barang belum ada; foto profil Google merupakan fitur berbeda.
+- Audit publik Chrome awal: 16 kombinasi delapan route pada 390/1440 px tanpa overflow atau page error, health dan daftar laporan HTTP 200, domain tanpa www mengarah ke www. Route privat hanya diperiksa gerbang anonim; belum membuktikan alur setelah login. Bukti lokal `.local/audit-live.json` tidak berisi kontak privat.
+- Menambahkan satu foto opsional pada laporan PENEMUAN melalui multipart, penyimpanan JPEG terkompresi di PostgreSQL V7, penggantian/penghapusan khusus pemilik aktif dan pembacaan publik yang menolak laporan diarsipkan. JSON tanpa foto dipertahankan. Java 21, autentikasi/CSRF/CORS dan migrasi V1–V6 tidak diubah. Daftar hanya memuat URL/referensi lazy; GET foto menggunakan satu SELECT agar penggantian/arsip bersamaan tidak membaca referensi lama yang sudah dihapus.
+- Logo geometris F dari referensi pengguna digambar ulang sebagai SVG kecil untuk navbar, halaman akun, footer dan favicon; bukan salinan raster asli. Label KEHILANGAN diperbaiki dari “Dicari pemilik” menjadi “Hilang”, keterangan form/metadata disesuaikan dengan pemeriksaan bukti oleh penemu. Pencarian kata kunci diubah menjadi substring literal agar `%`/`_` tidak berarti wildcard.
+- Batas input JPEG/PNG 2 MiB, 6000 piksel/sisi dan 12 MP; output JPEG maksimal 1280 piksel/sisi dan 1 MiB. Metadata/nama file dibuang, orientasi EXIF JPEG diterapkan terlebih dahulu. Tidak memakai bucket/API key baru atau penyimpanan filesystem hosting. Bukti klaim tetap teks privat. Foto publik perlu disensor pemilik sebelum dikirim; tidak membuat sensor otomatis.
+- Verifikasi: 112 tes backend penuh lulus, lalu enam tes foto final lulus termasuk EXIF, orphan removal dan SELECT publik (113 skenario unik terverifikasi); migrasi V1–V7 lulus. Delapan tes API client, format frontend end-of-line auto dan build Vite lulus. Seluruh 30 skenario browser terverifikasi (14 backend/DB nyata, 16 API/provider mock): 29 lulus putaran awal dan tes hostname lulus setelah runner memakai localhost sebagai origin awal yang berbeda dari 127.0.0.1. Tidak melonggarkan CORS/cookie. Dua tes foto diulang sesudah koreksi pratinjau dan lulus.
+- Uji ulang menemukan bug form kosong saat pilihan foto dibatalkan karena render membaca value.name sesudah file menjadi null; pratinjau kini memeriksa file dan URL bersama, regresi memastikan form tetap terlihat tanpa page error. Pengemasan JAR Windows sempat gagal akibat masih dibuka server audit; berhasil sesudah server audit dihentikan. Percobaan restart awal juga menghentikan aplikasi karena bootstrap akun diaktifkan lagi; helper uji kini mengaktifkan bootstrap hanya saat database belum memiliki tabel, tanpa mengubah bootstrap produksi. Hash SHA-256/byte foto fiktif identik sesudah restart backend final.
+- Audit live diperluas menjadi 25 kombinasi lima halaman publik × 320/390/768/1024/1440 px tanpa overflow/page error; iframe Google resmi tampil tanpa error GSI, enabled:true. API privat anonim 401, preflight PUT origin www 200 dan origin luar 403. Tidak melakukan consent pribadi/mutasi cloud. Log, fixture privat dan screenshot lokal tetap ignored di `.local/`. Panduan di `docs/foto-temuan.md`, laporan audit di `docs/audit-15-desember-2026.md`. Berikutnya pengemasan/kirim source, cek deployment dan UI live; belum dinyatakan fitur baru sudah live pada catatan ini.
+
+### 15 Desember 2026 — Pull perubahan terbaru dari GitHub
+
+- Atas permintaan pengguna, menjalankan `git pull --ff-only origin main` pada workspace asli setelah memastikan branch `main`, remote repository pengguna dan working tree bersih. Berhasil fast-forward dari `f184666` ke `f90b2814aa52230309e57f18bac105d731806b1b`, dua commit baru dan 39 file berubah, tanpa konflik atau merge commit.
+- Perubahan yang masuk mencakup pemeriksaan klaim oleh penemu, kontak privat, pengelolaan/arsip laporan, migrasi PostgreSQL V6 serta source tes dan dokumentasi terkait. Rincian implementasi/verifikasi pembuat perubahan dipertahankan pada catatan 13 Desember di bawah; tidak dinyatakan sebagai pengujian ulang pada pekerjaan pull ini.
+- Verifikasi sinkronisasi: HEAD sama dengan `origin/main` dan working tree bersih sebelum pencatatan ini. Tidak menjalankan aplikasi, suite tes, migrasi database atau deployment. Catatan sinkronisasi ini merupakan perubahan dokumentasi lokal; tidak membuat commit atau push tambahan.
 
 ### 13 Desember 2026 — Klaim diperiksa penemu dan kontak privat
 

@@ -15,13 +15,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class LaporanService {
     private final LaporanRepository repository;
     private final PenggunaRepository penggunaRepository;
-    public LaporanService(LaporanRepository repository, PenggunaRepository penggunaRepository) {
+    private final PengolahFoto pengolahFoto;
+    public LaporanService(LaporanRepository repository, PenggunaRepository penggunaRepository, PengolahFoto pengolahFoto) {
         this.repository = repository;
         this.penggunaRepository = penggunaRepository;
+        this.pengolahFoto = pengolahFoto;
     }
 
     @Transactional
     public LaporanResponse buat(BuatLaporanRequest request, Long penggunaId) {
+        return buat(request, penggunaId, null);
+    }
+    @Transactional
+    public LaporanResponse buat(BuatLaporanRequest request, Long penggunaId, org.springframework.web.multipart.MultipartFile foto) {
         Pengguna pelapor = penggunaRepository.findByIdAndAktifTrue(penggunaId)
                 .orElseThrow(AkunTidakAktifException::new);
         Barang barang = switch (request.kategori()) {
@@ -34,7 +40,8 @@ public class LaporanService {
         if (request.jenis() == JenisLaporan.KEHILANGAN) {
             laporan.tetapkanKontakKehilangan(new KontakPemilik(request.nomorWhatsapp(), request.instagram()));
         }
-        return LaporanResponse.dari(repository.save(laporan));
+        if (foto != null) laporan.ubahFoto(pengolahFoto.proses(foto));
+        return LaporanResponse.dari(repository.saveAndFlush(laporan));
     }
     public LaporanResponse detail(Long id) {
         return LaporanResponse.dari(repository.findById(id).filter(laporan -> !laporan.isDihapus())

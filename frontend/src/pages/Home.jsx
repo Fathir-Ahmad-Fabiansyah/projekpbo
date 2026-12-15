@@ -118,7 +118,7 @@ export function HomePage() {
           values={[
             ["", "Semua laporan"],
             ["PENEMUAN", "Ditemukan"],
-            ["KEHILANGAN", "Dicari pemilik"],
+            ["KEHILANGAN", "Hilang"],
           ]}
           selected={kind}
           onSelect={setKind}

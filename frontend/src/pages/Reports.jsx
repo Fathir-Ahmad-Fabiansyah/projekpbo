@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api/index.js";
 import { GoogleSignIn } from "../GoogleSignIn.jsx";
+import { PhotoPicker, ReportPhoto } from "../ReportPhoto.jsx";
 import {
   useAuth,
   useLoad,
@@ -103,6 +104,13 @@ export function AuthPage({ register }) {
           href="#/"
           aria-label="Foundly, beranda"
         >
+          <img
+            className="brand-mark"
+            src="/foundly-mark.svg"
+            alt=""
+            width="28"
+            height="40"
+          />
           <strong>Foundly</strong>
           <span>UPNVJ</span>
         </a>
@@ -408,10 +416,11 @@ export function ReportCard({ item }) {
         <span
           className={`report-kind ${item.jenis === "KEHILANGAN" ? "lost" : ""}`}
         >
-          {item.jenis === "PENEMUAN" ? "Ditemukan" : "Dicari pemilik"}
+          {item.jenis === "PENEMUAN" ? "Ditemukan" : "Hilang"}
         </span>
         <ItemIcon category={item.kategori} />
       </div>
+      <ReportPhoto item={item} className="card-photo" />
       <p className="report-category">{labels[item.kategori]}</p>
       <h3>{item.namaBarang}</h3>
       <p className="excerpt">{item.deskripsiPublik}</p>
@@ -461,13 +470,23 @@ export function NewReportPage() {
     preset === "KEHILANGAN" ? "KEHILANGAN" : "PENEMUAN",
   );
   const [category, setCategory] = useState("ELEKTRONIK");
+  const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
     setError(null);
-    const body = Object.fromEntries(new FormData(event.currentTarget));
+    let body = Object.fromEntries(new FormData(event.currentTarget));
+    if (photo && kind === "PENEMUAN") {
+      const multipart = new FormData();
+      multipart.append(
+        "laporan",
+        new Blob([JSON.stringify(body)], { type: "application/json" }),
+      );
+      multipart.append("foto", photo);
+      body = multipart;
+    }
     try {
       const data = await api.request("/api/laporan", { method: "POST", body });
       setFlash(
@@ -517,7 +536,10 @@ export function NewReportPage() {
                 name="jenis"
                 value={value}
                 checked={kind === value}
-                onChange={() => setKind(value)}
+                onChange={() => {
+                  setKind(value);
+                  setPhoto(null);
+                }}
               />
               <span>
                 <strong>{title}</strong>
@@ -625,11 +647,14 @@ export function NewReportPage() {
               placeholder="Ceritakan kondisi dan lokasi kejadian tanpa membuka ciri rahasia…"
             />
           </Field>
+          {kind === "PENEMUAN" && (
+            <PhotoPicker value={photo} onChange={setPhoto} disabled={busy} />
+          )}
         </FormSection>
         <FormSection
           number="3"
           title="Ciri Khusus & Kunci Rahasia"
-          text="Disimpan secara privat untuk pemeriksaan petugas."
+          text="Disimpan secara privat untuk verifikasi; tidak tampil di katalog."
           privateSection
         >
           <p className="privacy-note">

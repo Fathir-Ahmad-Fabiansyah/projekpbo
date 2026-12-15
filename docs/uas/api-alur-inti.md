@@ -16,6 +16,9 @@ Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/
 | GET `/api/laporan` | Publik | Filter jenis/kategori/kataKunci/kampus/area dan page/size |
 | GET `/api/laporan/{id}` | Publik | Data publik dan panduan subclass |
 | POST `/api/laporan` | Login | Membuat laporan dan barang dengan status awal domain |
+| POST `/api/laporan` multipart | Login + CSRF | Part JSON `laporan` + part JPEG/PNG `foto`, khusus temuan, atomik |
+| GET `/api/laporan/{id}/foto` | Publik | Foto JPEG normalisasi, no-store; 404 bila kosong/diarsipkan |
+| PUT/DELETE `/api/penemu/laporan/{id}/foto` | Pemilik temuan aktif + CSRF | Tambah/ganti multipart `foto`, atau hapus foto saja |
 | GET `/api/akun/laporan` | Login | Hanya laporan milik sendiri |
 | GET `/api/penemu/laporan/{id}` | Pemilik laporan | Laporan sendiri untuk halaman kelola |
 | GET `/api/penemu/laporan/{id}/klaim` | Penemu laporan terkait | Bukti dan kontak klaim privat, no-store |

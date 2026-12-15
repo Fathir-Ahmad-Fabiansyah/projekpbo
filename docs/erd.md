@@ -1,5 +1,13 @@
 # ERD target Foundly
 
+## Foto publik temuan — 15 Desember 2026
+
+V7 menambahkan `foto_laporan(id, data bytea)` dan `laporan.foto_id` nullable,
+unik/FK, dengan CHECK foto hanya untuk PENEMUAN. Satu foto publik JPEG yang
+dinormalisasi per temuan; bukti klaim tetap teks privat. Ini implementasi khusus
+foto, bukan seluruh rancangan multi-lampiran di diagram target lama. Referensi
+foto dimuat lazy; byte hanya dibaca endpoint foto. Lihat [panduan foto](foto-temuan.md).
+
 ## Pembaruan alur penemu — 13 Desember 2026
 
 Skema aktif sudah mencakup V1–V6

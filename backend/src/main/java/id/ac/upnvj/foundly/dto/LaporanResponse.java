@@ -7,12 +7,13 @@ import java.time.LocalDateTime;
 public record LaporanResponse(Long id, JenisLaporan jenis, StatusLaporan status,
         KategoriBarang kategori, String namaBarang, String deskripsiPublik,
         String kampus, String area, String detailLokasi, LocalDateTime waktuKejadian,
-        String panduanBuktiKlaim) {
+        String panduanBuktiKlaim, String fotoUrl) {
     public static LaporanResponse dari(Laporan laporan) {
         Barang barang = laporan.getBarang();
         return new LaporanResponse(laporan.getId(), laporan.getJenis(), laporan.getStatus(),
                 barang.getKategori(), barang.getNama(), barang.getDeskripsiPublik(),
                 laporan.getKampus(), laporan.getArea(), laporan.getDetailLokasi(),
-                laporan.getWaktuKejadian(), barang.getPanduanBuktiKlaim());
+                laporan.getWaktuKejadian(), barang.getPanduanBuktiKlaim(),
+                laporan.getFoto() == null ? null : "/api/laporan/" + laporan.getId() + "/foto?v=" + laporan.getFoto().getId());
     }
 }
