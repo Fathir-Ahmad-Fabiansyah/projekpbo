@@ -124,6 +124,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - Pengguna mengoreksi maksud permintaan sebelumnya: logo menggantikan huruf F dan disambung teks “oundly”, bukan meniadakan seluruh tulisan. Navbar, footer dan halaman akun kini memakai susunan logo + oundly; label UPNVJ tetap tidak ditambahkan.
 - Jarak logo/teks dirapatkan menjadi 3 px pada desktop dan mobile agar terbaca sebagai satu nama Foundly. Nama aksesibel tautan tetap menyebut Foundly secara utuh.
 - Format tiga file frontend dan build Vite lulus. Dua tes browser yang sudah tersedia lulus, mencakup tujuh halaman × lima lebar 320–1440 px, menu/keyboard dan sepuluh kombinasi form akun anonim. Screenshot mobile ditinjau langsung: logo diikuti oundly. Berikutnya pengiriman source dan verifikasi live; tes backend tidak diulang untuk koreksi tampilan ini.
+- Source `bb0fef0576a35000acfd42d7474d4234ce5a93be` dipush ke origin/main; status Vercel foundlyupnvj dan Railway sukses. Verifikasi Chrome read-only di www lulus enam kombinasi beranda/login/daftar × 320/1440 px: setiap tautan merek memuat logo + teks tepat “oundly”, jarak 3 px, nama aksesibel Foundly utuh dan gambar termuat, tanpa overflow/page error. Screenshot header desktop live ditinjau langsung; bukti ignored di `.local/wordmark-live.json`. Preview lokal dihentikan. Catatan penutup tidak mengubah source yang diuji.
 
 ### 15 Desember 2026 — Identitas merek hanya logo
 
