@@ -80,9 +80,7 @@ test("foto temuan dari form tersimpan, tampil publik, dapat diganti dan dihapus 
   await page.reload();
   await expect(photo).toBeVisible();
   await expect(photo).toHaveAttribute("src", initial);
-  await page
-    .getByRole("link", { name: "Lihat klaim masuk", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Kelola laporan", exact: true }).click();
   await page
     .getByLabel("Foto barang (opsional)")
     .setInputFiles(await file(page));

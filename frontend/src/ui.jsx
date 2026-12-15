@@ -244,7 +244,7 @@ export const labels = {
   ),
   AKTIF: "Masih dicari",
   MENUNGGU_PENITIPAN: "Menunggu penitipan",
-  TERSEDIA: "Tersedia klaim",
+  TERSEDIA: "Tersedia",
   MENUNGGU_PENYERAHAN: "Menunggu penyerahan",
   SELESAI: "Selesai",
   DIBATALKAN: "Dibatalkan",
@@ -473,28 +473,19 @@ export function useCollection(path, version = 0) {
     : { data: null, error: null, loading: !!path };
 }
 
-export function ItemVisual({ item, compact = false }) {
+export function ItemVisual({ item }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [item.fotoUrl]);
   if (item.fotoUrl && !failed)
     return (
       <img
-        className={`item-visual report-photo ${compact ? "compact" : ""}`}
+        className="item-visual report-photo"
         src={item.fotoUrl}
         alt={`Foto ${item.namaBarang}`}
         onError={() => setFailed(true)}
       />
     );
-  return (
-    <div
-      className={`item-visual ${compact ? "compact" : ""}`}
-      aria-label={`Ilustrasi kategori ${labels[item.kategori]}`}
-    >
-      <ItemIcon category={item.kategori} />
-      <span>{labels[item.kategori]}</span>
-      <small>Foto barang belum tersedia</small>
-    </div>
-  );
+  return <p className="item-photo-empty">Belum ada foto</p>;
 }
 
 export function Metrics({ items }) {

@@ -119,6 +119,12 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 15 Desember 2026 — Detail barang dan permintaan barang yang lebih ringkas
+
+- Menghapus tautan Baca cara klaim barang, penjelasan berulang, dan blok panduan dari detail. Nama barang dan status tampil lebih dulu. Foto kosong ditampilkan dengan teks singkat. Bagian Barang serupa tampil saat ada hasil.
+- Memakai Arial, judul dengan huruf biasa, dan label singkat pada detail dan halaman permintaan. Mengganti Ajukan Klaim Kepemilikan dengan Ini barang saya serta tombol Kirim ke penemu pada formulir. Panduan umum Cara kerja tetap tersedia dari navigasi, dan permintaan tetap memakai alur verifikasi penemu.
+- Build, format, 8 tes klien API, dan 7 skenario browser lulus. Skenario mencakup pengiriman permintaan, keputusan dan penyerahan, berbagi tautan, dan foto barang pada backend lokal. Detail tanpa foto ditinjau pada 320, 390, 768, dan 1440 px. Nama barang tampil di atas foto dan tautan panduan di detail sudah hilang.
+
 ### 15 Desember 2026 — Aksi beranda langsung ke Login
 
 - Menegaskan dua aksi beranda dengan kartu terpisah, label aksi, panah yang terlihat di HP, serta umpan balik hover, fokus keyboard, dan tekan. Seluruh kartu menjadi tautan navigasi.

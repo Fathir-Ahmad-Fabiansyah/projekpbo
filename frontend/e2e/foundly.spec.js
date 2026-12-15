@@ -192,10 +192,14 @@ test("tautan navigasi, bagikan, FAQ, halaman hilang, dan tujuan masuk petugas", 
   expect(reports.data.data.length).toBeGreaterThan(0);
   const id = reports.data.data[0].id;
   await page.goto(`${web}/#/laporan/${id}`);
+  await expect(page.locator(".report-detail h1")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Baca cara klaim barang" }),
+  ).toHaveCount(0);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Bagikan", exact: true }).click();
   await expect(
-    page.getByText("Tautan laporan disalin.", { exact: true }),
+    page.getByText("Tautan laporan disalin", { exact: true }),
   ).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     `${web}/#/laporan/${id}`,
@@ -449,13 +453,11 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
     await expect(
       owner.getByLabel("Bukti kepemilikan 2", { exact: true }),
     ).toHaveValue("Bukti tambahan privat 3");
-    await owner
-      .getByLabel("Saya menyatakan bukti ini benar dan merupakan milik saya.")
-      .check();
+    await owner.getByLabel("Saya yakin barang ini milik saya").check();
     await screenshot(owner, "09-form-klaim");
     await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
-      .getByRole("button", { name: "Ajukan klaim", exact: true })
+      .getByRole("button", { name: "Kirim ke penemu", exact: true })
       .click();
     await expect(owner).toHaveURL(/#\/klaim-saya$/);
     let claims = await call(owner, "/api/klaim");
@@ -624,7 +626,7 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
     await login(finder, finderEmail);
     const foundId = await report(finder, { kind: "PENEMUAN", name, secret });
     await expect(
-      finder.getByText("Ajukan ciri spesifik barang", { exact: false }),
+      finder.getByRole("link", { name: "Kelola laporan", exact: true }),
     ).toBeVisible();
     await screenshot(finder, "02-detail-menunggu-penitipan");
     await register(owner, ownerEmail, "Pemilik Uji Browser");
@@ -654,7 +656,9 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
       deposit.getByRole("button", { name: "Terima penitipan", exact: true }),
     ).toHaveCount(0);
     await owner.goto(`${web}/#/laporan/${foundId}`);
-    await owner.getByRole("link", { name: "Ajukan Klaim Kepemilikan" }).click();
+    await owner
+      .getByRole("link", { name: "Ini barang saya", exact: true })
+      .click();
     await owner
       .getByLabel("Laporan kehilangan pendukung (opsional)")
       .selectOption(String(lostId));
@@ -667,12 +671,10 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
     await owner
       .getByLabel("Bukti kepemilikan 2", { exact: true })
       .fill("Bukti pembelian tersedia untuk diperiksa langsung.");
-    await owner
-      .getByLabel("Saya menyatakan bukti ini benar dan merupakan milik saya.")
-      .check();
+    await owner.getByLabel("Saya yakin barang ini milik saya").check();
     await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
-      .getByRole("button", { name: "Ajukan klaim", exact: true })
+      .getByRole("button", { name: "Kirim ke penemu", exact: true })
       .click();
     await expect(owner).toHaveURL(/#\/klaim-saya$/);
     const mine = await call(owner, "/api/klaim");
@@ -681,16 +683,16 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
       owner.getByRole("article", { name: `Klaim #${claimId}`, exact: true }),
     ).toBeVisible();
     await owner.goto(`${web}/#/laporan/${foundId}`);
-    await owner.getByRole("link", { name: "Ajukan Klaim Kepemilikan" }).click();
+    await owner
+      .getByRole("link", { name: "Ini barang saya", exact: true })
+      .click();
     await owner
       .getByLabel("Bukti kepemilikan 1", { exact: true })
       .fill("Percobaan klaim ganda");
-    await owner
-      .getByLabel("Saya menyatakan bukti ini benar dan merupakan milik saya.")
-      .check();
+    await owner.getByLabel("Saya yakin barang ini milik saya").check();
     await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
-      .getByRole("button", { name: "Ajukan klaim", exact: true })
+      .getByRole("button", { name: "Kirim ke penemu", exact: true })
       .click();
     await expect(owner.getByRole("alert")).toContainText(
       "sudah memiliki klaim aktif",

@@ -112,15 +112,15 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     const id = Number(finder.page.url().match(/laporan\/(\d+)/)[1]);
     await owner.page.goto(`${web}/#/laporan/${id}`);
     await owner.page
-      .getByRole("link", { name: "Ajukan Klaim Kepemilikan" })
+      .getByRole("link", { name: "Ini barang saya", exact: true })
       .click();
     const claimForm = owner.page.getByRole("form", {
-      name: "Form klaim kepemilikan",
+      name: "Form permintaan barang",
     });
     await claimForm.getByLabel("Bukti kepemilikan 1").fill(proof);
     await claimForm.getByRole("checkbox").check();
     await claimForm
-      .getByRole("button", { name: "Ajukan klaim", exact: true })
+      .getByRole("button", { name: "Kirim ke penemu", exact: true })
       .click();
     expect(
       await claimForm
@@ -131,7 +131,7 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await claimForm.getByLabel("Nomor WhatsApp").fill(number);
     await claimForm.getByLabel("Instagram (opsional)").fill(instagram);
     await claimForm
-      .getByRole("button", { name: "Ajukan klaim", exact: true })
+      .getByRole("button", { name: "Kirim ke penemu", exact: true })
       .click();
     await expect(owner.page).toHaveURL(/#\/klaim-saya$/);
     const other = await request(competitor.page, "/api/klaim", {

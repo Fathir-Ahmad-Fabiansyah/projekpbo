@@ -856,22 +856,14 @@ textarea {
   background: var(--sand);
   border-radius: 5px;
 }
-.item-visual,
-.detail-visual .item-visual,
-.claim-summary .item-visual {
-  background: var(--sand);
+.detail-visual .report-photo,
+.claim-summary .report-photo {
   height: auto;
-  min-height: 150px;
-  padding: 24px;
-  border-radius: 4px;
+  max-height: 440px;
+  padding: 0;
 }
-.item-visual > .item-icon {
-  background: transparent;
-  box-shadow: none;
-}
-.item-visual > .item-icon svg {
-  width: 42px;
-  height: 42px;
+.claim-summary .item-photo-empty {
+  background: var(--paper);
 }
 @media (max-width: 1050px) {
   .header-inner,

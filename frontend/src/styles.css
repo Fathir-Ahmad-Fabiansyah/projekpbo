@@ -1790,73 +1790,97 @@ legend {
   color: var(--muted);
   margin-bottom: 28px;
 }
+.report-detail,
+.claim-page {
+  font-family: Arial, sans-serif;
+}
+.report-detail :is(h1, h2, h3),
+.claim-page :is(h1, h2) {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+.report-detail .back-link,
+.claim-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.report-detail .back-link svg,
+.claim-page .back-link svg {
+  width: 16px;
+  height: 16px;
+}
+.detail-heading,
+.claim-title {
+  margin-bottom: 24px;
+}
+.detail-heading h1,
+.claim-title {
+  font-size: clamp(28px, 4vw, 36px);
+  overflow-wrap: anywhere;
+}
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
 .detail-layout {
   display: grid;
-  grid-template-columns: 1fr 1.12fr;
-  gap: 36px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 28px;
   align-items: start;
 }
-.detail-aside {
-  display: grid;
-  gap: 24px;
+.detail-layout:has(.item-photo-empty) {
+  grid-template-columns: minmax(0, 720px);
+  gap: 16px;
 }
-.detail-visual {
-  padding: 14px;
-}
-.detail-visual .item-visual {
-  height: 340px;
-  border-radius: 8px;
-}
-.detail-visual > p {
-  padding: 0 12px;
-}
-.detail-aside > .panel:not(.detail-visual) {
-  padding: 24px;
-}
-.detail-aside h2 {
-  font-family: "DM Sans", Arial, sans-serif;
-  font-size: 17px;
-}
-.detail-aside p {
-  font-size: 14px;
+.item-photo-empty {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.detail-visual .item-photo-empty {
+  padding: 8px 12px;
+  text-align: left;
 }
 .detail-copy {
   display: grid;
-  gap: 22px;
-}
-.detail-copy > .eyebrow {
-  margin-bottom: -10px;
-}
-.detail-copy h1 {
-  font-size: 36px;
+  min-width: 0;
+  gap: 18px;
 }
 .detail-copy h2 {
-  font-family: "DM Sans", Arial, sans-serif;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 18px;
+  margin-bottom: 8px;
 }
-.detail-copy p {
-  font-size: 14px;
-  line-height: 1.8;
+.detail-description {
+  padding: 20px;
 }
-.detail-copy > .panel,
-.detail-copy > .privacy-note {
-  padding: 24px;
+.detail-description p {
+  margin-top: 0;
+  overflow-wrap: anywhere;
 }
 .detail-facts {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  padding: 0 4px;
 }
 .detail-facts dt {
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
   color: var(--muted);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 .detail-facts dd {
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .detail-actions {
@@ -1865,23 +1889,12 @@ legend {
   gap: 12px;
   flex-wrap: wrap;
 }
-.detail-actions > .button {
-  flex: 1;
-}
-.detail-actions > small {
-  width: 100%;
-  font-size: 12px;
-  color: var(--muted);
-}
-.detail-actions .subtle-box {
-  margin: 0;
-  flex: 1;
-}
 .detail-actions .notice {
   width: 100%;
+  overflow-wrap: anywhere;
 }
 .related-section {
-  margin-top: 70px;
+  margin-top: 44px;
 }
 .claim-layout {
   display: grid;
@@ -1893,7 +1906,7 @@ legend {
   padding: 32px;
 }
 .claim-form > h2 {
-  font-size: 27px;
+  font-size: 21px;
 }
 .claim-form > .muted {
   margin-bottom: 28px;
@@ -2620,12 +2633,6 @@ legend {
   .detail-layout {
     gap: 24px;
   }
-  .detail-facts {
-    grid-template-columns: 1fr 1fr;
-  }
-  .detail-copy h1 {
-    font-size: 31px;
-  }
   .claim-layout {
     grid-template-columns: 1.6fr 1fr;
     gap: 22px;
@@ -2904,18 +2911,8 @@ legend {
   .detail-layout {
     grid-template-columns: 1fr;
   }
-  .detail-visual .item-visual {
-    height: 280px;
-  }
-  .detail-copy h1 {
-    font-size: 33px;
-  }
-  .detail-facts {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-  .detail-copy .detail-actions > .button {
-    min-width: 100%;
-    font-size: 13px;
+  .detail-actions > .button {
+    flex: 1 1 auto;
   }
   .related-section {
     margin-top: 44px;

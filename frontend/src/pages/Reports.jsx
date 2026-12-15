@@ -714,14 +714,14 @@ export function NewReportPage() {
 export function ReportDetailPage({ id }) {
   const state = useLoad(`/api/laporan/${id}`);
   return (
-    <>
+    <div className="report-detail">
       <a className="back-link" href="#/laporan">
-        Beranda / Cari Barang / Detail #{id}
+        <Icon name="back" /> Kembali ke daftar barang
       </a>
       <LoadState state={state}>
         {(item) => <ReportDetail item={item} />}
       </LoadState>
-    </>
+    </div>
   );
 }
 
@@ -731,148 +731,91 @@ function ReportDetail({ item }) {
   const isOwner = own.data?.some((report) => report.id === item.id);
   const [shared, setShared] = useState("");
   const related = useLoad(
-    `/api/laporan?size=3&kategori=${item.kategori}&kampus=${encodeURIComponent(item.kampus)}`,
+    `/api/laporan?size=4&kategori=${item.kategori}&kampus=${encodeURIComponent(item.kampus)}`,
   );
+  const otherReports = (related.data?.data || [])
+    .filter((report) => report.id !== item.id)
+    .slice(0, 3);
+  const found = item.jenis === "PENEMUAN";
   async function share() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setShared("Tautan laporan disalin.");
+      setShared("Tautan laporan disalin");
     } catch {
-      setShared(`Salin tautan ini: ${window.location.href}`);
+      setShared(`Salin tautan ini ${window.location.href}`);
     }
   }
   return (
     <>
+      <header className="detail-heading">
+        <h1>{item.namaBarang}</h1>
+        <div className="detail-meta">
+          <span>{labels[item.kategori]}</span>
+          <Badge status={item.status} />
+        </div>
+      </header>
       <div className="detail-layout">
-        <aside className="detail-aside">
-          <section className="panel detail-visual">
-            <ItemVisual item={item} />
-            <p className="field-note">
-              Gunakan deskripsi publik dan panduan bukti untuk memeriksa
-              kecocokan.
-            </p>
+        <div className="detail-visual">
+          <ItemVisual item={item} />
+        </div>
+        <div className="detail-copy">
+          <section className="panel detail-description">
+            <h2>Tentang barang</h2>
+            <p className="preserve-text">{item.deskripsiPublik}</p>
           </section>
-          <section className="panel">
-            <h2>Status barang</h2>
-            <Badge status={item.status} />
-            <p>
-              {item.jenis === "KEHILANGAN"
-                ? "Laporan kehilangan bukan catatan penitipan barang."
-                : "Ajukan ciri spesifik barang — penemu akan memeriksa klaim dan menghubungi pemilik"}
-            </p>
-            <a className="text-link" href="#/alur">
-              Baca cara klaim barang
-            </a>
-          </section>
-        </aside>
-        <section className="detail-copy">
-          <p className="eyebrow">
-            {labels[item.kategori]} · LAPORAN #{item.id}
-          </p>
-          <h1>{item.namaBarang}</h1>
           <dl className="detail-facts">
             <div>
-              <dt>WAKTU KEJADIAN</dt>
+              <dt>{found ? "Waktu ditemukan" : "Waktu hilang"}</dt>
               <dd>{dateText(item.waktuKejadian)}</dd>
             </div>
             <div>
-              <dt>TITIK KEJADIAN</dt>
-              <dd>{item.area}</dd>
-            </div>
-            <div>
-              <dt>KAMPUS</dt>
-              <dd>{item.kampus}</dd>
+              <dt>Lokasi</dt>
+              <dd>
+                {item.detailLokasi}
+                <br />
+                {item.area}, {item.kampus}
+              </dd>
             </div>
           </dl>
-          <section className="panel">
-            <h2>
-              Catatan {item.jenis === "PENEMUAN" ? "Penemuan" : "Kehilangan"}{" "}
-              Publik
-            </h2>
-            <p className="preserve-text">{item.deskripsiPublik}</p>
-            <p className="muted">Lokasi: {item.detailLokasi}</p>
-          </section>
-          <aside className="privacy-note">
-            <Icon name="shield" />
-            <div>
-              <h2>Protokol Keamanan Ciri Tertutup</h2>
-              <p>
-                Ciri khusus tidak dipublikasikan agar pemeriksaan kepemilikan
-                tetap dapat membedakan pengaju yang mengetahui barangnya.
-              </p>
-            </div>
-          </aside>
-          <section className="panel">
-            <h2>Panduan Bukti Kepemilikan</h2>
-            <p>{item.panduanBuktiKlaim}</p>
-            <p className="muted">
-              Panduan membantu menyiapkan bukti. Kepemilikan tetap diputuskan
-              setelah penemu memeriksa ciri spesifik barang
-            </p>
-          </section>
-          <section className="panel detail-actions">
+          <div className="detail-actions">
             {isOwner ? (
               <a className="button" href={`#/laporan/${item.id}/kelola`}>
-                {item.jenis === "PENEMUAN"
-                  ? "Lihat klaim masuk"
-                  : "Kelola laporan"}
+                Kelola laporan
               </a>
-            ) : item.jenis === "PENEMUAN" && item.status === "TERSEDIA" ? (
+            ) : found && item.status === "TERSEDIA" ? (
               <a className="button" href={`#/laporan/${item.id}/klaim`}>
-                Ajukan Klaim Kepemilikan <span aria-hidden="true">→</span>
+                Ini barang saya
               </a>
-            ) : item.jenis === "KEHILANGAN" ? (
+            ) : !found ? (
               <a className="button" href="#/laporan/baru?jenis=PENEMUAN">
-                Saya Menemukan Barang Serupa
+                Saya menemukan barang ini
               </a>
-            ) : (
-              <p className="subtle-box">
-                {item.status === "MENUNGGU_PENITIPAN"
-                  ? "Klaim menunggu penerimaan barang oleh petugas."
-                  : "Klaim baru tidak dibuka pada status ini."}
-              </p>
-            )}
+            ) : null}
             <button className="secondary" onClick={share}>
               Bagikan
             </button>
             <Notice success={shared} />
-            <small>
-              Tidak perlu memiliki laporan kehilangan sebelumnya untuk
-              mengajukan klaim.
-            </small>
-          </section>
-        </section>
-      </div>
-      <section className="related-section">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">LANJUTKAN PENCARIAN</p>
-            <h2>Laporan Sejenis di Kampus</h2>
           </div>
-          <a
-            className="text-link"
-            href={`#/laporan?kategori=${item.kategori}&kampus=${encodeURIComponent(item.kampus)}`}
-          >
-            Lihat seluruh laporan sejenis
-          </a>
         </div>
-        <LoadState state={related} emptyTitle="Belum ada laporan sejenis">
-          {(data) => (
-            <div className="report-grid">
-              {data.data
-                .filter((report) => report.id !== item.id)
-                .map((report) => (
-                  <ReportCard key={report.id} item={report} />
-                ))}
-              {data.data.every((report) => report.id === item.id) && (
-                <p className="muted">
-                  Belum ada laporan lain pada kategori dan kampus ini.
-                </p>
-              )}
-            </div>
-          )}
-        </LoadState>
-      </section>
+      </div>
+      {otherReports.length > 0 && (
+        <section className="related-section">
+          <div className="section-heading">
+            <h2>Barang serupa</h2>
+            <a
+              className="text-link"
+              href={`#/laporan?kategori=${item.kategori}&kampus=${encodeURIComponent(item.kampus)}`}
+            >
+              Lihat semua
+            </a>
+          </div>
+          <div className="report-grid">
+            {otherReports.map((report) => (
+              <ReportCard key={report.id} item={report} />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }
@@ -880,32 +823,23 @@ function ReportDetail({ item }) {
 export function ClaimPage({ id }) {
   const state = useLoad(`/api/laporan/${id}`);
   return (
-    <>
-      <PageTitle
-        eyebrow="BERANDA / CARI BARANG / AJUKAN KLAIM"
-        title="Buktikan bahwa ini milik Anda"
-      >
-        Sebutkan ciri spesifik dan kontak Anda — penemu memeriksa klaim sebelum
-        mengembalikan barang
-      </PageTitle>
+    <div className="claim-page">
+      <a className="back-link" href={`#/laporan/${id}`}>
+        <Icon name="back" /> Kembali ke barang
+      </a>
+      <h1 className="claim-title">Ini barang saya</h1>
       <LoadState state={state}>
         {(item) =>
           item.jenis === "PENEMUAN" && item.status === "TERSEDIA" ? (
             <ClaimForm item={item} />
           ) : (
             <section className="panel">
-              <h2>Klaim belum dapat diajukan</h2>
-              <p>
-                Pengajuan hanya dibuka untuk barang temuan yang masih tersedia
-              </p>
-              <a href={`#/laporan/${id}`} className="button secondary">
-                Kembali ke detail
-              </a>
+              <h2>Barang ini belum bisa diminta kembali</h2>
             </section>
           )
         }
       </LoadState>
-    </>
+    </div>
   );
 }
 
@@ -932,9 +866,7 @@ function ClaimForm({ item }) {
           instagram: fields.get("instagram"),
         },
       });
-      setFlash(
-        "Klaim terkirim — penemu akan memeriksa ciri barang dan menghubungi Anda",
-      );
+      setFlash("Permintaan dikirim ke penemu");
       navigate("/klaim-saya");
     } catch (e) {
       setError(e);
@@ -947,20 +879,10 @@ function ClaimForm({ item }) {
       <form
         className="panel claim-form"
         onSubmit={submit}
-        aria-label="Form klaim kepemilikan"
+        aria-label="Form permintaan barang"
       >
-        <h2>01 Bukti kepemilikan</h2>
-        <p className="muted">
-          Sertakan 1–5 bukti teks dengan ciri yang hanya diketahui pemilik,
-          seperti tanda tersembunyi, isi barang, atau sebagian nomor seri
-        </p>
+        <h2>Ciri barang</h2>
         <Notice error={error} />
-        <div className="field">
-          <span>Nomor laporan terkait</span>
-          <p className="readonly-field">
-            #{item.id} · {item.namaBarang}
-          </p>
-        </div>
         <Field label="Laporan kehilangan pendukung (opsional)">
           <select name="laporanKehilanganId">
             <option value="">Tanpa laporan pendukung</option>
@@ -971,7 +893,7 @@ function ClaimForm({ item }) {
               )
               .map((report) => (
                 <option key={report.id} value={report.id}>
-                  #{report.id} · {report.namaBarang}
+                  {report.namaBarang} (#{report.id})
                 </option>
               ))}
           </select>
@@ -983,7 +905,7 @@ function ClaimForm({ item }) {
               label={`Bukti kepemilikan ${index + 1}`}
               help={
                 index === 0
-                  ? "Jelaskan ciri yang hanya diketahui pemilik: nomor seri, tanda unik, atau isi barang — minimal 10 karakter"
+                  ? "Tulis minimal 10 karakter tentang ciri barang yang hanya kamu tahu"
                   : undefined
               }
             >
@@ -1026,32 +948,26 @@ function ClaimForm({ item }) {
           >
             Tambah bukti
           </button>
-          <span className="muted">{evidence.length}/5 bukti</span>
+          <span className="muted">{evidence.length} dari 5 bukti</span>
         </div>
         <label className="check-label">
           <input type="checkbox" required disabled={busy} />
-          Saya menyatakan bukti ini benar dan merupakan milik saya.
+          Saya yakin barang ini milik saya
         </label>
-        <h2>02 Kontak pemilik</h2>
-        <p className="privacy-note">
-          <Icon name="shield" /> Kontak hanya dapat dilihat penemu laporan ini,
-          tidak tampil di beranda
+        <h2>Kontak kamu</h2>
+        <p className="muted">
+          Ciri barang dan kontak kamu hanya dilihat penemu
         </p>
         <ContactFields disabled={busy} />
         <div className="form-actions">
-          <button disabled={busy}>{busy ? "Mengirim…" : "Ajukan klaim"}</button>
-          <a className="button secondary" href={`#/laporan/${item.id}`}>
-            Kembali ke Detail
-          </a>
+          <button disabled={busy}>
+            {busy ? "Mengirim" : "Kirim ke penemu"}
+          </button>
         </div>
       </form>
       <aside className="claim-summary">
         <ItemVisual item={item} />
-        <Badge status={item.status} />
         <h2>{item.namaBarang}</h2>
-        <p>
-          #{item.id} · {labels[item.kategori]}
-        </p>
         <dl>
           <dt>Lokasi kejadian</dt>
           <dd>
@@ -1060,10 +976,6 @@ function ClaimForm({ item }) {
             Kampus {item.kampus}
           </dd>
         </dl>
-        <p className="muted">
-          Ciri dan kontak Anda tidak tampil di katalog publik — konfirmasikan
-          penyerahan dengan penemu setelah klaim diterima
-        </p>
       </aside>
     </div>
   );
