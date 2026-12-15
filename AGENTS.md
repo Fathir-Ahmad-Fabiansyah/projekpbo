@@ -124,6 +124,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - Menyatukan judul, foto, informasi barang, dan tombol dalam satu panel dengan jarak dalam yang konsisten dan garis pemisah. Waktu serta lokasi tampil sejajar di layar lebar dan bertumpuk di HP. Tombol utama dan Bagikan memenuhi lebar panel pada layar kecil.
 - Memakai Arial dengan judul yang menyesuaikan lebar layar, isi 16 px, label yang jelas, dan tombol setinggi minimal 48 px. Foto serta teks panjang mengikuti lebar panel.
 - Build Vite, format, dan sembilan tes browser frontend lulus. Detail dengan foto dan tanpa foto juga lulus di 320, 390, 600, 601, 768, 1024, dan 1440 px. Pemeriksaan mencakup garis pemisah di kedua sisi breakpoint, tinggi tombol, dan tidak adanya overflow. Screenshot HP dan desktop ditinjau langsung.
+- Commit `e5d02e5` berhasil diterapkan Vercel. Laporan Jam Digital di produksi lulus pemeriksaan pada tujuh lebar yang sama. Screenshot produksi disimpan di `.local/detail-panel-live-390.png` dan `.local/detail-panel-live-1440.png`. Preview lokal dihentikan.
 
 ### 15 Desember 2026 — Detail barang dan permintaan barang yang lebih ringkas
 
