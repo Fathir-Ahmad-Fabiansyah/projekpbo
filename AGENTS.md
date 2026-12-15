@@ -124,6 +124,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - Memberi kotak tersendiri untuk kata kunci dan pilihan kampus, memberi jarak 8 px dari label, serta menyamakan tinggi kedua kolom dan tombol Cari barang menjadi 50 px. Garis fokus berada di dalam kolom sehingga label tetap terbaca.
 - Form menampilkan tiga kontrol sejajar di desktop, dua kolom dan tombol di bawahnya pada layar menengah, serta satu kolom di HP. Contoh kata kunci dipersingkat agar mudah dibaca.
 - Build, format, dan dua tes browser frontend lulus. Pemeriksaan pada 320, 390, 540, 541, 760, 761, dan 1440 piksel membuktikan tiga kontrol setinggi 50 px, fokus tidak menyentuh label, dan pencarian dengan Enter membawa kata kunci serta kampus ke katalog. Screenshot HP dan desktop ditinjau langsung.
+- Commit `d7c1a28` berhasil diterapkan Vercel. Pengecekan ulang form publik lulus pada tujuh lebar yang sama. Screenshot fokus kata kunci dan kampus pada HP dan desktop tersimpan di `.local/form-cari-live-*.png`. Preview lokal dihentikan.
 
 ### 15 Desember 2026 — Hapus ringkasan Cara kerja di beranda
 
