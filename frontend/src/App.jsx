@@ -169,8 +169,6 @@ function Shell() {
                 width="28"
                 height="40"
               />
-              <strong>Foundly</strong>
-              <span>UPNVJ</span>
             </a>
             <button
               className="menu-toggle secondary"
@@ -272,7 +270,7 @@ function Shell() {
         <footer className="site-footer">
           <div className="footer-inner">
             <div className="footer-about">
-              <a className="brand" href="#/">
+              <a className="brand" href="#/" aria-label="Beranda Foundly">
                 <img
                   className="brand-mark"
                   src="/foundly-mark.svg"
@@ -280,8 +278,6 @@ function Shell() {
                   width="28"
                   height="40"
                 />
-                <strong>Foundly</strong>
-                <span>UPNVJ</span>
               </a>
               <p>
                 Tempat barang hilang dan temuan

@@ -119,6 +119,12 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 15 Desember 2026 — Identitas merek hanya logo
+
+- Pengguna meminta tulisan foundly di samping logo dihilangkan agar hanya tersisa logo. Menghapus wordmark Foundly dan label UPNVJ pada identitas navbar, footer dan halaman akun; gambar F yang sudah disetujui tetap digunakan.
+- Tautan logo mempertahankan nama aksesibel untuk pembaca layar, termasuk penambahan aria-label pada footer setelah teks visual dihapus. Perubahan terbatas pada tampilan merek.
+- Pemeriksaan format dua file React dan build Vite lulus. Dua tes browser responsif yang sudah tersedia lulus: tujuh halaman × lima lebar (320–1440 px), menu/keyboard dan sepuluh kombinasi form akun anonim. Tidak mengulang tes backend karena perubahan hanya menghapus teks merek. Berikutnya kirim source dan verifikasi hasil live.
+
 ### 15 Desember 2026 — Audit web, logo dan foto temuan
 
 - Permintaan pengguna mencakup audit foundlyupnvj.site, penggantian logo sesuai gambar kiriman, perbaikan bug dan pengecekan upload foto. Pembacaan source membuktikan foto barang belum ada; foto profil Google merupakan fitur berbeda.

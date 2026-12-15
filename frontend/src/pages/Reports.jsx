@@ -111,8 +111,6 @@ export function AuthPage({ register }) {
             width="28"
             height="40"
           />
-          <strong>Foundly</strong>
-          <span>UPNVJ</span>
         </a>
         <a className="account-back" href="#/">
           <Icon name="back" />
