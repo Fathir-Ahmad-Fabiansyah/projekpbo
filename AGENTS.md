@@ -125,6 +125,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - Klik dari sesi anonim membuka Login Foundly dengan tujuan yang dipilih. Setelah login, aksi kehilangan membuka katalog temuan dan aksi menemukan membuka formulir penemuan. Pengguna dengan sesi aktif langsung menuju tujuan kartu.
 - Jika sesi selesai dibaca setelah pengguna membuka Login dari kartu, halaman meneruskan sesi aktif ke tujuan yang tersimpan. Halaman akun tetap tersedia melalui tautan profil.
 - Build Vite, format, 8 tes klien API, dan 18 skenario browser dengan fixture lulus. Chrome lokal memeriksa tap pada 320/390 px dan hover serta klik pada 1440 px. Screenshot kartu di HP ditinjau langsung.
+- Commit `3e81e4f` berhasil diterapkan oleh Vercel. Chrome tanpa sesi di domain produksi memverifikasi kedua kartu langsung membuka form Login pada 320, 390, dan 1440 px. Screenshot HP tersedia di `.local/aksi-beranda-live.png`. Preview lokal sudah dihentikan.
 
 ### 15 Desember 2026 — Pilihan kategori barang kampus
 
