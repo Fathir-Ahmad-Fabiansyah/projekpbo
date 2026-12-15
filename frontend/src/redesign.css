@@ -336,7 +336,7 @@ textarea {
   text-decoration: none;
 }
 .landing-latest {
-  padding: 32px 0 64px;
+  padding: 32px 0;
 }
 .landing-heading {
   display: flex;
@@ -484,46 +484,9 @@ textarea {
   height: 18px;
   flex-shrink: 0;
 }
-.landing-how {
-  background: var(--sand);
-  padding: 56px 40px 60px;
-  display: grid;
-  grid-template-columns: 0.9fr 2fr;
-  gap: 55px;
-  border-radius: 6px;
-}
-.landing-how-heading h2 {
-  font-size: 34px;
-  letter-spacing: -0.7px;
-  margin: 13px 0 20px;
-}
-.landing-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px;
-}
-.landing-steps > div > span {
-  display: block;
-  font-family: "DM Sans", Arial, sans-serif;
-  font-size: 30px;
-  color: #768260;
-  border-bottom: 1px solid #cbd1bf;
-  padding-bottom: 18px;
-  margin-bottom: 20px;
-}
-.landing-steps h3 {
-  font-family: "DM Sans", Arial, sans-serif;
-  font-size: 16px;
-  margin: 0 0 12px;
-}
-.landing-steps p {
-  font-size: 12px;
-  line-height: 1.8;
-  color: var(--muted);
-  margin: 0;
-}
 .landing-invite {
-  padding: 53px 0;
+  padding: 32px 0 40px;
+  border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -902,13 +865,6 @@ textarea {
   .account-story h2 {
     font-size: 38px;
   }
-  .landing-how {
-    gap: 35px;
-    padding: 36px 26px;
-  }
-  .landing-steps {
-    gap: 22px;
-  }
   .report-card {
     padding: 20px;
   }
@@ -1046,7 +1002,7 @@ textarea {
     padding: 5px 9px;
   }
   .landing-latest {
-    padding: 25px 0 40px;
+    padding: 25px 0 24px;
   }
   .landing-heading {
     align-items: start;
@@ -1083,26 +1039,8 @@ textarea {
   .home-grid .report-card h3 {
     font-size: 18px;
   }
-  .landing-how {
-    grid-template-columns: 1fr;
-    gap: 25px;
-    padding: 32px 24px;
-  }
-  .landing-how-heading h2 {
-    font-size: 31px;
-    margin-bottom: 12px;
-    max-width: 300px;
-  }
-  .landing-steps {
-    gap: 25px;
-  }
-  .landing-steps > div > span {
-    font-size: 26px;
-    margin-bottom: 15px;
-    padding-bottom: 12px;
-  }
   .landing-invite {
-    padding: 36px 0;
+    padding: 24px 0 32px;
   }
   .landing-invite h2 {
     font-size: 21px;
@@ -1245,26 +1183,6 @@ textarea {
   }
   .report-card .excerpt {
     min-height: 0;
-  }
-  .landing-steps {
-    grid-template-columns: 1fr;
-    gap: 23px;
-  }
-  .landing-steps > div > span {
-    float: left;
-    border: 0;
-    padding: 0;
-    margin: 0;
-    font-size: 25px;
-    width: 40px;
-    line-height: 1.2;
-  }
-  .landing-steps h3,
-  .landing-steps p {
-    margin-left: 50px;
-  }
-  .landing-steps h3 {
-    margin-bottom: 8px;
   }
   .landing-invite {
     align-items: start;

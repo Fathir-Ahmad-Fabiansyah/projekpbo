@@ -153,44 +153,6 @@ export function HomePage() {
           </button>
         )}
       </section>
-      <section className="landing-how">
-        <div className="landing-how-heading">
-          <p className="eyebrow">CARA KERJA FOUNDLY</p>
-          <h2>
-            Dari tertinggal
-            <br />
-            sampai kembali
-          </h2>
-          <a className="text-link" href="#/alur">
-            Baca panduannya <Icon name="arrow" />
-          </a>
-        </div>
-        <div className="landing-steps">
-          {[
-            [
-              "01",
-              "Cari atau laporkan",
-              "Telusuri laporan yang ada atau buat laporan barang hilang dan temuan",
-            ],
-            [
-              "02",
-              "Buktikan kepemilikan",
-              "Kalau barangnya milikmu, kirim ciri spesifik dan kontak WhatsApp kepada penemu",
-            ],
-            [
-              "03",
-              "Ambil setelah disetujui",
-              "Penemu memeriksa ciri barang, menghubungi pemilik, lalu mencatat pengembaliannya",
-            ],
-          ].map(([n, title, text]) => (
-            <div key={n}>
-              <span>{n}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
       <section className="landing-invite">
         <div>
           <h2>Belum ketemu barangmu?</h2>

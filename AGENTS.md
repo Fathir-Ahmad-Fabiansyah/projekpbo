@@ -119,6 +119,11 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 15 Desember 2026 — Hapus ringkasan Cara kerja di beranda
+
+- Menghapus blok Cara kerja Foundly yang ditunjuk pengguna serta CSS khusus blok tersebut. Beranda menghubungkan daftar laporan langsung ke bagian Belum ketemu barangmu dengan jarak yang lebih pendek dan garis pemisah.
+- Format, build Vite, dan dua tes browser beranda dan navigasi lulus, termasuk pemeriksaan pada 320 sampai 1440 piksel.
+
 ### 15 Desember 2026 — Tata letak detail barang yang responsif
 
 - Menyatukan judul, foto, informasi barang, dan tombol dalam satu panel dengan jarak dalam yang konsisten dan garis pemisah. Waktu serta lokasi tampil sejajar di layar lebar dan bertumpuk di HP. Tombol utama dan Bagikan memenuhi lebar panel pada layar kecil.
