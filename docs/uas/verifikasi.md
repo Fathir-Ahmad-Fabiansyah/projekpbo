@@ -17,6 +17,10 @@
 - Audit publik live: 25 kombinasi halaman/lebar 320–1440 px tanpa page error atau
   overflow; iframe Google resmi tampil, Google enabled:true. API privat anonim
   401, preflight PUT www 200 dan origin luar 403. Tidak login pribadi/mutasi cloud.
+- Source `29f82ba` dipush; [CI run 14](https://github.com/Fathir-Ahmad-Fabiansyah/projekpbo/actions/runs/49542868620), Vercel foundlyupnvj dan Railway sukses.
+  Probe ulang membuktikan logo HTTP 200, aset JS sesuai build, fotoUrl tersedia
+  di DTO publik dan health UP; 25 kombinasi layout tetap lulus. Tidak menganggap
+  pemeriksaan baca saja ini sebagai uji unggah/login pribadi di produksi.
 
 Perintah dan batas fitur ada di [foto temuan](../foto-temuan.md); cakupan audit,
 temuan, kegagalan awal dan hasil pengiriman ada di

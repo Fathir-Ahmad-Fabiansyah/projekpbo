@@ -47,8 +47,21 @@ Audit read-only live tambahan memeriksa lima halaman pada lebar
 320/390/768/1024/1440 px (25 kombinasi), tanpa overflow/page error. Iframe Google
 resmi tampil tanpa error GSI dan config enabled:true. GET me/klaim/namespace
 penemu/direktori Petugas anonim mendapat 401; preflight PUT origin www mendapat
-200, origin luar 403. Pengiriman source dan hasil live fitur baru dicatat
-setelah deployment.
+200, origin luar 403.
+
+## Pengiriman dan pemeriksaan setelah deployment
+
+Source dipush sebagai `29f82ba5457f3d67b73c9d1dfc1401647bd2971a` ke main.
+[GitHub Actions run 14](https://github.com/Fathir-Ahmad-Fabiansyah/projekpbo/actions/runs/49542868620)
+selesai sukses (backend PostgreSQL/Testcontainers, image Docker, format/tes/build
+frontend). Vercel foundlyupnvj dan Railway foundly-api melaporkan sukses.
+
+Pemeriksaan ulang domain www membuktikan JS `index-BqePESSJ.js` sesuai build,
+logo `/foundly-mark.svg` HTTP 200, DTO publik sudah mempunyai `fotoUrl`, dan
+health UP. Sebanyak 25 kombinasi halaman/lebar diulang tanpa overflow/page error.
+Iframe Google, enabled:true dan pembatasan API/CORS tetap benar. Screenshot logo
+mobile ditinjau langsung. Backend baru tidak membutuhkan env/bucket tambahan.
+Server Java/Vite/PostgreSQL uji dihentikan, data lokal tetap disimpan.
 
 Bukti mesin/log/screenshot lokal berada di `.local/audit-*` dan tidak dimasukkan
 ke repository. Audit ini tidak mencakup penetration test eksternal, pengujian
