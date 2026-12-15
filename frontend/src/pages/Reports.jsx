@@ -747,36 +747,42 @@ function ReportDetail({ item }) {
   }
   return (
     <>
-      <header className="detail-heading">
-        <h1>{item.namaBarang}</h1>
-        <div className="detail-meta">
-          <span>{labels[item.kategori]}</span>
-          <Badge status={item.status} />
+      <article className="detail-card" aria-labelledby="detail-name">
+        <header className="detail-heading">
+          <h1 id="detail-name">{item.namaBarang}</h1>
+          <div className="detail-meta">
+            <span>{labels[item.kategori]}</span>
+            <Badge status={item.status} />
+          </div>
+        </header>
+        <div className="detail-layout">
+          <div className="detail-visual">
+            <ItemVisual item={item} />
+          </div>
+          <div className="detail-copy">
+            <dl className="detail-facts">
+              <div>
+                <dt>{found ? "Waktu ditemukan" : "Waktu hilang"}</dt>
+                <dd>{dateText(item.waktuKejadian)}</dd>
+              </div>
+              <div>
+                <dt>Lokasi</dt>
+                <dd>
+                  {item.detailLokasi}
+                  <br />
+                  <span className="detail-campus">
+                    {item.area}, {item.kampus}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+            <section className="detail-description">
+              <h2>Tentang barang</h2>
+              <p className="preserve-text">{item.deskripsiPublik}</p>
+            </section>
+          </div>
         </div>
-      </header>
-      <div className="detail-layout">
-        <div className="detail-visual">
-          <ItemVisual item={item} />
-        </div>
-        <div className="detail-copy">
-          <section className="panel detail-description">
-            <h2>Tentang barang</h2>
-            <p className="preserve-text">{item.deskripsiPublik}</p>
-          </section>
-          <dl className="detail-facts">
-            <div>
-              <dt>{found ? "Waktu ditemukan" : "Waktu hilang"}</dt>
-              <dd>{dateText(item.waktuKejadian)}</dd>
-            </div>
-            <div>
-              <dt>Lokasi</dt>
-              <dd>
-                {item.detailLokasi}
-                <br />
-                {item.area}, {item.kampus}
-              </dd>
-            </div>
-          </dl>
+        <footer className="detail-footer">
           <div className="detail-actions">
             {isOwner ? (
               <a className="button" href={`#/laporan/${item.id}/kelola`}>
@@ -791,13 +797,13 @@ function ReportDetail({ item }) {
                 Saya menemukan barang ini
               </a>
             ) : null}
-            <button className="secondary" onClick={share}>
+            <button className="secondary" type="button" onClick={share}>
               Bagikan
             </button>
-            <Notice success={shared} />
           </div>
-        </div>
-      </div>
+          <Notice success={shared} />
+        </footer>
+      </article>
       {otherReports.length > 0 && (
         <section className="related-section">
           <div className="section-heading">
