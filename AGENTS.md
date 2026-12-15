@@ -124,6 +124,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - Menghapus tautan Baca cara klaim barang, penjelasan berulang, dan blok panduan dari detail. Nama barang dan status tampil lebih dulu. Foto kosong ditampilkan dengan teks singkat. Bagian Barang serupa tampil saat ada hasil.
 - Memakai Arial, judul dengan huruf biasa, dan label singkat pada detail dan halaman permintaan. Mengganti Ajukan Klaim Kepemilikan dengan Ini barang saya serta tombol Kirim ke penemu pada formulir. Panduan umum Cara kerja tetap tersedia dari navigasi, dan permintaan tetap memakai alur verifikasi penemu.
 - Build, format, 8 tes klien API, dan 7 skenario browser lulus. Skenario mencakup pengiriman permintaan, keputusan dan penyerahan, berbagi tautan, dan foto barang pada backend lokal. Detail tanpa foto ditinjau pada 320, 390, 768, dan 1440 px. Nama barang tampil di atas foto dan tautan panduan di detail sudah hilang.
+- Commit `af43714` berhasil diterapkan Vercel. Pemeriksaan pada halaman publik lulus di empat lebar. Nama barang tampil lebih dahulu dengan Arial, tautan panduan sudah hilang, dan tombol Ini barang saya tersedia pada temuan yang terbuka. Screenshot HP tersimpan di `.local/detail-ringkas-live.png`. Layanan pengujian lokal sudah dihentikan.
 
 ### 15 Desember 2026 — Aksi beranda langsung ke Login
 
