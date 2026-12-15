@@ -6,6 +6,7 @@ import {
   FilterTabs,
   Icon,
   PageTitle,
+  reportCategories,
 } from "../ui.jsx";
 import { ReportCard } from "./Reports.jsx";
 
@@ -92,11 +93,7 @@ export function HomePage() {
       </form>
       <div className="landing-categories">
         <span>Cari berdasarkan kategori</span>
-        {[
-          ["KARTU_IDENTITAS", "card", "Kartu identitas"],
-          ["ELEKTRONIK", "laptop", "Elektronik"],
-          ["UMUM", "bag", "Barang umum"],
-        ].map(([category, icon, label]) => (
+        {reportCategories.map(({ value: category, icon, label }) => (
           <a key={category} href={`#/laporan?kategori=${category}`}>
             <Icon name={icon} />
             {label}

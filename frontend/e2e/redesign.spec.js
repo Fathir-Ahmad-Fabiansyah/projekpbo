@@ -25,7 +25,7 @@ const reports = [
     id: 3,
     namaBarang: "Totebag krem",
     jenis: "PENEMUAN",
-    kategori: "UMUM",
+    kategori: "TAS_DOMPET",
     kampus: "Pondok Labu",
     area: "Ruang kelas",
     status: "MENUNGGU_PENITIPAN",
@@ -160,6 +160,15 @@ test("beranda dan katalog memakai filter API serta membuka detail data asli resp
   await expect(page.locator(".report-card")).toHaveCount(1);
   await page.getByRole("button", { name: "Reset filter" }).click();
   await expect(page.locator(".report-card")).toHaveCount(3);
+  await page.goto("/#/");
+  await page.getByRole("link", { name: "Tas & dompet", exact: true }).click();
+  await expect(page.getByLabel("Kategori", { exact: true })).toHaveValue(
+    "TAS_DOMPET",
+  );
+  await expect(page.locator(".report-card")).toHaveCount(1);
+  await expect(
+    page.getByRole("link", { name: "Buka Totebag krem" }),
+  ).toBeVisible();
   expect(state.writes).toEqual([]);
 });
 

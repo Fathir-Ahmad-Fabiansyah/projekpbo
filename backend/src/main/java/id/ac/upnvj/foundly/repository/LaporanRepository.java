@@ -25,7 +25,9 @@ public interface LaporanRepository extends JpaRepository<Laporan, Long> {
     @Query("""
         select l from Laporan l join l.barang b
         where l.dihapusAt is null and l.jenis = coalesce(:jenis, l.jenis)
-          and type(b) = coalesce(:tipeBarang, type(b))
+          and (b.kategoriRinci = :kategoriRinci
+               or (:kategoriRinci is null and type(b) = coalesce(:tipeBarang, type(b))
+                   and (:semuaKategori = true or b.kategoriRinci is null)))
           and (:kataKunci = '' or locate(lower(:kataKunci), lower(b.nama)) > 0
                or locate(lower(:kataKunci), lower(b.deskripsiPublik)) > 0)
           and (:kampus = '' or locate(lower(:kampus), lower(l.kampus)) > 0)
@@ -33,6 +35,8 @@ public interface LaporanRepository extends JpaRepository<Laporan, Long> {
         """)
     Page<Laporan> cari(@Param("jenis") JenisLaporan jenis,
                        @Param("tipeBarang") Class<? extends Barang> tipeBarang,
+                       @Param("kategoriRinci") KategoriBarang kategoriRinci,
+                       @Param("semuaKategori") boolean semuaKategori,
                        @Param("kataKunci") String kataKunci, @Param("kampus") String kampus,
                        @Param("area") String area, Pageable pageable);
 }

@@ -285,7 +285,7 @@ textarea {
   color: var(--muted);
 }
 .landing-categories > span {
-  margin-right: 6px;
+  flex-basis: 100%;
 }
 .landing-categories a {
   padding: 5px 12px;

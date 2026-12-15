@@ -17,15 +17,18 @@ class MigrasiUpgradeTests extends DatabaseIntegrationTest {
         Flyway.configure().locations("classpath:db/postgresql").dataSource(db.url(), db.username(), db.password()).target("2").load().migrate();
         Flyway latest = Flyway.configure().locations("classpath:db/postgresql").dataSource(db.url(), db.username(), db.password()).load();
         latest.migrate(); latest.validate();
-        assertThat(latest.info().current().getVersion().toString()).isEqualTo("7");
+        assertThat(latest.info().current().getVersion().toString()).isEqualTo("8");
         try (Connection connection = DriverManager.getConnection(db.url(), db.username(), db.password());
              Statement sql = connection.createStatement()) {
-            try (ResultSet row = sql.executeQuery("SELECT l.id,l.status,b.nama,p.email,p.aktif FROM laporan l JOIN barang b ON b.id=l.barang_id JOIN pengguna p ON p.id=l.pelapor_id WHERE l.id=1")) {
+            try (ResultSet row = sql.executeQuery("SELECT l.id,l.status,b.nama,b.kategori,b.kategori_rinci,p.email,p.aktif FROM laporan l JOIN barang b ON b.id=l.barang_id JOIN pengguna p ON p.id=l.pelapor_id WHERE l.id=1")) {
                 assertThat(row.next()).isTrue(); assertThat(row.getString("nama")).isEqualTo("Barang V1");
                 assertThat(row.getString("status")).isEqualTo("TERSEDIA");
                 assertThat(row.getString("email")).isEqualTo("legacy@foundly.local");
                 assertThat(row.getBoolean("aktif")).isFalse();
+                assertThat(row.getString("kategori")).isEqualTo("UMUM");
+                assertThat(row.getString("kategori_rinci")).isNull();
             }
+            assertThatThrownBy(() -> sql.executeUpdate("UPDATE barang SET kategori_rinci='KUNCI',kategori='ELEKTRONIK' WHERE id=1")).isInstanceOf(SQLException.class);
             sql.executeUpdate("INSERT INTO pengguna(nama,email,password_hash,peran) VALUES ('Petugas upgrade','upgrade@uji.local','hash','PETUGAS')");
             sql.executeUpdate("UPDATE pengguna SET google_subject='subject-upgrade' WHERE id=2");
             sql.executeUpdate("UPDATE pengguna SET username='admin_uji_upgrade' WHERE id=2");

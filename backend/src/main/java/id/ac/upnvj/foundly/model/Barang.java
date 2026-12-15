@@ -15,10 +15,17 @@ public abstract class Barang {
     private String deskripsiPublik;
     @Column(nullable = false, length = 2000)
     private String ciriPrivat;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kategori_rinci", length = 30)
+    private KategoriBarang kategoriRinci;
 
     protected Barang() { } // Diperlukan JPA untuk memuat object dari database.
 
     protected Barang(String nama, String deskripsiPublik, String ciriPrivat) {
+        this(nama, deskripsiPublik, ciriPrivat, null);
+    }
+
+    protected Barang(String nama, String deskripsiPublik, String ciriPrivat, KategoriBarang kategoriRinci) {
         if (nama == null || nama.isBlank() || deskripsiPublik == null || deskripsiPublik.isBlank()
                 || ciriPrivat == null || ciriPrivat.isBlank()) {
             throw new IllegalArgumentException("Data barang dan ciri privat wajib diisi.");
@@ -31,6 +38,7 @@ public abstract class Barang {
         this.nama = nama.trim();
         this.deskripsiPublik = deskripsiPublik.trim();
         this.ciriPrivat = ciriPrivat.trim();
+        this.kategoriRinci = kategoriRinci;
     }
 
     public Long getId() { return id; }
@@ -38,6 +46,7 @@ public abstract class Barang {
     public String getDeskripsiPublik() { return deskripsiPublik; }
     // Hanya dipetakan ke DTO petugas; jangan gunakan pada LaporanResponse publik.
     public String getCiriPrivat() { return ciriPrivat; }
+    protected KategoriBarang getKategoriRinci() { return kategoriRinci; }
     public abstract KategoriBarang getKategori();
     public abstract String getPanduanBuktiKlaim();
 }

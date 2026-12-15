@@ -33,7 +33,8 @@ public class LaporanService {
         Barang barang = switch (request.kategori()) {
             case ELEKTRONIK -> new BarangElektronik(request.namaBarang(), request.deskripsiPublik(), request.ciriPrivat());
             case KARTU_IDENTITAS -> new KartuIdentitas(request.namaBarang(), request.deskripsiPublik(), request.ciriPrivat());
-            case UMUM -> new BarangUmum(request.namaBarang(), request.deskripsiPublik(), request.ciriPrivat());
+            case UMUM, TAS_DOMPET, KUNCI, PAKAIAN_AKSESORI, BUKU_ALAT_TULIS, BOTOL_MINUM ->
+                    new BarangUmum(request.namaBarang(), request.deskripsiPublik(), request.ciriPrivat(), request.kategori());
         };
         Laporan laporan = new Laporan(pelapor, request.jenis(), barang, request.kampus(), request.area(),
                 request.detailLokasi(), request.waktuKejadian());
@@ -59,8 +60,11 @@ public class LaporanService {
             case ELEKTRONIK -> BarangElektronik.class;
             case KARTU_IDENTITAS -> KartuIdentitas.class;
             case UMUM -> BarangUmum.class;
+            case TAS_DOMPET, KUNCI, PAKAIAN_AKSESORI, BUKU_ALAT_TULIS, BOTOL_MINUM -> null;
         };
-        Page<Laporan> hasil = repository.cari(jenis, tipeBarang, kataKunci.trim(), kampus.trim(), area.trim(),
+        KategoriBarang kategoriRinci = kategori != null && kategori.isRincianBarangUmum() ? kategori : null;
+        Page<Laporan> hasil = repository.cari(jenis, tipeBarang, kategoriRinci, kategori == null,
+                kataKunci.trim(), kampus.trim(), area.trim(),
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id")));
         return new DaftarLaporanResponse(hasil.map(LaporanResponse::dari).getContent(),
                 page, size, hasil.getTotalElements());

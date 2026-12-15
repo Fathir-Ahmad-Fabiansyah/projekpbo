@@ -37,7 +37,7 @@ PBO tetap dipertahankan; hasil pengujian terbaru dicatat di dokumen verifikasi.
 Alur inti UAS sudah tersedia: registrasi/login/logout session cookie, laporan dan
 pencarian, penerimaan penitipan oleh petugas, klaim berbukti teks, pemeriksaan,
 persetujuan/penolakan, serta penyerahan dan riwayat. React memanggil backend Java;
-data disimpan pada PostgreSQL melalui JPA dan Flyway V1–V7. Ciri privat, bukti klaim,
+data disimpan pada PostgreSQL melalui JPA dan Flyway V1–V8. Ciri privat, bukti klaim,
 dan identitas pelapor tidak masuk response publik. Backend dan PostgreSQL kini
 Online di Railway; health API publik sudah menghasilkan UP. Web Vercel dan
 alur privat cloud dengan akun pengguna masih memerlukan konfirmasi pemilik.

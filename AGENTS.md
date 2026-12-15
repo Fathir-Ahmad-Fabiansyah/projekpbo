@@ -119,6 +119,13 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 15 Desember 2026 — Pilihan kategori barang kampus
+
+- Menambah Tas & dompet, Kunci, Pakaian & aksesori, Buku & alat tulis, dan Botol minum sebagai kategori yang bisa dicari dan dipilih saat membuat laporan. Migrasi V8 menyimpan kategori rinci pada BarangUmum. Laporan lama tetap memuat klasifikasi yang sudah dicatat.
+- Beranda, filter katalog, dan formulir laporan memakai daftar kategori yang sama. Kartu laporan menampilkan label dan ikon dari daftar tersebut.
+- Build, format, 8 tes klien API, dan 7 skenario browser frontend lulus. Pemeriksaan tambahan memverifikasi tautan katalog dan radio formulir pada 320, 390, 768, dan 1440 px dengan data fiktif. Screenshot pilihan kategori di HP ditinjau langsung.
+- Java 21 dan PostgreSQL lokal menjalankan `clean verify` dengan 118 tes lulus. Tes mencakup simpan, baca, dan filter setiap kategori, pemisahan Barang umum dari kategori rinci, serta upgrade V1–V8. Tes awal menemukan parameter SQL tanpa tipe saat filter kategori kosong. Query yang memakai perbandingan dengan discriminator bertipe lulus saat seluruh suite diulang.
+
 ### 15 Desember 2026 — Perapian pencarian dan pilihan jenis laporan
 
 - Pengguna meminta tata letak pada dua screenshot dirapikan, terutama pencarian barang. Reproduksi lokal membuktikan ring fokus input pencarian menempel ke ikon/tombol dan legend Jenis laporan masuk ke grid sehingga dua pilihan terletak diagonal pada 768/1024/1440 px.

@@ -158,7 +158,7 @@ class FoundlyApplicationTests extends DatabaseIntegrationTest {
     @EnumSource(KategoriBarang.class)
     void laporanTersimpanDenganPelaporDanPolymorphism(KategoriBarang kategori) throws Exception {
         Long penggunaId = registrasiDanLogin();
-        String nama = "Uji " + kategori;
+        String nama = "KategoriUji" + UUID.randomUUID();
         HttpResponse<String> dibuat = request("POST", "/api/laporan",
                 payloadLaporan("PENEMUAN", kategori.name(), nama), true);
 
@@ -177,14 +177,18 @@ class FoundlyApplicationTests extends DatabaseIntegrationTest {
         switch (kategori) {
             case ELEKTRONIK -> assertThat(panduan).contains("nomor seri");
             case KARTU_IDENTITAS -> assertThat(panduan).contains("identitas pendukung");
-            case UMUM -> assertThat(panduan).contains("ciri tersembunyi");
+            default -> assertThat(panduan).contains("ciri tersembunyi");
         }
         assertThat(detail.body()).doesNotContain("ciriPrivat", "RAHASIA-UJI", "pelapor");
         assertThat(jdbc.queryForObject("select b.ciri_privat from barang b join laporan l on l.barang_id=b.id where l.id=?",
                 String.class, id)).isEqualTo("RAHASIA-UJI");
 
+        KategoriBarang pembanding = kategori == KategoriBarang.UMUM ? KategoriBarang.KUNCI : KategoriBarang.UMUM;
+        assertThat(request("POST", "/api/laporan", payloadLaporan("PENEMUAN", pembanding.name(), nama), true)
+                .statusCode()).isEqualTo(201);
+
         HttpResponse<String> daftar = request("GET",
-                "/api/laporan?kategori=" + kategori.name() + "&kataKunci=Uji%20" + kategori.name(), null, false);
+                "/api/laporan?kategori=" + kategori.name() + "&kataKunci=" + nama, null, false);
         assertThat(daftar.statusCode()).isEqualTo(200);
         JsonNode hasil = json.readTree(daftar.body());
         assertThat(hasil.get("totalElements").asLong()).isEqualTo(1);

@@ -180,12 +180,68 @@ export function Pagination({ data, onPage }) {
     </nav>
   );
 }
+export const reportCategories = [
+  {
+    value: "KARTU_IDENTITAS",
+    label: "Kartu identitas",
+    icon: "card",
+    example: "KTM, KTP, SIM",
+  },
+  {
+    value: "ELEKTRONIK",
+    label: "Elektronik",
+    formLabel: "Barang elektronik",
+    icon: "laptop",
+    example: "Ponsel, earphone, laptop",
+  },
+  {
+    value: "TAS_DOMPET",
+    label: "Tas & dompet",
+    icon: "bag",
+    example: "Ransel, tote bag, dompet",
+  },
+  {
+    value: "KUNCI",
+    label: "Kunci",
+    icon: "key",
+    example: "Kunci motor, rumah, loker",
+  },
+  {
+    value: "PAKAIAN_AKSESORI",
+    label: "Pakaian & aksesori",
+    icon: "shirt",
+    example: "Jaket, topi, kacamata",
+  },
+  {
+    value: "BUKU_ALAT_TULIS",
+    label: "Buku & alat tulis",
+    icon: "activity",
+    example: "Buku, pulpen, kotak pensil",
+  },
+  {
+    value: "BOTOL_MINUM",
+    label: "Botol minum",
+    icon: "bottle",
+    example: "Tumbler, termos, botol",
+  },
+  {
+    value: "UMUM",
+    label: "Barang umum",
+    icon: "grid",
+    example: "Payung dan barang lainnya",
+  },
+];
+
+const categoryByCode = Object.fromEntries(
+  reportCategories.map((category) => [category.value, category]),
+);
+
 export const labels = {
   KEHILANGAN: "Kehilangan",
   PENEMUAN: "Penemuan",
-  ELEKTRONIK: "Elektronik",
-  KARTU_IDENTITAS: "Kartu identitas",
-  UMUM: "Barang umum",
+  ...Object.fromEntries(
+    reportCategories.map(({ value, label }) => [value, label]),
+  ),
   AKTIF: "Masih dicari",
   MENUNGGU_PENITIPAN: "Menunggu penitipan",
   TERSEDIA: "Tersedia klaim",
@@ -316,6 +372,16 @@ const iconPaths = {
       <path d="M8 8V6a4 4 0 0 1 8 0v2M9 13h6" />
     </>
   ),
+  key: (
+    <>
+      <circle cx="16" cy="8" r="4.5" />
+      <path d="m13 11-9 9m2-2 2 2m1-5 2 2" />
+    </>
+  ),
+  shirt: <path d="m8 4-6 4 3 5 3-2v9h8v-9l3 2 3-5-6-4a4 4 0 0 1-8 0Z" />,
+  bottle: (
+    <path d="M9 3h6v4l3 4v7a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-7l3-4Zm0 4h6M6 13h12" />
+  ),
   laptop: (
     <>
       <rect x="5" y="4" width="14" height="12" rx="2" />
@@ -362,15 +428,7 @@ export function Icon({ name, ...props }) {
 export function ItemIcon({ category }) {
   return (
     <span className={`item-icon ${category?.toLowerCase()}`}>
-      <Icon
-        name={
-          category === "ELEKTRONIK"
-            ? "laptop"
-            : category === "KARTU_IDENTITAS"
-              ? "card"
-              : "bag"
-        }
-      />
+      <Icon name={categoryByCode[category]?.icon || "bag"} />
     </span>
   );
 }

@@ -18,6 +18,7 @@ import {
   Pagination,
   FilterTabs,
   labels,
+  reportCategories,
   dateText,
   jakartaNowInput,
   Avatar,
@@ -320,9 +321,9 @@ export function ReportsPage({ foundOnly = false }) {
           <Field label="Kategori">
             <select name="kategori" value={draft.kategori} onChange={change}>
               <option value="">Semua kategori</option>
-              {["ELEKTRONIK", "KARTU_IDENTITAS", "UMUM"].map((value) => (
+              {reportCategories.map(({ value, label }) => (
                 <option key={value} value={value}>
-                  {labels[value]}
+                  {label}
                 </option>
               ))}
             </select>
@@ -559,19 +560,7 @@ export function NewReportPage() {
         >
           <fieldset className="category-selector">
             <legend>Kategori barang</legend>
-            {[
-              [
-                "ELEKTRONIK",
-                "Barang elektronik",
-                "Perangkat, headphone, laptop",
-              ],
-              [
-                "KARTU_IDENTITAS",
-                "Kartu identitas",
-                "KTM, KTP, dan kartu identitas",
-              ],
-              ["UMUM", "Barang umum", "Dompet, kunci, buku, dan lainnya"],
-            ].map(([value, name, text]) => (
+            {reportCategories.map(({ value, label, formLabel, example }) => (
               <label
                 key={value}
                 className={category === value ? "selected" : ""}
@@ -584,8 +573,8 @@ export function NewReportPage() {
                   onChange={() => setCategory(value)}
                 />
                 <ItemIcon category={value} />
-                <strong>{name}</strong>
-                <small>{text}</small>
+                <strong>{formLabel || label}</strong>
+                <small>{example}</small>
               </label>
             ))}
           </fieldset>
