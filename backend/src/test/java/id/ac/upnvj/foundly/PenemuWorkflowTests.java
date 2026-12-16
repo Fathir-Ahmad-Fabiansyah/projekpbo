@@ -37,11 +37,12 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
                 "detailLokasi", "Meja depan", "waktuKejadian", "2026-01-01T10:00:00"));
         body.put("nomorWhatsapp", NOMOR);
         body.put("instagram", INSTAGRAM);
+        if (jenis.equals("KEHILANGAN")) body.put("detailBarangPublik", "Resleting berwarna kuning");
         return body;
     }
 
     private long report(Account owner, String jenis) throws Exception {
-        var created = owner.http().post("/api/laporan", reportBody(jenis));
+        var created = owner.http().publikasi(reportBody(jenis));
         assertThat(created.statusCode()).as(created.body()).isEqualTo(201);
         return json(created).get("id").asLong();
     }
@@ -75,9 +76,9 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         Account penemu = account(), pemilik = account();
         Map<String, Object> body = reportBody("KEHILANGAN");
         body.remove("nomorWhatsapp");
-        assertThat(pemilik.http().post("/api/laporan", body).statusCode()).isEqualTo(400);
+        assertThat(pemilik.http().publikasi(body).statusCode()).isEqualTo(400);
         body.put("jenis", "PENEMUAN");
-        var result = penemu.http().post("/api/laporan", body);
+        var result = penemu.http().publikasi(body);
         assertThat(result.statusCode()).isEqualTo(201);
         assertThat(json(result).get("status").asText()).isEqualTo("TERSEDIA");
         long report = json(result).get("id").asLong();

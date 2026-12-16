@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { chromium } from "@playwright/test";
+import { publishReport } from "./photo-fixture.js";
 
 // Membuat satu akun dan satu laporan fiktif pada deployment yang diuji.
 const web = new URL(process.env.FOUNDLY_SMOKE_WEB_URL);
@@ -74,21 +75,30 @@ try {
   assert.equal((await call("/api/auth/me")).status, 200);
   assert.equal((await call("/api/laporan", {}, false)).status, 403);
   const secret = `Ciri privat uji ${randomUUID()}`;
-  const report = await call("/api/laporan", {
-    jenis: "KEHILANGAN",
-    kategori: "ELEKTRONIK",
-    namaBarang: "Headphone uji integrasi cloud",
-    deskripsiPublik: "Data fiktif pengujian koneksi, bukan kehilangan nyata.",
-    ciriPrivat: secret,
-    kampus: "Pondok Labu",
-    area: "Gedung FIK",
-    detailLokasi: "Meja uji",
-    waktuKejadian: "2026-11-01T09:00:00",
-  });
-  assert.equal(report.status, 201);
-  const detail = await call(`/api/laporan/${report.data.id}`);
+  const report = await publishReport(
+    page.request,
+    `${web.origin}/api/laporan`,
+    {
+      jenis: "PENEMUAN",
+      kategori: "ELEKTRONIK",
+      namaBarang: "Headphone uji integrasi cloud",
+      deskripsiPublik: "Data fiktif pengujian koneksi.",
+      ciriPrivat: secret,
+      kampus: "Pondok Labu",
+      area: "Gedung FIK",
+      detailLokasi: "Meja uji",
+      waktuKejadian: "2026-11-01T09:00:00",
+    },
+  );
+  assert.equal(report.status(), 201, await report.text());
+  const { id } = await report.json();
+  const detail = await call(`/api/laporan/${id}`);
   assert.equal(detail.status, 200);
   assert.equal(JSON.stringify(detail.data).includes(secret), false);
+  assert.equal(
+    (await call(`/api/penemu/laporan/${id}/ciri`)).data.ciri,
+    secret,
+  );
   assert.equal((await call("/api/auth/logout", {})).status, 204);
   assert.equal((await call("/api/auth/me")).status, 401);
   assert.deepEqual([...apiOrigins], [web.origin]);

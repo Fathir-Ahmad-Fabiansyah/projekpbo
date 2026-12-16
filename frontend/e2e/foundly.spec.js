@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
+import { itemPhoto, publishReport } from "./photo-fixture.js";
 
 const password = "PasswordUji-Foundly123";
 const web = process.env.FOUNDLY_E2E_WEB_URL || "http://localhost:5173";
@@ -34,18 +35,20 @@ test.beforeAll(async ({ playwright }) => {
     });
     await post("/api/auth/login", { email, password });
     for (let index = total; index < 7; index++) {
-      await post("/api/laporan", {
+      const created = await publishReport(seed, `${api}/api/laporan`, {
         jenis: index % 2 === 0 ? "PENEMUAN" : "KEHILANGAN",
         kategori: "ELEKTRONIK",
         namaBarang: `Headphone kampus uji awal ${index + 1}`,
         deskripsiPublik: "Data fiktif untuk pengujian katalog dan paginasi.",
         ciriPrivat: "Ciri privat data uji awal.",
+        detailBarangPublik: "Bantalan berwarna abu-abu",
         kampus: "Pondok Labu",
         area: "Gedung FIK",
         detailLokasi: "Meja uji",
         waktuKejadian: "2026-11-01T09:00:00",
         nomorWhatsapp: "081200000001",
       });
+      expect(created.status(), await created.text()).toBe(201);
     }
   } finally {
     await seed.dispose();
@@ -120,7 +123,12 @@ async function report(page, { kind, name, secret }) {
   await page
     .getByLabel("Deskripsi publik", { exact: true })
     .fill("Headphone hitam dengan bantalan abu-abu.");
-  await page.getByLabel("Ciri privat", { exact: false }).fill(secret);
+  await page
+    .getByLabel(kind === "PENEMUAN" ? "Ciri privat" : "Detail barang publik", {
+      exact: true,
+    })
+    .fill(secret);
+  await page.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
   await page.getByLabel("Kampus", { exact: true }).fill("Pondok Labu");
   await page.getByLabel("Area / gedung", { exact: true }).fill("Gedung FIK");
   await page
@@ -404,7 +412,7 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
       ownerEmail = uniqueEmail();
     await register(finder, finderEmail);
     await login(finder, finderEmail);
-    const created = await call(finder, "/api/laporan", {
+    const created = await publishReport(finder.request, `${api}/api/laporan`, {
       jenis: "PENEMUAN",
       kategori: "UMUM",
       namaBarang: `Dompet skenario ${randomUUID().slice(0, 8)}`,
@@ -416,8 +424,8 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
       waktuKejadian: "2026-11-01T09:00:00",
       nomorWhatsapp: "081200000001",
     });
-    expect(created.status).toBe(201);
-    const foundId = created.data.id;
+    expect(created.status(), await created.text()).toBe(201);
+    const foundId = (await created.json()).id;
     await login(
       staff,
       process.env.FOUNDLY_E2E_PETUGAS_EMAIL,
@@ -872,6 +880,7 @@ test("keadaan loading/kosong/gagal dan sesi berakhir ditampilkan", async ({
     .getByLabel("Deskripsi publik", { exact: true })
     .fill("Deskripsi uji");
   await page.getByLabel("Ciri privat", { exact: false }).fill("Ciri uji");
+  await page.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
   await page.getByLabel("Kampus", { exact: true }).fill("Limo");
   await page.getByLabel("Area / gedung", { exact: true }).fill("FIK");
   await page.getByLabel("Detail lokasi", { exact: true }).fill("Meja");

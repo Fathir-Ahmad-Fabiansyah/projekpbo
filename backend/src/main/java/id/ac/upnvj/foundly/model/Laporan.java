@@ -47,14 +47,24 @@ public class Laporan {
     @Embedded
     private KontakPemilik kontak;
     private LocalDateTime dihapusAt;
+    @Column(length = 2000)
+    private String detailBarangPublik;
+    @Column(nullable = false)
+    private boolean fotoWajib;
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "foto_id", unique = true)
     private FotoLaporan foto;
 
     public FotoLaporan getFoto() { return foto; }
+    public boolean isFotoWajib() { return fotoWajib; }
+    public void wajibkanFoto() {
+        if (foto == null) throw new IllegalArgumentException("Foto barang wajib diisi");
+        fotoWajib = true;
+    }
     public void ubahFoto(FotoLaporan foto) {
-        if (jenis != JenisLaporan.PENEMUAN || dihapusAt != null)
-            throw new KonflikProsesException("Foto hanya untuk laporan temuan yang belum dihapus.");
+        if (dihapusAt != null)
+            throw new KonflikProsesException("Laporan sudah dihapus.");
+        if (foto == null && fotoWajib) throw new KonflikProsesException("Laporan ini wajib memiliki foto");
         this.foto = foto;
     }
 
@@ -124,6 +134,20 @@ public class Laporan {
         }
         pastikanStatus(JenisLaporan.KEHILANGAN, StatusLaporan.AKTIF);
     }
+
+    public void pastikanMenerimaTanggapan() {
+        if (isDihapus()) throw new KonflikProsesException("Laporan sudah dihapus");
+        pastikanStatus(JenisLaporan.KEHILANGAN, StatusLaporan.AKTIF);
+    }
+
+    public void tetapkanDetailBarangPublik(String detail) {
+        if (jenis != JenisLaporan.KEHILANGAN || detail == null || detail.isBlank() || detail.trim().length() > 2000) {
+            throw new IllegalArgumentException("Isi detail publik laporan kehilangan");
+        }
+        detailBarangPublik = detail.trim();
+    }
+
+    public String getDetailBarangPublik() { return detailBarangPublik; }
 
     public void tungguPenyerahan() {
         pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.TERSEDIA);

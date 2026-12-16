@@ -181,7 +181,7 @@ class FoundlyApplicationTests extends DatabaseIntegrationTest {
         }
         assertThat(detail.body()).doesNotContain("ciriPrivat", "RAHASIA-UJI", "pelapor");
         assertThat(jdbc.queryForObject("select b.ciri_privat from barang b join laporan l on l.barang_id=b.id where l.id=?",
-                String.class, id)).isEqualTo("RAHASIA-UJI");
+                String.class, id)).startsWith("enc:v1:").doesNotContain("RAHASIA-UJI");
 
         KategoriBarang pembanding = kategori == KategoriBarang.UMUM ? KategoriBarang.KUNCI : KategoriBarang.UMUM;
         assertThat(request("POST", "/api/laporan", payloadLaporan("PENEMUAN", pembanding.name(), nama), true)
@@ -310,6 +310,7 @@ class FoundlyApplicationTests extends DatabaseIntegrationTest {
         return """
                 {"jenis":"%s","kategori":"%s","namaBarang":"%s",
                  "deskripsiPublik":"Barang berwarna hitam","ciriPrivat":"RAHASIA-UJI",
+                 "detailBarangPublik":"Barang mempunyai bingkai abu",
                  "kampus":"Pondok Labu","area":"Kantin","detailLokasi":"Dekat meja depan",
                  "waktuKejadian":"2026-01-01T10:00:00","nomorWhatsapp":"081200000001"}
                 """.formatted(jenis, kategori, nama);
@@ -325,13 +326,15 @@ class FoundlyApplicationTests extends DatabaseIntegrationTest {
     }
 
     private HttpResponse<String> request(String method, String path, String body, boolean denganCsrf) throws Exception {
+        boolean publikasi = method.equals("POST") && path.equals("/api/laporan") && body != null;
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
                 .timeout(Duration.ofSeconds(20))
-                .header("Content-Type", "application/json");
+                .header("Content-Type", publikasi ? TestSession.MULTIPART : "application/json");
         if (denganCsrf) {
             builder.header("X-CSRF-TOKEN", tokenCsrf());
         }
         builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
+                : publikasi ? TestSession.multipartBody("laporan", body, TestSession.png(16, 16), "image/png")
                 : HttpRequest.BodyPublishers.ofString(body));
         return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
     }

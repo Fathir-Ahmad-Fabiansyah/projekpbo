@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { itemPhoto } from "./photo-fixture.js";
 const web = process.env.FOUNDLY_E2E_WEB_URL || "http://localhost:5173";
 
 async function login(page) {
@@ -30,24 +31,7 @@ async function login(page) {
     page.getByRole("button", { name: "Keluar", exact: true }),
   ).toBeVisible();
 }
-async function file(page) {
-  const base64 = await page.evaluate(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 80;
-    canvas.height = 60;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#4d563c";
-    ctx.fillRect(10, 10, 60, 40);
-    return canvas.toDataURL("image/png").split(",")[1];
-  });
-  return {
-    name: "tas-uji.png",
-    mimeType: "image/png",
-    buffer: Buffer.from(base64, "base64"),
-  };
-}
-
-test("foto temuan dari form tersimpan, tampil publik, dapat diganti dan dihapus pemilik", async ({
+test("foto wajib temuan tampil publik dan dapat diganti oleh pemilik", async ({
   page,
 }) => {
   await login(page);
@@ -64,9 +48,7 @@ test("foto temuan dari form tersimpan, tampil publik, dapat diganti dan dihapus 
   await page
     .getByLabel("Ciri privat", { exact: true })
     .fill("Tanda tersembunyi untuk pengujian foto");
-  await page
-    .getByLabel("Foto barang (opsional)")
-    .setInputFiles(await file(page));
+  await page.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
   await expect(page.getByAltText("Pratinjau foto barang")).toBeVisible();
   await page.getByRole("checkbox").nth(0).check();
   await page.getByRole("checkbox").nth(1).check();
@@ -81,9 +63,7 @@ test("foto temuan dari form tersimpan, tampil publik, dapat diganti dan dihapus 
   await expect(photo).toBeVisible();
   await expect(photo).toHaveAttribute("src", initial);
   await page.getByRole("link", { name: "Kelola laporan", exact: true }).click();
-  await page
-    .getByLabel("Foto barang (opsional)")
-    .setInputFiles(await file(page));
+  await page.getByLabel("Foto barang (opsional)").setInputFiles(itemPhoto);
   await page.getByRole("button", { name: "Simpan foto", exact: true }).click();
   await expect(
     page.getByText("Foto barang disimpan.", { exact: true }),
@@ -103,12 +83,9 @@ test("foto temuan dari form tersimpan, tampil publik, dapat diganti dan dihapus 
     path: "../.local/audit-photo-management.png",
     fullPage: true,
   });
-  await page.getByRole("button", { name: "Hapus foto", exact: true }).click();
   await expect(
-    page.getByText("Foto barang dihapus.", { exact: true }),
-  ).toBeVisible();
-  await expect(photo).toHaveCount(0);
-  expect((await page.request.get(replaced)).status()).toBe(404);
+    page.getByRole("button", { name: "Hapus foto", exact: true }),
+  ).toHaveCount(0);
 });
 
 test("pilihan foto menolak format dan ukuran keliru serta dibersihkan saat beralih ke kehilangan", async ({
@@ -118,7 +95,7 @@ test("pilihan foto menolak format dan ukuran keliru serta dibersihkan saat beral
   page.on("pageerror", (error) => errors.push(error.message));
   await login(page);
   await page.goto(`${web}/#/laporan/baru`);
-  const input = page.getByLabel("Foto barang (opsional)");
+  const input = page.getByLabel("Foto barang (wajib)");
   await input.setInputFiles({
     name: "berkas.svg",
     mimeType: "image/svg+xml",
@@ -135,13 +112,14 @@ test("pilihan foto menolak format dan ukuran keliru serta dibersihkan saat beral
   await expect(
     page.getByText("Foto maksimal 2 MiB.", { exact: true }),
   ).toBeVisible();
-  await input.setInputFiles(await file(page));
+  await input.setInputFiles(itemPhoto);
   await expect(page.getByAltText("Pratinjau foto barang")).toBeVisible();
   await page.getByRole("button", { name: "Batalkan pilihan foto" }).click();
   await expect(page.getByAltText("Pratinjau foto barang")).toHaveCount(0);
-  await input.setInputFiles(await file(page));
+  await input.setInputFiles(itemPhoto);
   await page.getByRole("radio", { name: /Saya Kehilangan Barang/ }).check();
-  await expect(input).toHaveCount(0);
+  await expect(input).toBeVisible();
+  await expect(page.getByAltText("Pratinjau foto barang")).toHaveCount(0);
   await page.getByRole("radio", { name: /Saya Menemukan Barang/ }).check();
   await expect(page.getByAltText("Pratinjau foto barang")).toHaveCount(0);
   await expect(input).toBeVisible();

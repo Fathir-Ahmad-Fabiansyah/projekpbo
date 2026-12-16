@@ -37,10 +37,11 @@ class WorkflowIntegrationTests extends DatabaseIntegrationTest {
         return new Account(id, email, http);
     }
     private long report(Account actor, String jenis) throws Exception {
-        var result = actor.http().post("/api/laporan", Map.of("jenis", jenis, "kategori", "ELEKTRONIK",
-                "namaBarang", "Perangkat " + UUID.randomUUID(), "deskripsiPublik", "Hitam dan ringan",
-                "ciriPrivat", "SERIAL-PRIVAT-ALUR", "kampus", "Pondok Labu", "area", "FIK",
-                "detailLokasi", "Meja depan", "waktuKejadian", "2026-01-01T10:00:00", "nomorWhatsapp", "081200000001"));
+        var result = actor.http().publikasi(Map.ofEntries(Map.entry("jenis", jenis), Map.entry("kategori", "ELEKTRONIK"),
+                Map.entry("namaBarang", "Perangkat " + UUID.randomUUID()), Map.entry("deskripsiPublik", "Hitam dan ringan"),
+                Map.entry("ciriPrivat", "SERIAL-PRIVAT-ALUR"), Map.entry("kampus", "Pondok Labu"), Map.entry("area", "FIK"),
+                Map.entry("detailLokasi", "Meja depan"), Map.entry("waktuKejadian", "2026-01-01T10:00:00"),
+                Map.entry("nomorWhatsapp", "081200000001"), Map.entry("detailBarangPublik", "Hitam dengan bingkai abu")));
         assertThat(result.statusCode()).isEqualTo(201);
         return json(result).get("id").asLong();
     }

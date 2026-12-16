@@ -1,6 +1,6 @@
 # proyekOOPSMT3 — Foundly
 
-Catatan keputusan proyek, diperbarui 15 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
+Catatan keputusan proyek, diperbarui 16 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
 
 ## Konteks dan tujuan
 
@@ -118,6 +118,13 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - ERD target sudah dibuat di `docs/erd.md`. Diagram class konseptual masih berada di percakapan dan belum memiliki file final tersendiri.
 
 ## Riwayat perubahan
+
+### 16 Desember 2026 — Beranda temuan dan kehilangan dengan tanggapan dua arah
+
+- Memisahkan beranda Temuan dan Kehilangan. API dan form publikasi mewajibkan foto untuk keduanya. Temuan baru menyimpan ciri dengan AES-256-GCM dan kehilangan baru menampilkan detail barang publik. V9 mempertahankan laporan lama, termasuk foto opsional dan ciri privat berformat lama.
+- Penemu bisa menanggapi laporan kehilangan dengan foto privat dan deskripsi. Hanya pengirim dan pelapor yang dapat melihat fotonya. Kontak kehilangan dibuka untuk pengirim yang tanggapannya diterima. Pemilik dapat menolak, mengakhiri, atau mengarsipkan laporan.
+- Java 21 dan PostgreSQL lokal lulus 120 tes. Frontend lulus 8 tes klien API dan 33 skenario browser dengan data fiktif, termasuk alur persetujuan dua arah, foto privat, upgrade V9, dan pembukaan kontak setelah persetujuan. Pemeriksaan format dan build Vite lulus.
+- Perubahan disiapkan di branch `feat/dua-alur-barang`. Sebelum digabung ke main dan diterapkan ke produksi, set kunci Base64 32 byte pada environment backend Railway melalui `FOUNDLY_CIRI_KEY`. Kunci disimpan di luar repo dan database. Cara konfigurasi ada di `docs/alur-temuan-kehilangan.md`.
 
 ### 15 Desember 2026 — Rapikan form pencarian beranda
 

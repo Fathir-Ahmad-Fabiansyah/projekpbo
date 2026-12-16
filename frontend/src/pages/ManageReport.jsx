@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api/index.js";
 import { PhotoPicker, ReportPhoto } from "../ReportPhoto.jsx";
+import { IncomingLossResponses } from "./LossResponses.jsx";
 import {
   useLoad,
   useAuth,
@@ -69,7 +70,7 @@ function ManagePhoto({ report, onChange }) {
         <button disabled={!photo || busy} onClick={() => save()}>
           {busy ? "Menyimpan…" : "Simpan foto"}
         </button>
-        {report.fotoUrl && (
+        {report.fotoUrl && !report.fotoWajib && (
           <button
             className="secondary"
             disabled={busy}
@@ -91,6 +92,10 @@ function ManageReport({ report, version, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const found = report.jenis === "PENEMUAN";
+  const [showSecret, setShowSecret] = useState(false);
+  const secret = useLoad(
+    found && showSecret ? `/api/penemu/laporan/${report.id}/ciri` : null,
+  );
   const claims = useLoad(
     found
       ? `/api/penemu/laporan/${report.id}/klaim?page=${page}&size=10`
@@ -129,7 +134,7 @@ function ManageReport({ report, version, onChange }) {
       >
         {found
           ? "Baca ciri spesifik, hubungi pengaju, lalu putuskan klaim yang sesuai dengan barangnya"
-          : "Kelola laporan kehilangan Anda"}
+          : "Periksa foto dan deskripsi dari penemu sebelum menerima tanggapannya"}
       </PageTitle>
       <div className="panel report-management-bar">
         <div>
@@ -163,16 +168,34 @@ function ManageReport({ report, version, onChange }) {
         </p>
       )}
       <Notice error={error} />
-      {found && (
-        <ManagePhoto
-          key={report.fotoUrl || "empty"}
-          report={report}
+      <ManagePhoto
+        key={report.fotoUrl || "empty"}
+        report={report}
+        onChange={onChange}
+      />
+      {!found && (
+        <IncomingLossResponses
+          reportId={report.id}
+          version={version}
           onChange={onChange}
         />
       )}
       {found && (
         <section aria-label="Klaim masuk">
           <h2>Klaim masuk</h2>
+          <button
+            className="secondary"
+            type="button"
+            aria-expanded={showSecret}
+            onClick={() => setShowSecret(!showSecret)}
+          >
+            {showSecret ? "Sembunyikan ciri terkunci" : "Lihat ciri terkunci"}
+          </button>
+          {showSecret && (
+            <LoadState state={secret}>
+              {(data) => <p className="preserve-text">{data.ciri}</p>}
+            </LoadState>
+          )}
           <p className="privacy-note">
             Kontak di halaman ini hanya dapat dilihat Anda sebagai penemu
             laporan terkait
@@ -208,8 +231,9 @@ function ManageReport({ report, version, onChange }) {
           submitLabel="Ya, hapus laporan"
         >
           <p>
-            Laporan akan hilang dari beranda dan pencarian — klaim yang belum
-            diputuskan akan dibatalkan, sedangkan riwayat tetap tersimpan
+            {found
+              ? "Laporan disembunyikan dari beranda dan pencarian. Klaim yang masih menunggu keputusan dibatalkan"
+              : "Laporan disembunyikan dari beranda dan pencarian. Tanggapan yang masih menunggu keputusan dibatalkan"}
           </p>
         </ConfirmDialog>
       )}

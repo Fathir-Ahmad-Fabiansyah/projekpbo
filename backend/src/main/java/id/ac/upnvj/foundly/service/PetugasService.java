@@ -15,11 +15,13 @@ public class PetugasService {
     private final LaporanRepository laporanRepository;
     private final AksesAkunService akses;
     private final PenggunaRepository penggunaRepository;
+    private final EnkripsiCiri enkripsi;
     public PetugasService(LaporanRepository laporanRepository, AksesAkunService akses,
-                          PenggunaRepository penggunaRepository) {
+                          PenggunaRepository penggunaRepository, EnkripsiCiri enkripsi) {
         this.laporanRepository = laporanRepository;
         this.akses = akses;
         this.penggunaRepository = penggunaRepository;
+        this.enkripsi = enkripsi;
     }
 
     public HalamanResponse<PetugasPenggunaResponse> pengguna(Long aktorId, String kataKunci,
@@ -35,12 +37,12 @@ public class PetugasService {
         Page<Laporan> hasil = status == null
                 ? laporanRepository.findByJenis(JenisLaporan.PENEMUAN, halaman)
                 : laporanRepository.findByJenisAndStatus(JenisLaporan.PENEMUAN, status, halaman);
-        return HalamanResponse.dari(hasil.map(PetugasLaporanResponse::dari));
+        return HalamanResponse.dari(hasil.map(this::response));
     }
 
     public PetugasLaporanResponse detail(Long aktorId, Long laporanId) {
         akses.petugas(aktorId);
-        return PetugasLaporanResponse.dari(laporanRepository.findById(laporanId)
+        return response(laporanRepository.findById(laporanId)
                 .orElseThrow(() -> new LaporanTidakDitemukanException(laporanId)));
     }
 
@@ -50,6 +52,9 @@ public class PetugasService {
         Laporan laporan = laporanRepository.kunci(laporanId)
                 .orElseThrow(() -> new LaporanTidakDitemukanException(laporanId));
         laporan.terimaPenitipan(petugas, request.lokasiPenitipan());
-        return PetugasLaporanResponse.dari(laporan);
+        return response(laporan);
+    }
+    private PetugasLaporanResponse response(Laporan laporan) {
+        return PetugasLaporanResponse.dari(laporan, enkripsi.buka(laporan.getBarang().getCiriPrivat()));
     }
 }

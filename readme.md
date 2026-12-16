@@ -6,10 +6,10 @@ database PostgreSQL 18, dan frontend React + CSS yang terhubung ke API Java.
 
 ## Tahap saat ini
 
-Audit 15 Desember 2026 menambahkan satu foto publik opsional per laporan temuan,
-logo F sesuai referensi pengguna, serta koreksi label kehilangan dan pencarian
-literal. Foto dapat ditambah/diganti/dihapus oleh pemilik melalui Laporan saya.
-Lihat [panduan foto](docs/foto-temuan.md) dan [cakupan audit](docs/audit-15-desember-2026.md).
+Temuan dan kehilangan punya beranda terpisah. Laporan baru wajib memuat foto.
+Temuan menyimpan ciri privat terenkripsi. Kehilangan menampilkan detail publik
+dan menerima tanggapan berisi foto privat. Lihat [alur dan konfigurasi](docs/alur-temuan-kehilangan.md)
+serta [panduan foto](docs/foto-temuan.md).
 
 Alur penemu tersedia pada perubahan 13 Desember 2026: klaim dengan ciri spesifik,
 WhatsApp wajib/Instagram opsional, pemeriksaan dan keputusan oleh penemu, serta
@@ -134,8 +134,11 @@ nilai token pada header `X-CSRF-TOKEN`. Postman biasanya menyimpan cookie secara
 otomatis. Urutan request dan contoh body akun dijelaskan lengkap di
 [dokumentasi tahap 2](docs/tahap-2-autentikasi.md).
 
-Setelah login, kirim `POST http://127.0.0.1:8081/api/laporan`, Body → raw → JSON,
-header CSRF dari sesi yang sama, lalu gunakan [contoh body](docs/laporan-contoh.json).
+Setelah login, kirim `POST http://127.0.0.1:8081/api/laporan` sebagai
+`multipart/form-data`. Isi part `laporan` dengan [contoh JSON](docs/laporan-contoh.json)
+bertipe `application/json` dan part `foto` dengan JPEG atau PNG. Kirim header CSRF
+dari sesi yang sama. Siapkan `FOUNDLY_CIRI_KEY` untuk publikasi temuan sesuai
+[panduan konfigurasi](docs/alur-temuan-kehilangan.md).
 Daftar publik dapat dicoba langsung dari root proyek:
 
 ```sh

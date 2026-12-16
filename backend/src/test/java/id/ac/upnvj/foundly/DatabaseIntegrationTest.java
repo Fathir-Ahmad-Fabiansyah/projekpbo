@@ -21,6 +21,7 @@ abstract class DatabaseIntegrationTest {
         registry.add("spring.datasource.url", DATABASE::url);
         registry.add("spring.datasource.username", DATABASE::username);
         registry.add("spring.datasource.password", DATABASE::password);
+        registry.add("FOUNDLY_CIRI_KEY", () -> java.util.Base64.getEncoder().encodeToString(new byte[32]));
     }
 
     private static Database mulaiDatabase() {

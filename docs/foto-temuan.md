@@ -1,10 +1,11 @@
-# Foto barang temuan
+# Foto barang
 
-Mulai V7, satu laporan **PENEMUAN** boleh mempunyai satu foto publik opsional.
-Login → Buat laporan → Saya Menemukan Barang → pilih foto pada langkah 2 →
-periksa pratinjau → Terbitkan laporan. Laporan tanpa foto tetap dapat dibuat.
-Laporan saya → Lihat klaim masuk menyediakan penambahan, penggantian dan
-penghapusan foto, termasuk untuk laporan lama. Foto tampil pada kartu dan detail.
+Mulai V9, setiap laporan baru punya satu foto publik, baik temuan maupun
+kehilangan. Setelah login, buat laporan, pilih foto, periksa pratinjau lalu
+terbitkan laporan. Foto tampil di kartu dan detail. Pemilik dapat mengganti
+foto lewat **Laporan saya**. Laporan lama yang fotonya opsional masih bisa
+menambah atau menghapus foto. Foto tanggapan penemu untuk laporan kehilangan
+hanya terlihat oleh pengirim dan pelapor.
 
 - JPEG atau PNG asli, maksimal **2 MiB**, 6000 piksel per sisi dan 12 megapiksel.
   HEIC, SVG, GIF, PDF dan berkas lain ditolak. Ekspor foto ponsel sebagai JPEG/PNG.
@@ -27,11 +28,10 @@ penghapusan foto, termasuk untuk laporan lama. Foto tampil pada kartu dan detail
 
 | Permintaan | Isi dan akses |
 | --- | --- |
-| POST `/api/laporan`, `application/json` | Kontrak laporan tanpa foto yang lama, login + CSRF |
-| POST `/api/laporan`, `multipart/form-data` | Part `laporan`: JSON bertipe `application/json`; part `foto`: JPEG/PNG. Login + CSRF, penyimpanan laporan/gambar atomik |
+| POST `/api/laporan`, `multipart/form-data` | Part `laporan` berupa JSON bertipe `application/json` dan part `foto` berupa JPEG/PNG. Login + CSRF, keduanya disimpan dalam satu transaksi |
 | GET `/api/laporan/{id}/foto` | Publik, JPEG + `Cache-Control: no-store`; 404 bila tidak ada foto atau laporan diarsipkan |
-| PUT `/api/penemu/laporan/{id}/foto` | Multipart part `foto`; pemilik laporan temuan yang akunnya masih aktif + CSRF |
-| DELETE `/api/penemu/laporan/{id}/foto` | Pemilik aktif + CSRF; menghapus foto tanpa menghapus laporan |
+| PUT `/api/penemu/laporan/{id}/foto` | Multipart part `foto`, pemilik laporan dengan akun aktif + CSRF |
+| DELETE `/api/penemu/laporan/{id}/foto` | Pemilik dengan akun aktif + CSRF, khusus laporan lama dengan foto opsional |
 
 DTO laporan mendapat `fotoUrl` nullable seperti `/api/laporan/12/foto?v=3`.
 Parameter versi berubah saat gambar diganti. Byte/base64 gambar tidak masuk
@@ -41,13 +41,11 @@ browser menetapkan boundary; header CSRF dan cookie sesi tetap dikirim.
 `PengolahFoto`/`OrientasiExif` menggunakan Java ImageIO, BufferedImage,
 AffineTransform, ByteBuffer dan try-with-resources. Spring menerima multipart,
 memeriksa session/CSRF, memetakan HTTP, dan menjalankan transaksi JPA. Domain
-`Laporan.ubahFoto()` menjaga bahwa foto hanya milik laporan temuan yang belum
-diarsipkan. Tidak mengubah versi Java atau mengganti empat pilar PBO.
+`Laporan.ubahFoto()` menjaga aturan foto wajib dan status arsip.
 
 ## Penyimpanan dan hosting
 
-Flyway menambahkan V7 saat backend terbaru dijalankan; V1–V6 dan arsip MySQL
-tidak diedit. Tidak perlu environment baru. Gambar tahan restart/redeploy
+Flyway menambahkan aturan foto wajib melalui V9. Gambar tahan restart/redeploy
 karena berada di PostgreSQL. Kapasitas, biaya database, backup dan masa aktif
 hosting tetap mengikuti akun/plan pemilik; penyimpanan ini bukan kuota tak
 terbatas atau jaminan hosting gratis selamanya. Untuk skala lebih besar,

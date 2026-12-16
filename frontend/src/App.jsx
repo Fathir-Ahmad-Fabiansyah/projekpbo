@@ -21,6 +21,7 @@ import { HistoryPage } from "./pages/Workflow.jsx";
 import { ActivityPage, MyReportsPage, StaffPage } from "./pages/Dashboard.jsx";
 import { HomePage, SystemPage } from "./pages/Home.jsx";
 import { ManageReportPage } from "./pages/ManageReport.jsx";
+import { RespondToLoss, SentResponses } from "./pages/LossResponses.jsx";
 
 function Shell() {
   const fullRoute = useRoute();
@@ -49,6 +50,8 @@ function Shell() {
       "/": "Beranda",
       "/laporan": "Cari barang",
       "/temuan": "Barang temuan",
+      "/kehilangan": "Barang hilang",
+      "/tanggapan-saya": "Tanggapan saya",
       "/laporan/baru": "Buat laporan",
       "/masuk": "Masuk",
       "/daftar": "Daftar",
@@ -82,6 +85,7 @@ function Shell() {
       ? [
           ["/laporan-saya", "Laporan saya"],
           ["/klaim-saya", "Klaim saya"],
+          ["/tanggapan-saya", "Tanggapan saya"],
         ]
       : []),
     ...(user?.peran === "PETUGAS" ? [["/petugas", "Petugas"]] : []),
@@ -90,8 +94,19 @@ function Shell() {
   if (route === "/") page = <HomePage />;
   else if (["/masuk", "/daftar"].includes(route))
     page = <AuthPage key={route} register={route === "/daftar"} />;
-  else if (["/laporan", "/temuan"].includes(route))
-    page = <ReportsPage key={fullRoute} foundOnly={route === "/temuan"} />;
+  else if (["/laporan", "/temuan", "/kehilangan"].includes(route))
+    page = (
+      <ReportsPage
+        key={fullRoute}
+        board={
+          route === "/temuan"
+            ? "PENEMUAN"
+            : route === "/kehilangan"
+              ? "KEHILANGAN"
+              : ""
+        }
+      />
+    );
   else if (route === "/laporan/baru")
     page = (
       <RequireUser>
@@ -108,6 +123,18 @@ function Shell() {
     page = (
       <RequireUser>
         <ManageReportPage key={route} id={route.split("/")[2]} />
+      </RequireUser>
+    );
+  else if (/^\/laporan\/\d+\/tanggapi$/.test(route))
+    page = (
+      <RequireUser>
+        <RespondToLoss key={route} id={route.split("/")[2]} />
+      </RequireUser>
+    );
+  else if (route === "/tanggapan-saya")
+    page = (
+      <RequireUser>
+        <SentResponses />
       </RequireUser>
     );
   else if (/^\/laporan\/\d+$/.test(route))
@@ -193,7 +220,8 @@ function Shell() {
                   aria-current={
                     route === path ||
                     (path === "/laporan" &&
-                      (route === "/temuan" || /^\/laporan\/\d+/.test(route)))
+                      (["/temuan", "/kehilangan"].includes(route) ||
+                        /^\/laporan\/\d+/.test(route)))
                       ? "page"
                       : undefined
                   }

@@ -13,19 +13,24 @@ Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/
 | POST `/api/auth/google/login` | Publik + CSRF | Verifikasi Google + nonce, signup PENGGUNA atau login subject; email lama tidak digabung otomatis |
 | POST `/api/auth/google/link` | Login + CSRF | Tautkan Google dengan email sama ke akun sesi; pertahankan ID/password/role |
 | POST `/api/auth/logout` | Login + CSRF | Menghapus session/cookie |
-| GET `/api/laporan` | Publik | Filter jenis/kategori/kataKunci/kampus/area dan page/size |
+| GET `/api/laporan` | Publik | Filter jenis/kategori/kataKunci/kampus/area dan page/size. `terbuka=true` menyembunyikan laporan selesai atau dibatalkan |
 | GET `/api/laporan/{id}` | Publik | Data publik dan panduan subclass |
-| POST `/api/laporan` | Login | Membuat laporan dan barang dengan status awal domain |
-| POST `/api/laporan` multipart | Login + CSRF | Part JSON `laporan` + part JPEG/PNG `foto`, khusus temuan, atomik |
+| POST `/api/laporan` multipart | Login + CSRF | Part JSON `laporan` dan part JPEG/PNG `foto` wajib untuk kedua jenis laporan, disimpan dalam satu transaksi |
 | GET `/api/laporan/{id}/foto` | Publik | Foto JPEG normalisasi, no-store; 404 bila kosong/diarsipkan |
-| PUT/DELETE `/api/penemu/laporan/{id}/foto` | Pemilik temuan aktif + CSRF | Tambah/ganti multipart `foto`, atau hapus foto saja |
+| PUT/DELETE `/api/penemu/laporan/{id}/foto` | Pemilik dengan akun aktif + CSRF | Tambah atau ganti multipart `foto`. Hapus foto hanya jika opsional pada laporan lama |
 | GET `/api/akun/laporan` | Login | Hanya laporan milik sendiri |
 | GET `/api/penemu/laporan/{id}` | Pemilik laporan | Laporan sendiri untuk halaman kelola |
+| GET `/api/penemu/laporan/{id}/ciri` | Penemu laporan terkait | Membuka ciri privat temuan, no-store |
 | GET `/api/penemu/laporan/{id}/klaim` | Penemu laporan terkait | Bukti dan kontak klaim privat, no-store |
 | POST `/api/penemu/klaim/{id}/keputusan` | Penemu laporan terkait | Terima/tolak langsung, alasan wajib saat menolak |
 | POST `/api/penemu/klaim/{id}/serahkan` | Penemu laporan terkait | Selesaikan penyerahan atomik setelah klaim diterima |
-| DELETE `/api/penemu/laporan/{id}` | Pemilik laporan | Arsip dari publik tanpa hard delete, batalkan klaim tertunda |
+| DELETE `/api/penemu/laporan/{id}` | Pemilik laporan | Arsipkan dari publik, batalkan klaim atau tanggapan yang tertunda |
 | POST `/api/penemu/laporan/{id}/selesai` | Pemilik kehilangan | Tandai sudah ditemukan, selama tidak mendukung klaim aktif |
+| POST `/api/tanggapan-kehilangan/laporan/{id}` | Pengguna lain + CSRF | Kirim part multipart `foto` dan field `deskripsi` ke laporan kehilangan yang aktif |
+| GET `/api/tanggapan-kehilangan/laporan/{id}` | Pelapor kehilangan | Daftar privat tanggapan masuk |
+| GET `/api/tanggapan-kehilangan` | Pengirim | Daftar privat tanggapan sendiri. Kontak pelapor hanya muncul saat tanggapan disetujui |
+| POST `/api/tanggapan-kehilangan/{id}/keputusan` | Pelapor kehilangan + CSRF | Terima atau tolak dengan `{"disetujui": true}` atau `false` |
+| GET `/api/tanggapan-kehilangan/{id}/foto` | Pelapor dan pengirim tanggapan terkait | Foto privat, no-store |
 | GET `/api/petugas/pengguna` | Petugas aktif | Daftar akun privat; pencarian nama/email, filter status/Google, paginasi; hanya baca |
 | GET `/api/petugas/laporan?status=...` | Petugas | Antrean temuan dengan DTO privat |
 | GET `/api/petugas/laporan/{id}` | Petugas | Ciri privat, pelapor, dan penitipan untuk pemeriksaan |

@@ -13,7 +13,7 @@ public abstract class Barang {
     private String nama;
     @Column(nullable = false, length = 2000)
     private String deskripsiPublik;
-    @Column(nullable = false, length = 2000)
+    @Column(nullable = false, columnDefinition = "text")
     private String ciriPrivat;
     @Enumerated(EnumType.STRING)
     @Column(name = "kategori_rinci", length = 30)
@@ -46,6 +46,12 @@ public abstract class Barang {
     public String getDeskripsiPublik() { return deskripsiPublik; }
     // Hanya dipetakan ke DTO petugas; jangan gunakan pada LaporanResponse publik.
     public String getCiriPrivat() { return ciriPrivat; }
+    public void simpanCiriTerkunci(String terenkripsi) {
+        if (terenkripsi == null || !terenkripsi.startsWith("enc:v1:")) {
+            throw new IllegalArgumentException("Format ciri terkunci tidak valid");
+        }
+        ciriPrivat = terenkripsi;
+    }
     protected KategoriBarang getKategoriRinci() { return kategoriRinci; }
     public abstract KategoriBarang getKategori();
     public abstract String getPanduanBuktiKlaim();

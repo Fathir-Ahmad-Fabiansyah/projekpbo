@@ -17,7 +17,7 @@ class MigrasiUpgradeTests extends DatabaseIntegrationTest {
         Flyway.configure().locations("classpath:db/postgresql").dataSource(db.url(), db.username(), db.password()).target("2").load().migrate();
         Flyway latest = Flyway.configure().locations("classpath:db/postgresql").dataSource(db.url(), db.username(), db.password()).load();
         latest.migrate(); latest.validate();
-        assertThat(latest.info().current().getVersion().toString()).isEqualTo("8");
+        assertThat(latest.info().current().getVersion().toString()).isEqualTo("9");
         try (Connection connection = DriverManager.getConnection(db.url(), db.username(), db.password());
              Statement sql = connection.createStatement()) {
             try (ResultSet row = sql.executeQuery("SELECT l.id,l.status,b.nama,b.kategori,b.kategori_rinci,p.email,p.aktif FROM laporan l JOIN barang b ON b.id=l.barang_id JOIN pengguna p ON p.id=l.pelapor_id WHERE l.id=1")) {

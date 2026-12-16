@@ -36,9 +36,13 @@ if ($firstRun) {
         petugasPassword = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
     }
     $demoConfig | ConvertTo-Json | Set-Content -LiteralPath $demoConfigPath
-} else { $demoConfig = Get-Content -LiteralPath $demoConfigPath -Raw | ConvertFrom-Json }
+} else { $demoConfig = Get-Content -LiteralPath $demoConfigPath -Raw | ConvertFrom-Json -AsHashtable }
 if ($demoConfig.database -notmatch '^foundly_uas_demo_[a-z0-9]+$' -or $demoConfig.postgresPort -ne 15432) {
     throw 'Konfigurasi demo harus memakai database dan port instance uji khusus.'
+}
+if (!$demoConfig.ciriKey) {
+    $demoConfig.ciriKey = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    $demoConfig | ConvertTo-Json | Set-Content -LiteralPath $demoConfigPath
 }
 $demoPsql = Join-Path $demoLocal 'postgresql/pgsql/bin/psql.exe'
 $demoDbExists = & $demoPsql -X -h 127.0.0.1 -p 15432 -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$($demoConfig.database)'"
@@ -54,7 +58,9 @@ $demoArgs = @('-jar', "`"$demoJar`"", '--server.port=8081', '--debug=false',
     "--spring.datasource.url=jdbc:postgresql://127.0.0.1:15432/$($demoConfig.database)", '--spring.datasource.username=postgres', '--spring.datasource.password=',
     '--app.frontend-origin=http://localhost:5173,http://127.0.0.1:5173', '--logging.level.root=INFO',
     '--logging.level.org.springframework=INFO', '--logging.level.org.hibernate=INFO', '--server.servlet.session.cookie.secure=false')
+$previousCiriKey = $env:FOUNDLY_CIRI_KEY
 try {
+    $env:FOUNDLY_CIRI_KEY = $demoConfig.ciriKey
     if ($bootstrapNeeded -eq '0') {
         $env:FOUNDLY_BOOTSTRAP_EMAIL = $demoConfig.petugasEmail
         $env:FOUNDLY_BOOTSTRAP_PASSWORD = $demoConfig.petugasPassword
@@ -64,6 +70,7 @@ try {
     $backendProcess = Start-Process -FilePath $demoJava -ArgumentList $demoArgs -WindowStyle Hidden -WorkingDirectory $demoRoot -PassThru -RedirectStandardOutput (Join-Path $demoLocal 'backend-demo.log') -RedirectStandardError (Join-Path $demoLocal 'backend-demo-error.log')
     @{processId=$backendProcess.Id; startTicks=$backendProcess.StartTime.ToUniversalTime().Ticks} | ConvertTo-Json | Set-Content -LiteralPath $demoProcessPath
 } finally {
+    $env:FOUNDLY_CIRI_KEY = $previousCiriKey
     Remove-Item Env:FOUNDLY_BOOTSTRAP_EMAIL,Env:FOUNDLY_BOOTSTRAP_PASSWORD,Env:FOUNDLY_BOOTSTRAP_NAMA -ErrorAction SilentlyContinue
 }
 for ($attempt = 0; $attempt -lt 50; $attempt++) {

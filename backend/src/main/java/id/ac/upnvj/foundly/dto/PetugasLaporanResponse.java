@@ -7,8 +7,8 @@ import java.time.LocalDateTime;
 public record PetugasLaporanResponse(LaporanResponse laporan, String ciriPrivat,
         PenggunaResponse pelapor, String lokasiPenitipan, LocalDateTime diterimaAt,
         PenggunaResponse penerimaPenitipan) {
-    public static PetugasLaporanResponse dari(Laporan laporan) {
-        return new PetugasLaporanResponse(LaporanResponse.dari(laporan), laporan.getBarang().getCiriPrivat(),
+    public static PetugasLaporanResponse dari(Laporan laporan, String ciriPrivat) {
+        return new PetugasLaporanResponse(LaporanResponse.dari(laporan), ciriPrivat,
                 PenggunaResponse.dari(laporan.getPelapor()), laporan.getLokasiPenitipan(), laporan.getDiterimaAt(),
                 laporan.getPenerimaPenitipan() == null ? null : PenggunaResponse.dari(laporan.getPenerimaPenitipan()));
     }

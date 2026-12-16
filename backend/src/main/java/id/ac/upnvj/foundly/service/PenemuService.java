@@ -17,11 +17,16 @@ public class PenemuService {
     private final LaporanRepository laporanRepository;
     private final KlaimRepository klaimRepository;
     private final AksesAkunService akses;
+    private final EnkripsiCiri enkripsi;
+    private final TanggapanKehilanganRepository tanggapan;
 
-    public PenemuService(LaporanRepository laporanRepository, KlaimRepository klaimRepository, AksesAkunService akses) {
+    public PenemuService(LaporanRepository laporanRepository, KlaimRepository klaimRepository, AksesAkunService akses,
+                         EnkripsiCiri enkripsi, TanggapanKehilanganRepository tanggapan) {
         this.laporanRepository = laporanRepository;
         this.klaimRepository = klaimRepository;
         this.akses = akses;
+        this.enkripsi = enkripsi;
+        this.tanggapan = tanggapan;
     }
 
     public LaporanResponse laporan(Long aktorId, Long id) {
@@ -35,6 +40,12 @@ public class PenemuService {
         laporan.pastikanPenemu(akses.aktif(aktorId));
         return HalamanResponse.dari(klaimRepository.findByLaporanTemuanId(id,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))).map(KlaimPenemuResponse::dari));
+    }
+
+    public String ciriTemuan(Long aktorId, Long id) {
+        Laporan laporan = cariLaporan(id);
+        laporan.pastikanPenemu(akses.aktif(aktorId));
+        return enkripsi.buka(laporan.getBarang().getCiriPrivat());
     }
 
     @Transactional
@@ -62,6 +73,8 @@ public class PenemuService {
             for (Klaim klaim : klaimRepository.findByLaporanTemuanIdAndStatusInOrderByIdAsc(id, BELUM_DIPUTUSKAN)) {
                 klaim.tutupKarenaLaporanDihapus(pemilik);
             }
+        } else {
+            tanggapan.tutupTertunda(id);
         }
     }
 
@@ -74,6 +87,7 @@ public class PenemuService {
             throw new KonflikProsesException("Laporan masih terkait klaim aktif, selesaikan atau tarik klaim tersebut dahulu");
         }
         laporan.selesaikanKehilangan();
+        tanggapan.tutupTertunda(id);
         return LaporanResponse.dari(laporan);
     }
 

@@ -820,6 +820,50 @@ textarea {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+.report-boards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.report-boards a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-weight: 600;
+}
+.report-boards a[aria-current="page"] {
+  border-color: var(--olive);
+  background: var(--sand);
+}
+.loss-response-form {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.loss-response-form h1 {
+  font-size: clamp(24px, 4vw, 34px);
+}
+.loss-response-form .photo-picker,
+.loss-responses {
+  margin-top: 24px;
+}
+.loss-response-card .report-photo {
+  max-height: 280px;
+  margin-top: 12px;
+  object-fit: contain;
+}
+.loss-response-card a,
+.loss-response-card .preserve-text {
+  overflow-wrap: anywhere;
+}
+.public-item-details {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
 .privacy-strip {
   background: var(--sand);
   border-radius: 5px;

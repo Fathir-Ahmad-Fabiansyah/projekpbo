@@ -13,6 +13,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/penemu")
 public class PenemuController {
+    @GetMapping("/laporan/{id}/ciri")
+    public ResponseEntity<java.util.Map<String, String>> ciri(
+            @AuthenticationPrincipal FoundlyUserPrincipal aktor, @PathVariable @Positive Long id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(java.util.Map.of("ciri", service.ciriTemuan(aktor.id(), id)));
+    }
     private final PenemuService service;
     private final KlaimService klaimService;
     private final FotoLaporanService fotoService;

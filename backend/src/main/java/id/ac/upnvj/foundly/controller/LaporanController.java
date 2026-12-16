@@ -21,16 +21,10 @@ public class LaporanController {
     private final FotoLaporanService fotoService;
     public LaporanController(LaporanService service, FotoLaporanService fotoService) { this.service = service; this.fotoService = fotoService; }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<LaporanResponse> buat(@Valid @RequestBody BuatLaporanRequest request,
-                                                @AuthenticationPrincipal FoundlyUserPrincipal principal) {
-        LaporanResponse response = service.buat(request, principal.id());
-        return ResponseEntity.created(URI.create("/api/laporan/" + response.id())).body(response);
-    }
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<LaporanResponse> buatDenganFoto(@Valid @RequestPart("laporan") BuatLaporanRequest request,
+    public ResponseEntity<LaporanResponse> publikasi(@Valid @RequestPart("laporan") BuatLaporanRequest request,
             @RequestPart("foto") MultipartFile foto, @AuthenticationPrincipal FoundlyUserPrincipal principal) {
-        LaporanResponse response = service.buat(request, principal.id(), foto);
+        LaporanResponse response = service.publikasi(request, principal.id(), foto);
         return ResponseEntity.created(URI.create("/api/laporan/" + response.id())).body(response);
     }
     @GetMapping(value = "/{id}/foto", produces = MediaType.IMAGE_JPEG_VALUE)
@@ -46,8 +40,9 @@ public class LaporanController {
             @RequestParam(defaultValue = "") @Size(max = 120) String kataKunci,
             @RequestParam(defaultValue = "") @Size(max = 120) String kampus,
             @RequestParam(defaultValue = "") @Size(max = 120) String area,
+            @RequestParam(defaultValue = "false") boolean terbuka,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return service.cari(jenis, kategori, kataKunci, kampus, area, page, size);
+        return service.cari(jenis, kategori, kataKunci, kampus, area, terbuka, page, size);
     }
 }

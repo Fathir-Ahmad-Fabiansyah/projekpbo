@@ -16,7 +16,13 @@ export function ReportPhoto({ item, className = "" }) {
   );
 }
 
-export function PhotoPicker({ value, onChange, disabled = false }) {
+export function PhotoPicker({
+  value,
+  onChange,
+  disabled = false,
+  required = false,
+  privatePhoto = false,
+}) {
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -31,8 +37,12 @@ export function PhotoPicker({ value, onChange, disabled = false }) {
   return (
     <div className="photo-picker">
       <Field
-        label="Foto barang (opsional)"
-        help="Satu JPEG/PNG, maksimal 2 MiB dan 12 megapiksel. Foto tampil publik: tutupi nomor identitas, nomor seri, dan ciri rahasia."
+        label={required ? "Foto barang (wajib)" : "Foto barang (opsional)"}
+        help={
+          privatePhoto
+            ? "JPEG atau PNG maksimal 2 MiB. Foto hanya dilihat oleh kamu dan pelapor"
+            : "JPEG atau PNG maksimal 2 MiB. Foto tampil publik. Tutupi nomor identitas, nomor seri, dan ciri rahasia"
+        }
       >
         <input
           type="file"

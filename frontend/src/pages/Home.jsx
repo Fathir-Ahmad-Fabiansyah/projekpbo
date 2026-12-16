@@ -9,7 +9,7 @@ import {
   PageTitle,
   reportCategories,
 } from "../ui.jsx";
-import { ReportCard } from "./Reports.jsx";
+import { ReportBoards, ReportCard } from "./Reports.jsx";
 
 export function HomePage() {
   const { user } = useAuth();
@@ -106,6 +106,7 @@ export function HomePage() {
           Cari barang
         </button>
       </form>
+      <ReportBoards />
       <div className="landing-categories">
         <span>Cari berdasarkan kategori</span>
         {reportCategories.map(({ value: category, icon, label }) => (
