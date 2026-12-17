@@ -195,6 +195,74 @@ for (const scenario of [
   });
 }
 
+test("pengaju mengakhiri klaim ditolak dan masih bisa membaca alasan di arsip", async ({
+  page,
+}) => {
+  await fixture(page, { authenticated: true });
+  const rejected = {
+    id: 31,
+    temuan: reports[0],
+    status: "DITOLAK",
+    pengaju: { id: 5, nama: "Pengguna Uji" },
+    petugas: { id: 7, nama: "Penemu Uji" },
+    diajukanAt: "2026-12-17T18:23:00",
+    alasanKeputusan: "Warna jahitan berbeda",
+    bukti: ["Ciri khusus pada bagian dalam barang"],
+    diakhiriAt: null,
+  };
+  const approved = {
+    ...rejected,
+    id: 32,
+    status: "DISETUJUI",
+    alasanKeputusan: null,
+  };
+  const requests = [];
+  await page.route("**/api/klaim?**", (route) =>
+    route.fulfill({ json: { data: [approved, rejected], totalElements: 2 } }),
+  );
+  await page.route("**/api/klaim/*/akhiri", (route) => {
+    requests.push(route.request().url());
+    rejected.diakhiriAt = "2026-12-17T19:00:00";
+    return route.fulfill({ json: rejected });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/klaim-saya");
+  const card = page.getByRole("article", { name: "Klaim #31" });
+  const action = card.getByRole("button", {
+    name: "Akhiri klaim",
+    exact: true,
+  });
+  await expect(
+    page.getByRole("article", { name: "Klaim #32" }).getByRole("button", {
+      name: "Akhiri klaim",
+    }),
+  ).toHaveCount(0);
+  await action.click();
+  const dialog = page.getByRole("dialog", { name: "Akhiri klaim ini?" });
+  await expect(dialog.getByRole("button", { name: "Batal" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(action).toBeFocused();
+  expect(requests).toHaveLength(0);
+  await action.click();
+  await dialog.getByRole("button", { name: "Ya, akhiri klaim" }).click();
+  await expect(card).toHaveCount(0);
+  expect(requests.map((url) => new URL(url).pathname)).toEqual([
+    "/api/klaim/31/akhiri",
+  ]);
+
+  await page.reload();
+  await expect(page.getByRole("article", { name: "Klaim #32" })).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await page.getByRole("button", { name: "Diarsipkan", exact: true }).click();
+  await expect(card.getByText("Ditolak", { exact: true })).toBeVisible();
+  await expect(card.getByText("Warna jahitan berbeda")).toBeVisible();
+  await expect(action).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});
+
 test("beranda dan katalog memakai filter API serta membuka detail data asli response", async ({
   page,
 }) => {

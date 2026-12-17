@@ -40,4 +40,9 @@ public class KlaimController {
                                    @Valid @RequestBody AlasanRequest request) {
         return service.batalkan(principal.id(), id, request.alasan());
     }
+
+    @PostMapping("/{id}/akhiri")
+    public KlaimResponse akhiri(@AuthenticationPrincipal FoundlyUserPrincipal principal, @PathVariable @Positive Long id) {
+        return service.akhiri(principal.id(), id);
+    }
 }

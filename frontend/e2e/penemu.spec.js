@@ -169,6 +169,25 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await expect(
       rejectedCard.getByText("Ditolak", { exact: true }),
     ).toBeVisible();
+    await competitor.page.goto(`${web}/#/klaim-saya`);
+    const ownRejected = competitor.page.getByRole("article", {
+      name: `Klaim #${rejected}`,
+      exact: true,
+    });
+    await ownRejected
+      .getByRole("button", { name: "Akhiri klaim", exact: true })
+      .click();
+    await competitor.page
+      .getByRole("button", { name: "Ya, akhiri klaim" })
+      .click();
+    await expect(ownRejected).toHaveCount(0);
+    await competitor.page.reload();
+    await competitor.page
+      .getByRole("button", { name: "Diarsipkan", exact: true })
+      .click();
+    await expect(
+      ownRejected.getByText("Tanda tersembunyi tidak cocok"),
+    ).toBeVisible();
     const acceptedCard = finder.page
       .getByRole("article")
       .filter({ hasText: proof });

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { api } from "../api/index.js";
 import { PhotoPicker, ReportPhoto } from "../ReportPhoto.jsx";
 import {
@@ -6,6 +6,7 @@ import {
   useAuth,
   LoadState,
   Notice,
+  ConfirmDialog,
   PageTitle,
   Badge,
   Field,
@@ -429,62 +430,5 @@ function FinderClaimCard({ entry, onChange }) {
         </ConfirmDialog>
       )}
     </article>
-  );
-}
-
-function ConfirmDialog({
-  title,
-  children,
-  busy,
-  error,
-  onCancel,
-  onSubmit,
-  submitLabel,
-}) {
-  const dialog = useRef(null);
-  const cancelButton = useRef(null);
-  useEffect(() => {
-    const element = dialog.current;
-    const previousFocus = document.activeElement;
-    element.showModal();
-    cancelButton.current.focus();
-    return () => {
-      element.close();
-      if (previousFocus?.isConnected) previousFocus.focus();
-    };
-  }, []);
-  return (
-    <dialog
-      className="confirmation-dialog"
-      ref={dialog}
-      aria-label={title}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!busy) onCancel();
-      }}
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSubmit();
-        }}
-      >
-        <h2>{title}</h2>
-        {children}
-        <Notice error={error} />
-        <div className="form-actions">
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy}
-            onClick={onCancel}
-            ref={cancelButton}
-          >
-            Batal
-          </button>
-          <button disabled={busy}>{busy ? "Menyimpan…" : submitLabel}</button>
-        </div>
-      </form>
-    </dialog>
   );
 }
