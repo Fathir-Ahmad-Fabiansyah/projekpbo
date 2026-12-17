@@ -755,23 +755,26 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
     expect((await call(owner, `/api/laporan/${lostId}`)).data.status).toBe(
       "SELESAI",
     );
-    expect(
-      (await call(publicPage, `/api/laporan/${foundId}`)).data.status,
-    ).toBe("SELESAI");
+    expect((await call(publicPage, `/api/laporan/${foundId}`)).status).toBe(
+      404,
+    );
     await owner.goto(`${web}/#/riwayat`);
     await expect(
       owner.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
     await screenshot(owner, "05-riwayat-penyerahan");
     await publicPage.setViewportSize({ width: 390, height: 844 });
-    await publicPage.reload();
+    await publicPage.goto(`${web}/#/laporan?jenis=PENEMUAN`);
     await publicPage.getByLabel("Kata kunci").fill(name);
     await publicPage
       .getByRole("button", { name: "Cari barang", exact: true })
       .click();
     await expect(
+      publicPage.getByText("Belum ada laporan yang cocok"),
+    ).toBeVisible();
+    await expect(
       publicPage.getByRole("link", { name: `Buka ${name}`, exact: true }),
-    ).toContainText("Selesai");
+    ).toHaveCount(0);
     await screenshot(publicPage, "06-pencarian-mobile");
     expect(
       await publicPage.evaluate(

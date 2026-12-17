@@ -9,8 +9,17 @@ import jakarta.persistence.LockModeType;
 import java.util.Optional;
 
 public interface LaporanRepository extends JpaRepository<Laporan, Long> {
-    // Satu SELECT menjaga konsistensi ketika foto diganti atau laporan diarsipkan bersamaan.
-    @Query("select f.data from Laporan l join l.foto f where l.id = :id and l.dihapusAt is null")
+    String TAMPIL_PUBLIK = """
+        l.dihapusAt is null
+        and not (l.jenis = id.ac.upnvj.foundly.model.JenisLaporan.PENEMUAN
+                 and l.status = id.ac.upnvj.foundly.model.StatusLaporan.SELESAI)
+        """;
+
+    @Query("select l from Laporan l where l.id = :id and " + TAMPIL_PUBLIK)
+    Optional<Laporan> laporanPublik(@Param("id") Long id);
+
+    // Status publik dan gambar dibaca dalam satu SELECT.
+    @Query("select f.data from Laporan l join l.foto f where l.id = :id and " + TAMPIL_PUBLIK)
     Optional<byte[]> fotoPublik(@Param("id") Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -24,7 +33,9 @@ public interface LaporanRepository extends JpaRepository<Laporan, Long> {
 
     @Query("""
         select l from Laporan l join l.barang b
-        where l.dihapusAt is null and l.jenis = coalesce(:jenis, l.jenis)
+        where
+        """ + TAMPIL_PUBLIK + """
+          and l.jenis = coalesce(:jenis, l.jenis)
           and (b.kategoriRinci = :kategoriRinci
                or (:kategoriRinci is null and type(b) = coalesce(:tipeBarang, type(b))
                    and (:semuaKategori = true or b.kategoriRinci is null)))

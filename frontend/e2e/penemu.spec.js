@@ -99,6 +99,14 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await finder.page
       .getByLabel("Ciri privat", { exact: true })
       .fill("Kunci rahasia hanya penemu dan petugas");
+    await finder.page.getByLabel("Foto barang (opsional)").setInputFiles({
+      name: "dompet-uji.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAFAAAAA8CAIAAAB+RarbAAAAYklEQVR4nO3PQQ0AIBDAMIRhge/5l4IMktFkAtZ1Zn/Ven4ADAwMDAwM/E3A9YDrAdcDrgdcD7gecD3gesD1gOsB1wOuB1wPuB5wPeB6wPWA6wHXA64HXA+4HnA94HrAE+8CJZhWMdC8SRkAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    });
     await finder.page
       .getByLabel("Saya akan memeriksa bukti sebelum mengembalikan barang")
       .check();
@@ -183,6 +191,14 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await expect(
       finder.page.getByText("Barang sudah dikembalikan — laporan selesai"),
     ).toBeVisible();
+    await expect(
+      finder.page.getByRole("link", { name: "Lihat laporan publik" }),
+    ).toHaveCount(0);
+    expect((await request(owner.page, `/api/laporan/${id}`)).status).toBe(404);
+    const returnedPhoto = finder.page.getByAltText(`Foto ${name}`);
+    await expect
+      .poll(() => returnedPhoto.evaluate((img) => img.naturalWidth))
+      .toBe(80);
     await finder.page.reload();
     await expect(
       finder.page.getByText("Barang sudah dikembalikan — laporan selesai"),

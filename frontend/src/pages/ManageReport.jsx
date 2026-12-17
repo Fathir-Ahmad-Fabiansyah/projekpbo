@@ -91,6 +91,7 @@ function ManageReport({ report, version, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const found = report.jenis === "PENEMUAN";
+  const returned = found && report.status === "SELESAI";
   const claims = useLoad(
     found
       ? `/api/penemu/laporan/${report.id}/klaim?page=${page}&size=10`
@@ -127,9 +128,11 @@ function ManageReport({ report, version, onChange }) {
         eyebrow={`LAPORAN SAYA / #${report.id}`}
         title={report.namaBarang}
       >
-        {found
-          ? "Baca ciri spesifik, hubungi pengaju, lalu putuskan klaim yang sesuai dengan barangnya"
-          : "Kelola laporan kehilangan Anda"}
+        {returned
+          ? "Barang sudah dikembalikan. Laporan ini otomatis disembunyikan dari publik"
+          : found
+            ? "Baca ciri spesifik, hubungi pengaju, lalu putuskan klaim yang sesuai dengan barangnya"
+            : "Kelola laporan kehilangan Anda"}
       </PageTitle>
       <div className="panel report-management-bar">
         <div>
@@ -139,9 +142,11 @@ function ManageReport({ report, version, onChange }) {
           </p>
         </div>
         <div className="form-actions">
-          <a className="button secondary" href={`#/laporan/${report.id}`}>
-            Lihat laporan publik
-          </a>
+          {!returned && (
+            <a className="button secondary" href={`#/laporan/${report.id}`}>
+              Lihat laporan publik
+            </a>
+          )}
           {!found && report.status === "AKTIF" && (
             <button onClick={() => setFinishing(true)}>
               Barang sudah ditemukan
@@ -382,7 +387,7 @@ function FinderClaimCard({ entry, onChange }) {
         >
           <p>
             {choice === "finish"
-              ? `Pastikan barang sudah diterima oleh ${claim.pengaju.nama}`
+              ? `Pastikan barang sudah diterima oleh ${claim.pengaju.nama}. Setelah dikonfirmasi, laporan otomatis hilang dari beranda dan pencarian`
               : choice === "accept"
                 ? "Hanya satu klaim yang dapat diterima — pastikan cirinya sesuai dengan barang yang Anda temukan"
                 : "Jelaskan ciri yang tidak cocok agar pengaju memahami keputusan Anda"}

@@ -27,7 +27,7 @@ public class PenemuService {
     public LaporanResponse laporan(Long aktorId, Long id) {
         Laporan laporan = cariLaporan(id);
         laporan.pastikanPelapor(akses.aktif(aktorId));
-        return LaporanResponse.dari(laporan);
+        return LaporanResponse.untukPelapor(laporan);
     }
 
     public HalamanResponse<KlaimPenemuResponse> klaim(Long aktorId, Long id, int page, int size) {

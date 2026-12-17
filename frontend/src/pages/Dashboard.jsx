@@ -112,7 +112,14 @@ export function MyReportsPage() {
                       {current.data.map((item) => (
                         <tr key={item.id}>
                           <td>
-                            <a href={`#/laporan/${item.id}`}>
+                            <a
+                              href={
+                                item.jenis === "PENEMUAN" &&
+                                item.status === "SELESAI"
+                                  ? `#/laporan/${item.id}/kelola`
+                                  : `#/laporan/${item.id}`
+                              }
+                            >
                               <strong>{item.namaBarang}</strong>
                               <small>
                                 #{item.id} · {item.area}, {item.kampus}
@@ -250,9 +257,11 @@ function ClaimTimeline({ claim }) {
           </div>
         </li>
       </ol>
-      <a className="text-link" href={`#/laporan/${claim.temuan.id}`}>
-        Lihat Detail Barang
-      </a>
+      {claim.temuan.status !== "SELESAI" && (
+        <a className="text-link" href={`#/laporan/${claim.temuan.id}`}>
+          Lihat Detail Barang
+        </a>
+      )}
     </section>
   );
 }

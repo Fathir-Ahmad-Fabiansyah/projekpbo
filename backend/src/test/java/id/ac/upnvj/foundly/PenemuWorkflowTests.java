@@ -123,7 +123,16 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
 
     @Test void penemuMenerimaDanMenolakLaluMenyelesaikanBarangTanpaPenitipan() throws Exception {
         Account penemu = account(), pemilik = account(), pesaing = account(), lain = account();
-        long found = report(penemu, "PENEMUAN"), lost = report(pemilik, "KEHILANGAN");
+        var gambar = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_RGB), "PNG", gambar);
+        var temuan = penemu.http().multipart("POST", "/api/laporan", reportBody("PENEMUAN"), gambar.toByteArray(), "image/png", true);
+        assertThat(temuan.statusCode()).as(temuan.body()).isEqualTo(201);
+        long found = json(temuan).get("id").asLong(), lost = report(pemilik, "KEHILANGAN");
+        String katalog = "/api/laporan?kataKunci=" + json(temuan).get("namaBarang").asText().replace(" ", "%20");
+        String detail = "/api/laporan/" + found;
+        String foto = json(temuan).get("fotoUrl").asText();
+        String kelola = "/api/penemu/laporan/" + found;
+        var publik = new TestSession(port);
         var body = claimBody(found); body.put("laporanKehilanganId", lost);
         var made = pemilik.http().post("/api/klaim", body);
         assertThat(made.statusCode()).isEqualTo(201);
@@ -137,6 +146,9 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         long pending = claim(pesaing, found);
         assertThat(decide(penemu, accepted, true).statusCode()).isEqualTo(200);
         assertThat(status("laporan", found)).isEqualTo("MENUNGGU_PENYERAHAN");
+        assertThat(publik.get(detail).statusCode()).isEqualTo(200);
+        assertThat(publik.gambar(foto).statusCode()).isEqualTo(200);
+        assertThat(json(publik.get(katalog)).get("totalElements").asLong()).isEqualTo(1);
         assertThat(status("laporan", lost)).isEqualTo("AKTIF");
         assertThat(decide(penemu, pending, true).statusCode()).isEqualTo(409);
         assertThat(penemu.http().send("DELETE", "/api/penemu/laporan/" + found, null, true).statusCode()).isEqualTo(409);
@@ -147,6 +159,16 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         assertThat(status("laporan", lost)).isEqualTo("SELESAI");
         assertThat(status("klaim", accepted)).isEqualTo("SELESAI");
         assertThat(status("klaim", pending)).isEqualTo("DITOLAK");
+        assertThat(json(publik.get(katalog)).get("totalElements").asLong()).isZero();
+        assertThat(publik.get(detail).statusCode()).isEqualTo(404);
+        assertThat(publik.gambar(foto).statusCode()).isEqualTo(404);
+        var milikPenemu = penemu.http().get(kelola);
+        assertThat(json(milikPenemu).get("status").asText()).isEqualTo("SELESAI");
+        String fotoPrivat = json(milikPenemu).get("fotoUrl").asText();
+        assertThat(fotoPrivat).startsWith(kelola + "/foto");
+        assertThat(publik.gambar(fotoPrivat).statusCode()).isEqualTo(401);
+        assertThat(lain.http().gambar(fotoPrivat).statusCode()).isEqualTo(403);
+        assertThat(penemu.http().gambar(fotoPrivat).statusCode()).isEqualTo(200);
         assertThat(penemu.http().post("/api/penemu/klaim/" + accepted + "/serahkan", Map.of()).statusCode()).isEqualTo(409);
         assertThat(jdbc.queryForObject("select count(*) from penyerahan where klaim_id=?", Long.class, accepted)).isEqualTo(1);
         assertThat(json(penemu.http().get("/api/penyerahan")).get("totalElements").asLong()).isEqualTo(1);

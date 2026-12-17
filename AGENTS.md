@@ -1,6 +1,6 @@
 # proyekOOPSMT3 — Foundly
 
-Catatan keputusan proyek, diperbarui 15 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
+Catatan keputusan proyek, diperbarui 17 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
 
 ## Konteks dan tujuan
 
@@ -118,6 +118,12 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - ERD target sudah dibuat di `docs/erd.md`. Diagram class konseptual masih berada di percakapan dan belum memiliki file final tersendiri.
 
 ## Riwayat perubahan
+
+### 17 Desember 2026 — Temuan selesai otomatis disembunyikan
+
+- Setelah konfirmasi penyerahan oleh penemu atau petugas, status SELESAI menyembunyikan laporan temuan dari beranda, pencarian, tautan detail dan foto publik. Berlaku pada temuan yang sudah selesai sebelumnya. Persetujuan klaim saja tetap memakai status MENUNGGU_PENYERAHAN.
+- Laporan, klaim dan bukti serah terima tetap tersimpan. Riwayat dapat dibaca, dan foto laporan selesai memakai endpoint privat untuk pelapor. Halaman kelola menjelaskan bahwa laporan selesai sudah disembunyikan dan tidak menampilkan tautan publik.
+- Verifikasi lokal lulus 118 tes Java/PostgreSQL V8, 8 tes klien API, format dan build React. Uji browser penyerahan penemu dan petugas serta pembatalan persetujuan lulus setelah pengulangan terisolasi. Tes lintas hostname memakai port tetap dan tidak lulus saat checkout ini berjalan pada port uji terpisah. Patch memakai status yang sudah ada tanpa migrasi.
 
 ### 15 Desember 2026 — Rapikan form pencarian beranda
 
