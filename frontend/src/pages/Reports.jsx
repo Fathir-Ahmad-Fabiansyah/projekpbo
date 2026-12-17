@@ -274,13 +274,13 @@ export function ReportsPage({ foundOnly = false }) {
         >
           Lihat barang yang ditemukan atau bantu cari barang milik warga kampus
         </PageTitle>
-        <a className="protocol-note" href="#/alur">
+        <div className="protocol-note">
           <Icon name="shield" />
           <span>
             <small>VERIFIKASI KEPEMILIKAN</small>
             <strong>Bukti diperiksa penemu</strong>
           </span>
-        </a>
+        </div>
       </div>
       <form
         className="search-panel panel"
@@ -407,7 +407,6 @@ export function ReportsPage({ foundOnly = false }) {
             verifikasi. Kecocokan laporan belum menentukan kepemilikan.
           </p>
         </div>
-        <a href="#/alur">Pelajari alur klaim</a>
       </section>
     </>
   );

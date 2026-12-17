@@ -255,10 +255,10 @@ export const labels = {
   PENGGUNA: "Anggota komunitas",
   PETUGAS: "Petugas",
 };
-export function Badge({ status }) {
+export function Badge({ status, label }) {
   return (
     <span className={`badge ${status?.toLowerCase()}`}>
-      {labels[status] || status}
+      {label || labels[status] || status}
     </span>
   );
 }

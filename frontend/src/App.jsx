@@ -18,8 +18,9 @@ import {
   ClaimPage,
 } from "./pages/Reports.jsx";
 import { HistoryPage } from "./pages/Workflow.jsx";
+import { UserHistoryPage } from "./pages/History.jsx";
 import { ActivityPage, MyReportsPage, StaffPage } from "./pages/Dashboard.jsx";
-import { HomePage, SystemPage } from "./pages/Home.jsx";
+import { HomePage } from "./pages/Home.jsx";
 import { ManageReportPage } from "./pages/ManageReport.jsx";
 
 function Shell() {
@@ -55,8 +56,9 @@ function Shell() {
       "/petugas": "Portal petugas",
       "/klaim-saya": "Klaim saya",
       "/laporan-saya": "Laporan saya",
-      "/alur": "Alur sistem",
-      "/riwayat": "Riwayat penyerahan",
+      "/riwayat": "Riwayat klaim",
+      "/riwayat/laporan": "Riwayat laporan",
+      "/petugas/penyerahan": "Penyerahan barang",
     };
     document.title = `${names[route] || "Laporan barang"} | Foundly UPNVJ`;
   }, [route]);
@@ -77,11 +79,11 @@ function Shell() {
   const nav = [
     ["/", "Beranda"],
     ["/laporan", "Cari barang"],
-    ["/alur", "Cara kerja"],
     ...(user
       ? [
           ["/laporan-saya", "Laporan saya"],
           ["/klaim-saya", "Klaim saya"],
+          ["/riwayat", "Riwayat"],
         ]
       : []),
     ...(user?.peran === "PETUGAS" ? [["/petugas", "Petugas"]] : []),
@@ -130,13 +132,18 @@ function Shell() {
         <StaffPage />
       </RequireUser>
     );
-  else if (route === "/riwayat")
+  else if (["/riwayat", "/riwayat/laporan"].includes(route))
     page = (
       <RequireUser>
+        <UserHistoryPage key={route} reports={route === "/riwayat/laporan"} />
+      </RequireUser>
+    );
+  else if (route === "/petugas/penyerahan")
+    page = (
+      <RequireUser petugas>
         <HistoryPage />
       </RequireUser>
     );
-  else if (route === "/alur") page = <SystemPage />;
   else
     page = (
       <section className="empty">
@@ -192,6 +199,8 @@ function Shell() {
                   href={`#${path}`}
                   aria-current={
                     route === path ||
+                    (path === "/riwayat" && route === "/riwayat/laporan") ||
+                    (path === "/petugas" && route === "/petugas/penyerahan") ||
                     (path === "/laporan" &&
                       (route === "/temuan" || /^\/laporan\/\d+/.test(route)))
                       ? "page"
@@ -290,7 +299,7 @@ function Shell() {
             <nav aria-label="Navigasi footer">
               <a href="#/laporan">Cari barang</a>
               <a href="#/laporan/baru">Buat laporan</a>
-              <a href="#/alur">Cara kerja</a>
+              {user && <a href="#/riwayat">Riwayat</a>}
             </nav>
             <div className="footer-campus">
               <p>Pondok Labu &amp; Limo</p>
@@ -299,7 +308,6 @@ function Shell() {
           </div>
           <div className="footer-bottom">
             <span>© 2026 Foundly / UPN “Veteran” Jakarta</span>
-            <a href="#/riwayat">Riwayat penyerahan</a>
           </div>
         </footer>
       )}

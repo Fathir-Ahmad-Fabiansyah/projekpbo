@@ -159,7 +159,7 @@ async function screenshot(page, name) {
   });
 }
 
-test("tautan navigasi, bagikan, FAQ, halaman hilang, dan tujuan masuk petugas", async ({
+test("tautan navigasi, bagikan, halaman hilang, dan tujuan masuk petugas", async ({
   page,
   context,
 }) => {
@@ -204,13 +204,9 @@ test("tautan navigasi, bagikan, FAQ, halaman hilang, dan tujuan masuk petugas", 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     `${web}/#/laporan/${id}`,
   );
-  await page.goto(`${web}/#/alur`);
-  for (const summary of await page.locator(".faq-section summary").all()) {
-    await summary.click();
-    await expect(summary.locator("..")).toHaveAttribute("open", "");
-    await summary.click();
-    await expect(summary.locator("..")).not.toHaveAttribute("open", "");
-  }
+  await expect(
+    page.getByRole("link", { name: "Cara kerja", exact: true }),
+  ).toHaveCount(0);
   await page.goto(`${web}/#/laporan/999999999`);
   await expect(page.getByRole("alert")).toContainText(/tidak ditemukan/i);
   await page.goto(`${web}/#/halaman-tidak-ada`);
@@ -351,25 +347,13 @@ test("beranda, aset lokal, filter katalog, navigasi keyboard dan ukuran layar", 
   await menu.click();
   await page
     .getByRole("navigation", { name: "Menu utama" })
-    .getByRole("link", { name: "Cara kerja", exact: true })
+    .getByRole("link", { name: "Cari barang", exact: true })
     .click();
   await expect(menu).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Cara barang kembali kepada pemilik",
-  );
-  await page
-    .getByText("Apakah harus membuat laporan kehilangan sebelum mengklaim?", {
-      exact: true,
-    })
-    .click();
-  await expect(
-    page.getByText("Laporan kehilangan pendukung bersifat opsional", {
-      exact: false,
-    }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/#\/laporan$/);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 960 });
-    for (const route of ["/", "/laporan", "/masuk", "/alur"]) {
+    for (const route of ["/", "/laporan", "/masuk"]) {
       await page.goto(`${web}/#${route}`);
       await expect(page.locator("main h1")).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
@@ -474,6 +458,11 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
     await card
       .getByRole("button", { name: "Batalkan klaim", exact: true })
       .click();
+    await expect(card).toHaveCount(0);
+    await owner
+      .getByRole("main")
+      .getByRole("link", { name: "Riwayat klaim" })
+      .click();
     await expect(card.getByText("Dibatalkan", { exact: true })).toBeVisible();
     const second = await call(owner, "/api/klaim", {
       laporanTemuanId: foundId,
@@ -557,7 +546,7 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
     );
     await owner.goto(`${web}/#/laporan-saya`);
     await expect(
-      owner.getByRole("heading", { name: "Anda belum membuat laporan" }),
+      owner.getByRole("heading", { name: "Belum ada laporan aktif" }),
     ).toBeVisible();
     for (const page of [owner, staff]) {
       await page.setViewportSize({ width: 320, height: 900 });

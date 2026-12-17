@@ -23,6 +23,14 @@ public class AkunController {
         return laporanService.milikSaya(principal.id(), page, size);
     }
 
+    @GetMapping("/api/akun/laporan/riwayat")
+    public HalamanResponse<RiwayatLaporanResponse> riwayatLaporan(
+            @AuthenticationPrincipal FoundlyUserPrincipal principal,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return laporanService.riwayatSaya(principal.id(), page, size);
+    }
+
     @GetMapping("/api/penyerahan")
     public HalamanResponse<PenyerahanResponse> riwayat(@AuthenticationPrincipal FoundlyUserPrincipal principal,
             @RequestParam(defaultValue = "0") @Min(0) int page,
