@@ -195,7 +195,7 @@ for (const scenario of [
   });
 }
 
-test("pengaju mengakhiri klaim ditolak dan masih bisa membaca alasan di arsip", async ({
+test("riwayat memisahkan klaim ditolak, diterima, dan laporan tertutup di ponsel", async ({
   page,
 }) => {
   await fixture(page, { authenticated: true });
@@ -203,61 +203,79 @@ test("pengaju mengakhiri klaim ditolak dan masih bisa membaca alasan di arsip", 
     id: 31,
     temuan: reports[0],
     status: "DITOLAK",
-    pengaju: { id: 5, nama: "Pengguna Uji" },
-    petugas: { id: 7, nama: "Penemu Uji" },
     diajukanAt: "2026-12-17T18:23:00",
     alasanKeputusan: "Warna jahitan berbeda",
     bukti: ["Ciri khusus pada bagian dalam barang"],
-    diakhiriAt: null,
   };
-  const approved = {
+  const accepted = {
     ...rejected,
     id: 32,
+    status: "SELESAI",
+    alasanKeputusan: null,
+  };
+  const active = {
+    ...rejected,
+    id: 33,
     status: "DISETUJUI",
     alasanKeputusan: null,
   };
-  const requests = [];
+  const closed = {
+    id: 42,
+    namaBarang: "Tas kuning",
+    jenis: "KEHILANGAN",
+    kampus: "Limo",
+    area: "Kantin",
+    status: "SELESAI",
+    ditutupAt: "2026-12-17T19:00:00",
+  };
   await page.route("**/api/klaim?**", (route) =>
-    route.fulfill({ json: { data: [approved, rejected], totalElements: 2 } }),
+    route.fulfill({
+      json: { data: [active, accepted, rejected], totalElements: 3 },
+    }),
   );
-  await page.route("**/api/klaim/*/akhiri", (route) => {
-    requests.push(route.request().url());
-    rejected.diakhiriAt = "2026-12-17T19:00:00";
-    return route.fulfill({ json: rejected });
-  });
+  await page.route("**/api/akun/laporan/riwayat?**", (route) =>
+    route.fulfill({ json: { data: [closed], totalElements: 1 } }),
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/klaim-saya");
-  const card = page.getByRole("article", { name: "Klaim #31" });
-  const action = card.getByRole("button", {
-    name: "Akhiri klaim",
-    exact: true,
-  });
+  const card = (id) =>
+    page.getByRole("article", { name: "Klaim #" + id, exact: true });
   await expect(
-    page.getByRole("article", { name: "Klaim #32" }).getByRole("button", {
-      name: "Akhiri klaim",
-    }),
+    page.getByRole("heading", { name: "Menunggu penyerahan", exact: true }),
+  ).toBeVisible();
+  await expect(card(33)).toBeVisible();
+  await expect(card(31)).toHaveCount(0);
+  await expect(card(32)).toHaveCount(0);
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Riwayat klaim" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Riwayat klaim", exact: true }),
+  ).toBeVisible();
+  await expect(card(31).getByText("Warna jahitan berbeda")).toBeVisible();
+  await expect(card(32).getByText("Diterima", { exact: true })).toBeVisible();
+  await expect(card(33)).toHaveCount(0);
+  const outcomes = page.getByRole("group", { name: "Hasil klaim" });
+  await outcomes.getByRole("button", { name: "Ditolak" }).click();
+  await expect(card(31)).toBeVisible();
+  await expect(card(32)).toHaveCount(0);
+  await outcomes.getByRole("button", { name: "Diterima" }).click();
+  await expect(card(32)).toBeVisible();
+  await expect(card(31)).toHaveCount(0);
+  const historyNav = page.getByRole("navigation", { name: "Jenis riwayat" });
+  await expect(historyNav.getByRole("link")).toHaveCount(2);
+  await historyNav.getByRole("link", { name: "Riwayat laporan" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Riwayat laporan", exact: true }),
+  ).toBeVisible();
+  await expect(
+    historyNav.getByRole("link", { name: "Riwayat laporan" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Tas kuning" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Cara kerja", exact: true }),
   ).toHaveCount(0);
-  await action.click();
-  const dialog = page.getByRole("dialog", { name: "Akhiri klaim ini?" });
-  await expect(dialog.getByRole("button", { name: "Batal" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-  await expect(action).toBeFocused();
-  expect(requests).toHaveLength(0);
-  await action.click();
-  await dialog.getByRole("button", { name: "Ya, akhiri klaim" }).click();
-  await expect(card).toHaveCount(0);
-  expect(requests.map((url) => new URL(url).pathname)).toEqual([
-    "/api/klaim/31/akhiri",
-  ]);
-
-  await page.reload();
-  await expect(page.getByRole("article", { name: "Klaim #32" })).toBeVisible();
-  await expect(card).toHaveCount(0);
-  await page.getByRole("button", { name: "Diarsipkan", exact: true }).click();
-  await expect(card.getByText("Ditolak", { exact: true })).toBeVisible();
-  await expect(card.getByText("Warna jahitan berbeda")).toBeVisible();
-  await expect(action).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
@@ -458,7 +476,7 @@ test("tujuh halaman responsif, menu ponsel, keyboard dan screenshot", async ({
     "/masuk",
     "/daftar",
     "/laporan/baru",
-    "/alur",
+    "/riwayat/laporan",
   ];
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 960 });
@@ -493,7 +511,7 @@ test("tujuh halaman responsif, menu ponsel, keyboard dan screenshot", async ({
   await menu.click();
   await page
     .getByRole("navigation", { name: "Menu utama" })
-    .getByRole("link", { name: "Cara kerja", exact: true })
+    .getByRole("link", { name: "Riwayat", exact: true })
     .click();
   await expect(page.locator(".menu-toggle")).toHaveAttribute(
     "aria-expanded",

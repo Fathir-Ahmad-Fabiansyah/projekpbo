@@ -10,7 +10,8 @@ import java.util.UUID;
 
 /** Default Testcontainers PostgreSQL; opt-in portabel menjalankan skenario yang sama. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "logging.level.root=WARN", "logging.level.org.springframework=WARN", "logging.level.org.hibernate=WARN"
+        "logging.level.root=WARN", "logging.level.org.springframework=WARN", "logging.level.org.hibernate=WARN",
+        "foundly.riwayat.jeda-awal=PT24H"
 })
 abstract class DatabaseIntegrationTest {
     private static final Database DATABASE = mulaiDatabase();

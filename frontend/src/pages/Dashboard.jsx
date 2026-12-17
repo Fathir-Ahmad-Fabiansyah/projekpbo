@@ -30,26 +30,25 @@ export function MyReportsPage() {
   const state = useCollection("/api/akun/laporan");
   const [kind, setKind] = useState("");
   const [page, setPage] = useState(0);
-  const items = state.data;
+  const items = state.data?.filter(
+    (item) => !["SELESAI", "DIBATALKAN"].includes(item.status),
+  );
   const filtered = items?.filter((item) => !kind || item.jenis === kind) || [];
   const current = pageOf(filtered, page);
   const count = (status) =>
     items?.filter((item) => item.status === status).length;
-  const pending =
-    items?.filter((item) => item.status === "MENUNGGU_PENITIPAN") || [];
   return (
     <>
       <PageTitle
         eyebrow="RUANG PRIBADI / LAPORAN SAYA"
-        title="Setiap laporan, satu langkah peduli."
+        title="Laporan saya"
         action={
           <a className="button" href="#/laporan/baru">
             + Buat Laporan
           </a>
         }
       >
-        Pantau laporan kehilangan dan penemuan yang Anda kirimkan di lingkungan
-        UPNVJ.
+        Lihat laporan kehilangan dan temuan yang masih berjalan
       </PageTitle>
       <p className="field-note">
         <a href="#/masuk">Pengaturan akun dan hubungkan Google</a>
@@ -57,9 +56,9 @@ export function MyReportsPage() {
       <Metrics
         items={[
           {
-            label: "Total laporan",
+            label: "Laporan berjalan",
             value: items?.length,
-            help: "Semua laporan Anda",
+            help: "Kehilangan dan temuan",
           },
           {
             label: "Laporan aktif",
@@ -72,14 +71,19 @@ export function MyReportsPage() {
             help: "Buka klaim masuk untuk memeriksa pengaju",
           },
           {
-            label: "Selesai",
-            value: count("SELESAI"),
-            help: "Laporan telah ditutup",
+            label: "Menunggu penyerahan",
+            value: count("MENUNGGU_PENYERAHAN"),
+            help: "Klaim sudah diterima",
           },
         ]}
       />
       <section className="panel table-panel">
-        <h2>Riwayat laporan</h2>
+        <div className="section-heading">
+          <h2>Laporan aktif</h2>
+          <a className="text-link" href="#/riwayat/laporan">
+            Riwayat laporan
+          </a>
+        </div>
         <FilterTabs
           label="Jenis laporan saya"
           values={[
@@ -93,7 +97,7 @@ export function MyReportsPage() {
             setPage(0);
           }}
         />
-        <LoadState state={state} emptyTitle="Anda belum membuat laporan">
+        <LoadState state={state} emptyTitle="Belum ada laporan aktif">
           {() =>
             filtered.length ? (
               <>
@@ -156,214 +160,91 @@ export function MyReportsPage() {
           }
         </LoadState>
       </section>
-      {pending.length > 0 && (
-        <aside className="report-callout">
-          <div>
-            <h2>Ada barang temuan yang belum dititipkan.</h2>
-            <p>
-              {pending[0].namaBarang}
-              {pending.length > 1
-                ? ` dan ${pending.length - 1} barang lainnya`
-                : ""}{" "}
-              menunggu penerimaan oleh petugas.
-            </p>
-          </div>
-          <a className="button light" href="#/alur">
-            Lihat Alur Penitipan
-          </a>
-        </aside>
-      )}
     </>
   );
 }
 
-const statusCopy = {
-  DIAJUKAN: [
-    "Pengajuan Anda sudah tercatat.",
-    "Penemu akan memeriksa ciri spesifik yang Anda kirimkan dan dapat menghubungi WhatsApp Anda",
-  ],
+const activeClaimPhases = {
+  DIAJUKAN: ["Diajukan", "Bukti sudah dikirim. Tunggu penemu mulai memeriksa."],
   DALAM_PEMERIKSAAN: [
-    "Kepemilikan Anda sedang diverifikasi.",
-    "Petugas sedang membandingkan bukti dengan ciri privat dan barang fisik.",
+    "Sedang diperiksa",
+    "Penemu atau petugas sedang memeriksa ciri barang.",
   ],
   DISETUJUI: [
-    "Klaim disetujui. Siapkan pengambilan.",
-    "Tunggu penemu menghubungi WhatsApp Anda untuk mengatur serah terima — bawa bukti pendukung",
-  ],
-  SELESAI: [
-    "Barang telah kembali kepada Anda.",
-    "Penyerahan sudah dicatat. Rinciannya tersedia pada riwayat penyerahan.",
-  ],
-  DITOLAK: [
-    "Pemeriksaan klaim telah selesai.",
-    "Catatan penolakan tersimpan di klaim Anda.",
-  ],
-  DIBATALKAN: [
-    "Pengajuan klaim dibatalkan.",
-    "Riwayat dan alasan pembatalan tetap tercatat pada klaim Anda.",
+    "Menunggu penyerahan",
+    "Klaim diterima. Tunggu penemu menghubungi kamu untuk serah terima.",
   ],
 };
 
-function ClaimTimeline({ claim }) {
-  const stage =
-    {
-      DIAJUKAN: 0,
-      DALAM_PEMERIKSAAN: 1,
-      DISETUJUI: 2,
-      SELESAI: 3,
-      DITOLAK: 1,
-      DIBATALKAN: 0,
-    }[claim.status] ?? 0;
-  const final = ["DITOLAK", "DIBATALKAN"].includes(claim.status);
-  return (
-    <section className="panel timeline-panel">
-      <h2>Perjalanan klaim Anda</h2>
-      <ol className="claim-timeline">
-        <li className="done">
-          <span>01</span>
-          <div>
-            <strong>Pengajuan diterima</strong>
-            <p>{dateText(claim.diajukanAt)} · Bukti tercatat secara privat.</p>
-          </div>
-        </li>
-        <li className={stage >= 1 ? "current" : ""}>
-          <span>02</span>
-          <div>
-            <strong>Pemeriksaan klaim</strong>
-            <p>
-              {final
-                ? labels[claim.status] + ". Periksa catatan keputusan."
-                : stage >= 2
-                  ? "Pemeriksaan selesai dan klaim disetujui."
-                  : stage === 1
-                    ? `Sedang diperiksa oleh ${claim.petugas?.nama || "petugas"}.`
-                    : "Menunggu penemu memeriksa ciri barang"}
-            </p>
-          </div>
-        </li>
-        <li className={stage >= 2 && !final ? "current" : ""}>
-          <span>03</span>
-          <div>
-            <strong>Penyerahan barang</strong>
-            <p>
-              {claim.status === "SELESAI"
-                ? "Barang telah diserahkan dan laporan ditutup."
-                : final
-                  ? "Tidak dilanjutkan melalui klaim ini."
-                  : stage === 2
-                    ? "Menunggu penemu mengonfirmasi barang sudah diserahkan"
-                    : "Dilakukan setelah klaim disetujui."}
-            </p>
-          </div>
-        </li>
-      </ol>
-      {claim.temuan.status !== "SELESAI" && (
-        <a className="text-link" href={`#/laporan/${claim.temuan.id}`}>
-          Lihat Detail Barang
-        </a>
-      )}
-    </section>
-  );
-}
-
 export function ActivityPage() {
   const [version, setVersion] = useState(0);
-  const [status, setStatus] = useState("");
+  const [phase, setPhase] = useState("");
   const [page, setPage] = useState(0);
   const state = useCollection("/api/klaim", version);
-  const filtered =
-    state.data?.filter((claim) =>
-      status === "arsip"
-        ? Boolean(claim.diakhiriAt)
-        : !claim.diakhiriAt && (!status || claim.status === status),
-    ) || [];
-  const pageSize = 4;
-  const visiblePage = Math.min(
-    page,
-    Math.max(0, Math.ceil(filtered.length / pageSize) - 1),
+  const claims = (state.data ?? []).filter(
+    (claim) =>
+      activeClaimPhases[claim.status] && (!phase || claim.status === phase),
   );
-  const current = pageOf(filtered, visiblePage, pageSize);
+  const current = pageOf(claims, page, 4);
   return (
     <>
-      <PageTitle
-        eyebrow="RUANG PRIBADI / KLAIM SAYA"
-        title="Ikuti perjalanan barang Anda."
-      >
-        Pantau pemeriksaan bukti, baca keputusan, dan persiapkan penyerahan
-        barang.
+      <PageTitle eyebrow="AKUN" title="Klaim saya">
+        Pantau klaim barang yang masih diproses
       </PageTitle>
       <div className="section-heading">
         <FilterTabs
-          label="Status klaim saya"
+          label="Fase klaim"
           values={[
-            ["", "Daftar klaim"],
-            ["DIAJUKAN", "Diajukan"],
-            ["DALAM_PEMERIKSAAN", "Diperiksa"],
-            ["DISETUJUI", "Disetujui"],
-            ["SELESAI", "Selesai"],
-            ["arsip", "Diarsipkan"],
+            ["", "Semua aktif"],
+            ...Object.entries(activeClaimPhases).map(([key, [label]]) => [
+              key,
+              label,
+            ]),
           ]}
-          selected={status}
+          selected={phase}
           onSelect={(value) => {
-            setStatus(value);
+            setPhase(value);
             setPage(0);
           }}
         />
         <a className="text-link" href="#/riwayat">
-          Riwayat penyerahan
+          Riwayat klaim
         </a>
       </div>
-      <LoadState state={state} emptyTitle="Anda belum memiliki klaim">
+      <LoadState state={state} emptyTitle="Belum ada klaim aktif">
         {() =>
-          filtered.length ? (
+          claims.length ? (
             <div className="claim-records">
               {current.data.map((claim) => (
                 <section key={claim.id}>
-                  <header className="claim-banner">
-                    <Badge status={claim.status} />
-                    <h2>{statusCopy[claim.status]?.[0]}</h2>
-                    <p>
-                      Klaim #{claim.id} · Laporan #{claim.temuan.id} ·{" "}
-                      {dateText(claim.diajukanAt)}
-                    </p>
-                  </header>
-                  <div className="claim-record-grid">
-                    <ClaimTimeline claim={claim} />
-                    <ClaimCard
-                      claim={claim}
-                      onChange={() => setVersion((value) => value + 1)}
-                    />
+                  <div className="claim-banner">
+                    <h2>{activeClaimPhases[claim.status][0]}</h2>
+                    <p>{activeClaimPhases[claim.status][1]}</p>
                   </div>
+                  <ClaimCard
+                    claim={claim}
+                    onChange={() => {
+                      setPage(0);
+                      setVersion((value) => value + 1);
+                    }}
+                  />
                 </section>
               ))}
               <Pagination data={current} onPage={setPage} />
             </div>
           ) : (
-            <Empty title="Tidak ada klaim pada status ini" />
+            <Empty
+              title={
+                phase ? "Belum ada klaim di fase ini" : "Belum ada klaim aktif"
+              }
+            >
+              {phase
+                ? null
+                : "Klaim yang ditolak atau sudah selesai ada di riwayat"}
+            </Empty>
           )
         }
       </LoadState>
-      {state.error && (
-        <button
-          className="secondary"
-          onClick={() => setVersion((value) => value + 1)}
-        >
-          Coba lagi
-        </button>
-      )}
-      <aside className="report-callout">
-        <div>
-          <h2>Bukti Anda tersimpan secara privat.</h2>
-          <p>
-            Bukti dapat dibaca pengaju, penemu laporan terkait, dan petugas —
-            kontak hanya dibuka kepada penemu{" "}
-            {filtered[0] && statusCopy[filtered[0].status]?.[1]}
-          </p>
-        </div>
-        <a className="button light" href="#/temuan">
-          Jelajahi Barang Lain
-        </a>
-      </aside>
     </>
   );
 }
@@ -587,7 +468,7 @@ export function StaffPage() {
                           terkait.
                         </li>
                       </ol>
-                      <a className="text-link" href="#/riwayat">
+                      <a className="text-link" href="#/petugas/penyerahan">
                         Buka riwayat penyerahan
                       </a>
                     </aside>

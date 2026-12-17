@@ -67,6 +67,13 @@ public class LaporanService {
         return HalamanResponse.dari(repository.findByPelaporIdAndDihapusAtIsNull(penggunaId,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))).map(LaporanResponse::untukPelapor));
     }
+    public HalamanResponse<RiwayatLaporanResponse> riwayatSaya(Long penggunaId, int page, int size) {
+        penggunaRepository.findByIdAndAktifTrue(penggunaId).orElseThrow(AkunTidakAktifException::new);
+        return HalamanResponse.dari(repository.findByPelaporIdAndDitutupAtIsNotNull(penggunaId,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "ditutupAt", "id")))
+                .map(RiwayatLaporanResponse::dari));
+    }
+
     public DaftarLaporanResponse cari(JenisLaporan jenis, KategoriBarang kategori, String kataKunci,
                                      String kampus, String area, boolean terbuka, int page, int size) {
         Class<? extends Barang> tipeBarang = switch (kategori) {

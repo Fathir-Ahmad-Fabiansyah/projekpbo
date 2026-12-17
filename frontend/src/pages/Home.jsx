@@ -6,7 +6,6 @@ import {
   LoadState,
   FilterTabs,
   Icon,
-  PageTitle,
   reportCategories,
 } from "../ui.jsx";
 import { ReportBoards, ReportCard } from "./Reports.jsx";
@@ -162,125 +161,6 @@ export function HomePage() {
         <a className="button secondary" href="#/laporan/baru?jenis=KEHILANGAN">
           Laporkan kehilangan <Icon name="arrow" />
         </a>
-      </section>
-    </>
-  );
-}
-
-export function SystemPage() {
-  const flows = [
-    [
-      "Alur pengguna",
-      "Mencari barang dan mengajukan kepemilikan",
-      [
-        ["Masuk", "Gunakan akun Foundly Anda.", "/masuk"],
-        ["Beranda", "Mulai pencarian di lingkungan kampus.", "/"],
-        [
-          "Pilih laporan",
-          "Baca informasi publik dan panduan bukti.",
-          "/laporan",
-        ],
-        ["Ajukan klaim", "Pilih temuan dan kirim bukti privat.", "/temuan"],
-        [
-          "Status klaim",
-          "Pantau hasil pemeriksaan dan penyerahan.",
-          "/klaim-saya",
-        ],
-      ],
-    ],
-    [
-      "Alur penemu",
-      "Melaporkan, memeriksa klaim, dan mengembalikan barang",
-      [
-        ["Masuk", "Penemu menggunakan akun pengguna yang sama.", "/masuk"],
-        [
-          "Formulir laporan",
-          "Isi laporan temuan agar pemilik dapat mengajukan klaim",
-          "/laporan/baru?jenis=PENEMUAN",
-        ],
-        [
-          "Laporan saya",
-          "Lihat klaim masuk, terima atau tolak berdasarkan ciri, lalu tandai pengembalian selesai",
-          "/laporan-saya",
-        ],
-      ],
-    ],
-    [
-      "Alur petugas",
-      "Memeriksa kepemilikan sebelum penyerahan fisik",
-      [
-        [
-          "Penitipan barang",
-          "Catat penerimaan dan lokasi penyimpanan.",
-          "/petugas",
-        ],
-        [
-          "Antrean klaim",
-          "Bandingkan bukti dengan ciri privat dan barang fisik.",
-          "/petugas",
-        ],
-        [
-          "Penyerahan",
-          "Catat serah terima sesudah klaim disetujui.",
-          "/riwayat",
-        ],
-      ],
-    ],
-  ];
-  return (
-    <>
-      <PageTitle
-        eyebrow="DOKUMENTASI SISTEM / FOUNDLY UPNVJ"
-        title="Cara barang kembali kepada pemilik"
-      >
-        Penemu memeriksa klaim dari pemilik dan mencatat pengembalian barang
-        Petugas tetap dapat membantu pemeriksaan dan penitipan
-      </PageTitle>
-      <div className="system-flows">
-        {flows.map(([title, description, steps]) => (
-          <section key={title} className="flow-panel">
-            <header>
-              <h2>{title}</h2>
-              <p>{description}</p>
-            </header>
-            <ol>
-              {steps.map(([label, text, path]) => (
-                <li key={label}>
-                  <a href={`#${path}`}>
-                    <strong>{label}</strong>
-                    <span>{text}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
-      <section className="faq-section">
-        <h2>Pertanyaan sebelum melapor</h2>
-        {[
-          [
-            "Apakah harus membuat laporan kehilangan sebelum mengklaim?",
-            "Laporan kehilangan pendukung bersifat opsional — Anda wajib menyebutkan ciri spesifik dan nomor WhatsApp saat mengajukan klaim",
-          ],
-          [
-            "Kapan barang temuan dapat diklaim?",
-            "Segera setelah laporan temuan diterbitkan dan berstatus Tersedia klaim — penemu menandai selesai setelah barang benar-benar dikembalikan",
-          ],
-          [
-            "Siapa yang dapat melihat ciri dan bukti privat?",
-            "Ciri privat laporan hanya untuk petugas — bukti klaim dapat diperiksa pengaju, penemu laporan terkait, dan petugas, sedangkan kontak klaim hanya dibuka kepada penemu laporan terkait",
-          ],
-          [
-            "Apakah harus menitipkan barang sebelum klaim dibuka?",
-            "Tidak — penemu dapat langsung menangani klaim dan pengembalian, atau meminta bantuan petugas untuk penitipan",
-          ],
-        ].map(([q, a]) => (
-          <details key={q}>
-            <summary>{q}</summary>
-            <p>{a}</p>
-          </details>
-        ))}
       </section>
     </>
   );

@@ -305,13 +305,13 @@ export function ReportsPage({ board = "" }) {
             {board === "PENEMUAN" ? "Laporkan temuan" : "Laporkan kehilangan"}
           </a>
         ) : (
-          <a className="protocol-note" href="#/alur">
+          <div className="protocol-note">
             <Icon name="shield" />
             <span>
               <small>VERIFIKASI KEPEMILIKAN</small>
               <strong>Bukti diperiksa penemu</strong>
             </span>
-          </a>
+          </div>
         )}
       </div>
       <ReportBoards board={board} />
@@ -440,7 +440,6 @@ export function ReportsPage({ board = "" }) {
             verifikasi. Kecocokan laporan belum menentukan kepemilikan.
           </p>
         </div>
-        <a href="#/alur">Pelajari alur klaim</a>
       </section>
     </>
   );

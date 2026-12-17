@@ -28,6 +28,7 @@ public interface LaporanRepository extends JpaRepository<Laporan, Long> {
 
     Page<Laporan> findByPelaporId(Long pelaporId, Pageable pageable);
     Page<Laporan> findByPelaporIdAndDihapusAtIsNull(Long pelaporId, Pageable pageable);
+    Page<Laporan> findByPelaporIdAndDitutupAtIsNotNull(Long pelaporId, Pageable pageable);
     Page<Laporan> findByJenisAndStatus(JenisLaporan jenis, StatusLaporan status, Pageable pageable);
     Page<Laporan> findByJenis(JenisLaporan jenis, Pageable pageable);
 

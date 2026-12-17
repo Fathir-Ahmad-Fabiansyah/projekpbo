@@ -13,6 +13,7 @@ import static org.assertj.core.api.Assertions.*;
 class PenemuWorkflowTests extends DatabaseIntegrationTest {
     @LocalServerPort private int port;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private id.ac.upnvj.foundly.service.PembersihanRiwayat pembersihan;
     private static final String NOMOR = "081299990077";
     private static final String INSTAGRAM = "pemilik_uji_privat";
     private static final String BUKTI = "Jahitan merah tersembunyi di sisi dalam kompartemen";
@@ -206,6 +207,57 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         long klaimBaru = claim(pengaju, temuan);
         assertThat(decide(penemu, klaimBaru, true).statusCode()).isEqualTo(200);
         assertThat(pengaju.http().post("/api/klaim/" + klaimBaru + "/akhiri", null).statusCode()).isEqualTo(409);
+    }
+
+    @Test void pembersihanTujuhHariMenghapusRiwayatDanMenjagaProsesAktif() throws Exception {
+        Account penemu = account(), pengaju = account(), lain = account();
+        var lama = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Jakarta")).minusDays(8);
+        long selesai = report(penemu, "PENEMUAN");
+        var gambar = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_RGB), "PNG", gambar);
+        assertThat(penemu.http().multipart("PUT", "/api/penemu/laporan/" + selesai + "/foto", null,
+                gambar.toByteArray(), "image/png", true).statusCode()).isEqualTo(200);
+        long foto = jdbc.queryForObject("select foto_id from laporan where id=?", Long.class, selesai);
+        long barang = jdbc.queryForObject("select barang_id from laporan where id=?", Long.class, selesai);
+        long diserahkan = claim(pengaju, selesai);
+        assertThat(decide(penemu, diserahkan, true).statusCode()).isEqualTo(200);
+        assertThat(penemu.http().post("/api/penemu/klaim/" + diserahkan + "/serahkan", Map.of()).statusCode()).isEqualTo(200);
+        jdbc.update("update penyerahan set waktu_penyerahan=? where klaim_id=?", lama, diserahkan);
+        jdbc.update("update laporan set ditutup_at=? where id=?", lama, selesai);
+
+        long tersedia = report(penemu, "PENEMUAN");
+        long ditolakLama = claim(pengaju, tersedia);
+        assertThat(decide(penemu, ditolakLama, false).statusCode()).isEqualTo(200);
+        jdbc.update("update klaim set diperiksa_at=? where id=?", lama, ditolakLama);
+        long ditolakBaru = claim(pengaju, tersedia);
+        assertThat(decide(penemu, ditolakBaru, false).statusCode()).isEqualTo(200);
+        long pendukung = report(lain, "KEHILANGAN");
+        var body = claimBody(tersedia);
+        body.put("laporanKehilanganId", pendukung);
+        var pending = lain.http().post("/api/klaim", body);
+        assertThat(pending.statusCode()).isEqualTo(201);
+        long aktif = json(pending).get("id").asLong();
+        assertThat(lain.http().send("DELETE", "/api/penemu/laporan/" + pendukung, null, true).statusCode()).isEqualTo(204);
+        jdbc.update("update laporan set ditutup_at=? where id=?", lama, pendukung);
+
+        var riwayat = json(penemu.http().get("/api/akun/laporan/riwayat"));
+        assertThat(riwayat.get("totalElements").asLong()).isEqualTo(1);
+        assertThat(riwayat.get("data").get(0).get("id").asLong()).isEqualTo(selesai);
+        assertThat(json(pengaju.http().get("/api/akun/laporan/riwayat")).get("totalElements").asLong()).isZero();
+        pembersihan.bersihkan();
+        pembersihan.bersihkan();
+
+        assertThat(pengaju.http().get("/api/klaim/" + diserahkan).statusCode()).isEqualTo(404);
+        assertThat(pengaju.http().get("/api/klaim/" + ditolakLama).statusCode()).isEqualTo(404);
+        assertThat(pengaju.http().get("/api/klaim/" + ditolakBaru).statusCode()).isEqualTo(200);
+        assertThat(lain.http().get("/api/klaim/" + aktif).statusCode()).isEqualTo(200);
+        assertThat(status("laporan", tersedia)).isEqualTo("TERSEDIA");
+        assertThat(status("laporan", pendukung)).isEqualTo("AKTIF");
+        assertThat(jdbc.queryForObject("select count(*) from laporan where id=?", Long.class, selesai)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from barang where id=?", Long.class, barang)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from foto_laporan where id=?", Long.class, foto)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from penyerahan where klaim_id=?", Long.class, diserahkan)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from bukti_klaim where klaim_id=?", Long.class, ditolakLama)).isZero();
     }
 
     @Test void hapusLaporanHanyaPemilikDenganCsrfDanRiwayatTidakDihapus() throws Exception {

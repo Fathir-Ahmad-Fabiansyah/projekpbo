@@ -5,7 +5,6 @@ import {
   useLoad,
   LoadState,
   Notice,
-  ConfirmDialog,
   Field,
   PageTitle,
   Badge,
@@ -33,13 +32,12 @@ function PrivateReport({ reportId }) {
   );
 }
 
-export function ClaimCard({ claim, staff = false, onChange }) {
+export function ClaimCard({ claim, staff = false, onChange, outcome }) {
   const { user, setFlash } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [privateOpen, setPrivateOpen] = useState(false);
   const [decision, setDecision] = useState("true");
-  const [ending, setEnding] = useState(false);
   async function action(path, body, success) {
     setBusy(true);
     setError(null);
@@ -63,11 +61,6 @@ export function ClaimCard({ claim, staff = false, onChange }) {
   const canWithdraw =
     !staff && ["DIAJUKAN", "DALAM_PEMERIKSAAN"].includes(claim.status);
   const canCancelApproved = staff && claim.status === "DISETUJUI";
-  const canEnd =
-    !staff &&
-    claim.status === "DITOLAK" &&
-    claim.diakhiriAt === null &&
-    claim.pengaju?.id === user?.id;
   return (
     <article className="panel claim-card" aria-label={`Klaim #${claim.id}`}>
       <div className="section-heading">
@@ -83,7 +76,7 @@ export function ClaimCard({ claim, staff = false, onChange }) {
             )}
           </h3>
         </div>
-        <Badge status={claim.status} />
+        <Badge status={claim.status} label={outcome} />
       </div>
       <div className="claim-meta">
         <span>Diajukan {dateText(claim.diajukanAt)}</span>
@@ -127,46 +120,7 @@ export function ClaimCard({ claim, staff = false, onChange }) {
           {privateOpen && <PrivateReport reportId={claim.temuan.id} />}
         </>
       )}
-      {!ending && <Notice error={error} />}
-      {canEnd && (
-        <div className="form-actions">
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy}
-            onClick={() => {
-              setError(null);
-              setEnding(true);
-            }}
-          >
-            Akhiri klaim
-          </button>
-        </div>
-      )}
-      {ending && canEnd && (
-        <ConfirmDialog
-          title="Akhiri klaim ini?"
-          busy={busy}
-          error={error}
-          onCancel={() => {
-            setError(null);
-            setEnding(false);
-          }}
-          onSubmit={() =>
-            action(
-              `/api/klaim/${claim.id}/akhiri`,
-              undefined,
-              "Klaim diakhiri. Catatan penolakan bisa dilihat di tab Diarsipkan.",
-            )
-          }
-          submitLabel="Ya, akhiri klaim"
-        >
-          <p>Status Ditolak dan alasan penolakan akan tetap tersimpan.</p>
-        </ConfirmDialog>
-      )}
-      {!staff && claim.diakhiriAt && (
-        <p className="muted">Diakhiri {dateText(claim.diakhiriAt)}</p>
-      )}
+      <Notice error={error} />
       {staff && claim.status === "DIAJUKAN" && (
         <button
           disabled={busy}

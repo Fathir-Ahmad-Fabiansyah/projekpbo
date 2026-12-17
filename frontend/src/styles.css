@@ -2289,6 +2289,29 @@ legend {
   font-size: 13px;
   margin-top: 18px;
 }
+.history-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.history-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 600;
+}
+.history-nav a[aria-current="page"] {
+  border-color: var(--olive);
+  background: var(--sand);
+}
+.history-report h2 {
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+}
 .claim-records > section {
   margin-bottom: 38px;
 }

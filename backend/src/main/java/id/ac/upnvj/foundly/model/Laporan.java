@@ -47,6 +47,7 @@ public class Laporan {
     @Embedded
     private KontakPemilik kontak;
     private LocalDateTime dihapusAt;
+    private LocalDateTime ditutupAt;
     @Column(length = 2000)
     private String detailBarangPublik;
     @Column(nullable = false)
@@ -162,11 +163,13 @@ public class Laporan {
     public void selesaikanPenemuan() {
         pastikanStatus(JenisLaporan.PENEMUAN, StatusLaporan.MENUNGGU_PENYERAHAN);
         status = StatusLaporan.SELESAI;
+        ditutupAt = LocalDateTime.now(ZONA_JAKARTA);
     }
 
     public void selesaikanKehilangan() {
         pastikanStatus(JenisLaporan.KEHILANGAN, StatusLaporan.AKTIF);
         status = StatusLaporan.SELESAI;
+        ditutupAt = LocalDateTime.now(ZONA_JAKARTA);
     }
 
     public void pastikanPelapor(Pengguna aktor) {
@@ -191,7 +194,10 @@ public class Laporan {
         if (status == StatusLaporan.MENUNGGU_PENYERAHAN) {
             throw new KonflikProsesException("Selesaikan penyerahan atau batalkan persetujuan sebelum menghapus laporan");
         }
-        if (dihapusAt == null) dihapusAt = LocalDateTime.now(ZONA_JAKARTA);
+        if (dihapusAt == null) {
+            dihapusAt = LocalDateTime.now(ZONA_JAKARTA);
+            if (ditutupAt == null) ditutupAt = dihapusAt;
+        }
     }
 
     private void pastikanStatus(JenisLaporan jenisWajib, StatusLaporan statusWajib) {
@@ -214,6 +220,7 @@ public class Laporan {
     public String getLokasiPenitipan() { return lokasiPenitipan; }
     public KontakPemilik getKontak() { return kontak; }
     public boolean isDihapus() { return dihapusAt != null; }
+    public LocalDateTime getDitutupAt() { return ditutupAt; }
     public boolean isTemuanSelesai() {
         return jenis == JenisLaporan.PENEMUAN && status == StatusLaporan.SELESAI;
     }

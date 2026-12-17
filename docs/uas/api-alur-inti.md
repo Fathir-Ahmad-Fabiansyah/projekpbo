@@ -19,6 +19,7 @@ Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/
 | GET `/api/laporan/{id}/foto` | Publik | Foto JPEG normalisasi, no-store; 404 bila kosong/diarsipkan |
 | PUT/DELETE `/api/penemu/laporan/{id}/foto` | Pemilik dengan akun aktif + CSRF | Tambah atau ganti multipart `foto`. Hapus foto hanya jika opsional pada laporan lama |
 | GET `/api/akun/laporan` | Login | Hanya laporan milik sendiri |
+| GET `/api/akun/laporan/riwayat` | Login | Laporan milik sendiri yang sudah ditutup, diurutkan dari penutupan terbaru |
 | GET `/api/penemu/laporan/{id}` | Pemilik laporan | Laporan sendiri untuk halaman kelola |
 | GET `/api/penemu/laporan/{id}/ciri` | Penemu laporan terkait | Membuka ciri privat temuan, no-store |
 | GET `/api/penemu/laporan/{id}/klaim` | Penemu laporan terkait | Bukti dan kontak klaim privat, no-store |
@@ -45,6 +46,11 @@ Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/
 | POST `/api/klaim/{id}/akhiri` | Pengaju + CSRF | Arsipkan klaim berstatus DITOLAK dengan mencatat `diakhiriAt`. Status dan alasan penolakan tetap tersedia. Permintaan ulang mempertahankan waktu pertama |
 | POST `/api/petugas/klaim/{id}/serahkan` | Petugas | Mencatat penyerahan dan seluruh penutupan terkait secara atomik |
 | GET `/api/penyerahan` | Login | Riwayat milik pengaju/penemu, atau seluruh riwayat untuk petugas |
+
+Riwayat pengguna terdiri dari klaim dan laporan. Klaim ditolak atau dibatalkan
+kedaluwarsa 7 hari setelah keputusan. Untuk klaim selesai, hitungan dimulai
+sejak penyerahan. Laporan kedaluwarsa 7 hari setelah ditutup. Pembersihan
+berjalan dalam batch dan tetap menyimpan laporan yang masih dirujuk klaim.
 
 Daftar baru memiliki `data`, `page`, `size`, `totalElements`. Default page 0, size 20, maksimal 100. `status` opsional pada antrean petugas, bukan status yang dapat dikirim pada pembuatan laporan. Waktu API adalah LocalDateTime WIB.
 
