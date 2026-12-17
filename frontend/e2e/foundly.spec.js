@@ -668,7 +668,7 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
       .getByRole("link", { name: "Ini barang saya", exact: true })
       .click();
     await owner
-      .getByLabel("Laporan kehilangan pendukung (opsional)")
+      .getByLabel("Tautkan laporan kehilangan (opsional)")
       .selectOption(String(lostId));
     await owner
       .getByLabel("Bukti kepemilikan 1", { exact: true })

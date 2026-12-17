@@ -119,11 +119,17 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 17 Desember 2026 — Perjelas form klaim barang
+
+- Form klaim membuka bagian ciri barang lebih dahulu dan memberi contoh bukti. Pilihan menautkan laporan kehilangan tampil di bawah bukti hanya jika akun mempunyai laporan kehilangan aktif. Pengguna tetap dapat mengirim klaim jika pilihan dilewati atau daftar laporan gagal dimuat.
+- Build Vite, format, delapan tes klien API, dan dua belas skenario Chrome lulus di versi produksi dan branch dua alur. Form diuji pada layar 390 px dengan akun dan respons API fiktif untuk kasus tanpa laporan aktif, dengan satu pilihan aktif, dan saat daftar gagal dimuat.
+
 ### 17 Desember 2026 — Temuan selesai otomatis disembunyikan
 
 - Setelah konfirmasi penyerahan oleh penemu atau petugas, status SELESAI menyembunyikan laporan temuan dari beranda, pencarian, tautan detail dan foto publik. Berlaku pada temuan yang sudah selesai sebelumnya. Persetujuan klaim saja tetap memakai status MENUNGGU_PENYERAHAN.
 - Laporan, klaim dan bukti serah terima tetap tersimpan. Riwayat dapat dibaca, dan foto laporan selesai memakai endpoint privat untuk pelapor. Halaman kelola menjelaskan bahwa laporan selesai sudah disembunyikan dan tidak menampilkan tautan publik.
 - Verifikasi lokal lulus 120 tes Java/PostgreSQL dan build serta format React. Sebelas skenario browser lulus setelah tes serah terima petugas diulang dengan pencarian khusus temuan. Patch produksi diterapkan terpisah dari fitur dua alur.
+- Patch `6507d3e` diterapkan dari main. Pengecekan publik pada domain kanonis membuktikan detail dan foto laporan selesai #2 berubah dari HTTP 200 menjadi 404, katalog temuan HTTP 200 tanpa laporan selesai, serta bundle Vercel cocok dengan build lokal. Pengecekan memakai akses publik, sementara riwayat dan foto privat diuji lokal. Layanan uji lokal dihentikan.
 
 ### 16 Desember 2026 — Beranda temuan dan kehilangan dengan tanggapan dua arah
 

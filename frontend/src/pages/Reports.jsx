@@ -918,7 +918,10 @@ export function ClaimPage({ id }) {
 
 function ClaimForm({ item }) {
   const { setFlash } = useAuth();
-  const own = useCollection("/api/akun/laporan");
+  const { data: ownReports } = useCollection("/api/akun/laporan");
+  const activeLossReports = (ownReports ?? []).filter(
+    (report) => report.jenis === "KEHILANGAN" && report.status === "AKTIF",
+  );
   const [evidence, setEvidence] = useState([""]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -956,29 +959,13 @@ function ClaimForm({ item }) {
       >
         <h2>Ciri barang</h2>
         <Notice error={error} />
-        <Field label="Laporan kehilangan pendukung (opsional)">
-          <select name="laporanKehilanganId">
-            <option value="">Tanpa laporan pendukung</option>
-            {(own.data || [])
-              .filter(
-                (report) =>
-                  report.jenis === "KEHILANGAN" && report.status === "AKTIF",
-              )
-              .map((report) => (
-                <option key={report.id} value={report.id}>
-                  {report.namaBarang} (#{report.id})
-                </option>
-              ))}
-          </select>
-        </Field>
-        <Notice error={own.error} />
         {evidence.map((text, index) => (
           <div className="evidence-row" key={index}>
             <Field
               label={`Bukti kepemilikan ${index + 1}`}
               help={
                 index === 0
-                  ? "Tulis minimal 10 karakter tentang ciri barang yang hanya kamu tahu"
+                  ? "Tulis ciri yang cuma kamu tahu, misalnya goresan, isi tas, atau bagian nomor seri. Minimal 10 karakter"
                   : undefined
               }
             >
@@ -1023,6 +1010,21 @@ function ClaimForm({ item }) {
           </button>
           <span className="muted">{evidence.length} dari 5 bukti</span>
         </div>
+        {activeLossReports.length > 0 && (
+          <Field
+            label="Tautkan laporan kehilangan (opsional)"
+            help="Kalau kamu pernah melaporkan barang ini hilang, pilih laporanmu di sini"
+          >
+            <select name="laporanKehilanganId" disabled={busy}>
+              <option value="">Lewati pilihan ini</option>
+              {activeLossReports.map((report) => (
+                <option key={report.id} value={report.id}>
+                  {report.namaBarang} (#{report.id})
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         <label className="check-label">
           <input type="checkbox" required disabled={busy} />
           Saya yakin barang ini milik saya
