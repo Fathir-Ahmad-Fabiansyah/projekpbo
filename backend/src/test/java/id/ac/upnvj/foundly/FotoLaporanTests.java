@@ -32,6 +32,31 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
         ImageIO.write(new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB), "PNG", bytes);
         return bytes.toByteArray();
     }
+    @Test void seluruhJalurFotoMenerimaSepuluhMbDanMenolakLebihDariBatas() throws Exception {
+        var penemu = akun(); var pengaju = akun();
+        // PNG sintetis dengan padding menguji batas byte HTTP, tanpa decode gambar raksasa.
+        byte[] tepatBatas = Arrays.copyOf(png(40, 30), 10 * 1024 * 1024);
+        byte[] lewatBatas = Arrays.copyOf(tepatBatas, tepatBatas.length + 1);
+        var temuan = penemu.multipart("POST", "/api/laporan", laporan(), tepatBatas, "image/png", true);
+        assertThat(temuan.statusCode()).as(temuan.body()).isEqualTo(201);
+        long temuanId = json(temuan).get("id").asLong();
+        String ubahFoto = "/api/penemu/laporan/" + temuanId + "/foto";
+        assertThat(penemu.multipart("PUT", ubahFoto, null, tepatBatas, "image/png", true).statusCode()).isEqualTo(200);
+        assertThat(penemu.multipart("PUT", ubahFoto, null, lewatBatas, "image/png", true).statusCode()).isEqualTo(413);
+        var kehilangan = laporan(); kehilangan.put("jenis", "KEHILANGAN");
+        var laporanHilang = pengaju.multipart("POST", "/api/laporan", kehilangan, tepatBatas, "image/png", true);
+        assertThat(laporanHilang.statusCode()).as(laporanHilang.body()).isEqualTo(201);
+        String tanggapan = "/api/tanggapan-kehilangan/laporan/" + json(laporanHilang).get("id").asLong();
+        assertThat(penemu.multipart("POST", tanggapan, "Tas ditemukan di meja ruang baca", tepatBatas, "image/png", true).statusCode()).isEqualTo(201);
+        assertThat(penemu.multipart("POST", tanggapan, "Tas ditemukan di meja ruang baca", lewatBatas, "image/png", true).statusCode()).isEqualTo(413);
+        var bukti = Map.of("laporanTemuanId", temuanId, "bukti", List.of("Ada goresan di sisi bagian dalam"), "nomorWhatsapp", "081200000001");
+        var klaim = pengaju.klaim(bukti, tepatBatas, "image/png", true);
+        assertThat(klaim.statusCode()).as(klaim.body()).isEqualTo(201);
+        assertThat(pengaju.klaim(bukti, lewatBatas, "image/png", true).statusCode()).isEqualTo(413);
+        assertThat(penemu.gambar(ubahFoto).body().length).isLessThan(1048576);
+        assertThat(pengaju.gambar(json(klaim).get("fotoBuktiUrl").asText()).statusCode()).isEqualTo(200);
+        assertThat(new TestSession(port).gambar("/api/laporan/" + temuanId + "/foto").statusCode()).isEqualTo(404);
+    }
     @Test void tanggapanKehilanganMembatasiFotoDanMembukaKontakHanyaUntukYangDiterima() throws Exception {
         var owner = akun();
         var accepted = akun();
@@ -194,7 +219,7 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
     }
     @Test void batasUkuranSesiDanAkunNonaktifDiperiksa() throws Exception {
         var owner = akun();
-        var large = owner.multipart("POST", "/api/laporan", laporan(), new byte[2097153], "image/png", true);
+        var large = owner.multipart("POST", "/api/laporan", laporan(), new byte[10 * 1024 * 1024 + 1], "image/png", true);
         assertThat(large.statusCode()).as(large.body()).isEqualTo(413);
         assertThat(new TestSession(port).multipart("POST", "/api/laporan", laporan(), png(10, 10), "image/png", true).statusCode()).isEqualTo(401);
         long id = json(owner.post("/api/laporan", laporan())).get("id").asLong();

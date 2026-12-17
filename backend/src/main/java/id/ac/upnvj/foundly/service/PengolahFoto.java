@@ -17,8 +17,8 @@ import java.util.Set;
 public class PengolahFoto {
     public FotoLaporan proses(MultipartFile file) {
         if (file == null || file.isEmpty()) throw buruk();
-        if (file.getSize() > 2 * 1024 * 1024)
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Foto maksimal 2 MiB.");
+        if (file.getSize() > 10 * 1024 * 1024)
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Foto maksimal 10 MB.");
         if (!Set.of("image/jpeg", "image/png").contains(String.valueOf(file.getContentType()))) throw buruk();
         try {
             byte[] original = file.getBytes();

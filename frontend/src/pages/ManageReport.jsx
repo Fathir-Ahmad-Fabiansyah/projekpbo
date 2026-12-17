@@ -71,7 +71,7 @@ function ManagePhoto({ report, onChange }) {
         disabled={busy}
         help={
           report.jenis === "PENEMUAN"
-            ? "JPEG atau PNG maksimal 2 MiB. Foto privat, hanya pengaju yang klaimnya diterima yang dapat melihat foto ini"
+            ? "JPEG atau PNG maksimal 10 MB. Foto privat, hanya pengaju yang klaimnya diterima yang dapat melihat foto ini"
             : undefined
         }
       />

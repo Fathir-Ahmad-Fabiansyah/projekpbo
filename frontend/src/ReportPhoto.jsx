@@ -42,8 +42,8 @@ export function PhotoPicker({
         help={
           help ||
           (privatePhoto
-            ? "JPEG atau PNG maksimal 2 MiB. Setelah dikirim, foto hanya bisa dilihat pelapor"
-            : "JPEG atau PNG maksimal 2 MiB. Foto tampil publik. Tutupi nomor identitas, nomor seri, dan ciri rahasia")
+            ? "JPEG atau PNG maksimal 10 MB. Setelah dikirim, foto hanya bisa dilihat pelapor"
+            : "JPEG atau PNG maksimal 10 MB. Foto tampil publik. Tutupi nomor identitas, nomor seri, dan ciri rahasia")
         }
       >
         <input
@@ -59,9 +59,9 @@ export function PhotoPicker({
               setError("Pilih foto JPEG atau PNG.");
               return;
             }
-            if (file.size > 2 * 1024 * 1024) {
+            if (file.size > 10 * 1024 * 1024) {
               onChange(null);
-              setError("Foto maksimal 2 MiB.");
+              setError("Foto maksimal 10 MB.");
               return;
             }
             setError("");

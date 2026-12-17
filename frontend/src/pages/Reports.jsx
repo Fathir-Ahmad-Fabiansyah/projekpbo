@@ -723,7 +723,7 @@ export function NewReportPage() {
             privatePhoto={!lost}
             help={
               !lost
-                ? "JPEG atau PNG maksimal 2 MiB. Foto privat, hanya pengaju yang klaimnya diterima yang dapat melihat foto ini"
+                ? "JPEG atau PNG maksimal 10 MB. Foto privat, hanya pengaju yang klaimnya diterima yang dapat melihat foto ini"
                 : undefined
             }
           />
@@ -1085,7 +1085,7 @@ function ClaimForm({ item }) {
           disabled={busy}
           required
           privatePhoto
-          help="JPEG atau PNG maksimal 2 MiB. Foto bukti privat untuk pemeriksaan oleh penemu terkait dan petugas"
+          help="JPEG atau PNG maksimal 10 MB. Foto bukti privat untuk pemeriksaan oleh penemu terkait dan petugas"
         />
         {activeLossReports.length > 0 && (
           <Field

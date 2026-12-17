@@ -132,11 +132,24 @@ test("pilihan foto menolak format dan ukuran keliru serta dibersihkan saat beral
   await input.setInputFiles({
     name: "besar.png",
     mimeType: "image/png",
-    buffer: Buffer.alloc(2097153),
+    buffer: Buffer.alloc(10 * 1024 * 1024 + 1),
   });
   await expect(
-    page.getByText("Foto maksimal 2 MiB.", { exact: true }),
+    page.getByText("Foto maksimal 10 MB.", { exact: true }),
   ).toBeVisible();
+  const validPhoto = await file(page);
+  await input.setInputFiles({
+    ...validPhoto,
+    name: "foto-tepat-10mb.png",
+    buffer: Buffer.concat([
+      validPhoto.buffer,
+      Buffer.alloc(10 * 1024 * 1024 - validPhoto.buffer.length),
+    ]),
+  });
+  await expect(page.getByAltText("Pratinjau foto barang")).toBeVisible();
+  await expect(
+    page.getByText("Foto maksimal 10 MB.", { exact: true }),
+  ).toHaveCount(0);
   await input.setInputFiles(await file(page));
   await expect(page.getByAltText("Pratinjau foto barang")).toBeVisible();
   await page.getByRole("button", { name: "Batalkan pilihan foto" }).click();

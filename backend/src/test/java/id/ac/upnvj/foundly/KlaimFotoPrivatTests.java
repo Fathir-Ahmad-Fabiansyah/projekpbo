@@ -49,7 +49,7 @@ class KlaimFotoPrivatTests extends DatabaseIntegrationTest {
         var penemu = akun(); var pengaju = akun(); var lain = akun(); var publik = new TestSession(port);
         long laporan = temuan(penemu), klaim = kirim(pengaju, laporan);
         String path = "/api/klaim/" + klaim;
-        for (String route : List.of("/api/laporan/" + laporan, "/api/laporan?size=100")) {
+        for (String route : List.of("/api/laporan/" + laporan, "/api/laporan?jenis=PENEMUAN&size=100")) {
             var body = publik.get(route).body();
             assertThat(body).doesNotContain("081288887777", "penemu_privat", "Tanda rahasia", "/foto?v=");
         }
