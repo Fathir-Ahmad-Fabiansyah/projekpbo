@@ -23,18 +23,29 @@ import { UserHistoryPage } from "./pages/History.jsx";
 import { ActivityPage, MyReportsPage, StaffPage } from "./pages/Dashboard.jsx";
 import { HomePage } from "./pages/Home.jsx";
 import { ManageReportPage } from "./pages/ManageReport.jsx";
-import { SentResponses } from "./pages/LossResponses.jsx";
+import { AcceptancePopup, SentResponses } from "./pages/LossResponses.jsx";
 
 function Shell() {
   const fullRoute = useRoute();
   const route = fullRoute.split("?")[0];
   const { user, setUser, loading, flash, setFlash, error, setError } =
     useAuth();
+  const [notificationVersion, setNotificationVersion] = useState(0);
   const notification = useLoad(
     user ? "/api/tanggapan-kehilangan/notifikasi" : null,
-    fullRoute,
+    `${user?.id}:${fullRoute}:${notificationVersion}`,
   );
   const acceptedCount = notification.data?.diterima ?? 0;
+  const unread = notification.data?.baru;
+  useEffect(() => {
+    if (!user || unread?.length) return;
+    const refreshOnReturn = () => {
+      if (!document.hidden) setNotificationVersion((value) => value + 1);
+    };
+    document.addEventListener("visibilitychange", refreshOnReturn);
+    return () =>
+      document.removeEventListener("visibilitychange", refreshOnReturn);
+  }, [user, unread?.length]);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef(null);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -322,6 +333,12 @@ function Shell() {
         )}
         {page}
       </main>
+      {user && unread?.length > 0 && (
+        <AcceptancePopup
+          entries={unread}
+          onRead={() => setNotificationVersion((value) => value + 1)}
+        />
+      )}
       {!authScreen && (
         <footer className="site-footer">
           <div className="footer-inner">

@@ -221,7 +221,7 @@ public class Laporan {
     public KontakPemilik getKontak() { return kontak; }
     public boolean isDihapus() { return dihapusAt != null; }
     public LocalDateTime getDitutupAt() { return ditutupAt; }
-    public boolean isTemuanSelesai() {
-        return jenis == JenisLaporan.PENEMUAN && status == StatusLaporan.SELESAI;
+    public boolean isDitutup() {
+        return ditutupAt != null;
     }
 }

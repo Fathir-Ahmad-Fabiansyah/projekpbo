@@ -106,8 +106,17 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
         assertThat(accepted.get(replies).body()).contains(whatsapp, instagram);
         assertThat(rejected.get(replies).body()).doesNotContain("DITOLAK", whatsapp, instagram);
         assertThat(rejected.get(replies + "?riwayat=true").body()).contains("DITOLAK").doesNotContain(whatsapp, instagram);
-        assertThat(json(accepted.get(replies + "/notifikasi")).get("diterima").asInt()).isEqualTo(1);
-        assertThat(json(rejected.get(replies + "/notifikasi")).get("diterima").asInt()).isZero();
+        String notifikasi = replies + "/notifikasi";
+        var notification = accepted.get(notifikasi);
+        long acceptedId = proposal.get("id").asLong();
+        assertThat(json(notification).get("diterima").asInt()).isEqualTo(1);
+        assertThat(json(notification).get("baru").get(0).get("id").asLong()).isEqualTo(acceptedId);
+        assertThat(json(notification).get("baru").get(0).get("laporanAktif").asBoolean()).isTrue();
+        assertThat(notification.body()).doesNotContain(whatsapp, instagram, description, photoUrl);
+        assertThat(json(rejected.get(notifikasi)).get("baru").size()).isZero();
+        var dibaca = Map.of("ids", List.of(acceptedId));
+        assertThat(rejected.post(notifikasi + "/dibaca", dibaca).statusCode()).isEqualTo(204);
+        assertThat(json(accepted.get(notifikasi)).get("baru").size()).isEqualTo(1);
         assertThat(pending.get(replies + "?riwayat=true").body()).contains("DIBATALKAN").doesNotContain(whatsapp, instagram);
         long rejectedId = json(rejectedProposal).get("id").asLong();
         Long rejectedPhoto = jdbc.queryForObject("select foto_id from tanggapan_kehilangan where id=?", Long.class, rejectedId);
@@ -118,11 +127,28 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
         assertThat(publicSession.get(publicPath).body()).contains(detail).doesNotContain(whatsapp, instagram);
         assertThat(owner.post("/api/penemu/laporan/" + id + "/selesai", null).statusCode()).isEqualTo(200);
         assertThat(publicSession.get(boardPath).body()).doesNotContain(detail);
+        assertThat(publicSession.get("/api/laporan?size=100").body()).doesNotContain(detail);
+        assertThat(publicSession.get(publicPath).statusCode()).isEqualTo(404);
+        assertThat(publicSession.gambar(json(created).get("fotoUrl").asText()).statusCode()).isEqualTo(404);
+        var privateUrl = json(owner.get("/api/penemu/laporan/" + id)).get("fotoUrl").asText();
+        assertThat(privateUrl).startsWith("/api/penemu/laporan/" + id + "/foto");
+        assertThat(owner.gambar(privateUrl).statusCode()).isEqualTo(200);
+        assertThat(accepted.gambar(privateUrl).statusCode()).isEqualTo(403);
+        var notificationAfterClose = json(accepted.get(notifikasi));
+        assertThat(notificationAfterClose.get("diterima").asInt()).isZero();
+        assertThat(notificationAfterClose.get("baru").get(0).get("laporanAktif").asBoolean()).isFalse();
+        assertThat(accepted.post(notifikasi + "/dibaca", dibaca).statusCode()).isEqualTo(204);
+        assertThat(accepted.post(notifikasi + "/dibaca", dibaca).statusCode()).isEqualTo(204);
+        assertThat(json(accepted.get(notifikasi)).get("baru").size()).isZero();
         assertThat(accepted.get(replies + "?riwayat=true").body()).contains("DISETUJUI").doesNotContain(whatsapp, instagram);
         assertThat(owner.send("DELETE", "/api/penemu/laporan/" + id, null, true).statusCode()).isEqualTo(204);
         assertThat(publicSession.get(publicPath).statusCode()).isEqualTo(404);
         assertThat(accepted.gambar(photoUrl).statusCode()).isEqualTo(404);
         assertThat(accepted.get(replies).body()).doesNotContain(whatsapp, instagram);
+        jdbc.update("update laporan set ditutup_at=LOCALTIMESTAMP - interval '8 days' where id=?", id);
+        pembersihan.bersihkan();
+        assertThat(jdbc.queryForObject("select count(*) from laporan where id=?", Long.class, id)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from tanggapan_kehilangan where laporan_id=?", Long.class, id)).isZero();
     }
     @Test void fotoDiterbitkanAtomikDipadatkanDanDapatDibacaTanpaLogin() throws Exception {
         var owner = akun();

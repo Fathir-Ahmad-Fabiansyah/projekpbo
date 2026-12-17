@@ -89,11 +89,10 @@ function ManageReport({ report, version, onChange }) {
   const { setFlash } = useAuth();
   const [page, setPage] = useState(0);
   const [deleting, setDeleting] = useState(false);
-  const [finishing, setFinishing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const found = report.jenis === "PENEMUAN";
-  const returned = found && report.status === "SELESAI";
+  const closed = ["SELESAI", "DIBATALKAN"].includes(report.status);
   const [showSecret, setShowSecret] = useState(false);
   const secret = useLoad(
     found && showSecret ? `/api/penemu/laporan/${report.id}/ciri` : null,
@@ -118,8 +117,9 @@ function ManageReport({ report, version, onChange }) {
         );
         navigate("/laporan-saya");
       } else {
-        setFinishing(false);
-        setFlash("Laporan selesai — barang sudah ditemukan");
+        setFlash(
+          "Barang sudah ditemukan. Laporan disembunyikan dari beranda dan pencarian",
+        );
         onChange();
       }
     } catch (e) {
@@ -134,8 +134,8 @@ function ManageReport({ report, version, onChange }) {
         eyebrow={`LAPORAN SAYA / #${report.id}`}
         title={report.namaBarang}
       >
-        {returned
-          ? "Barang sudah dikembalikan. Laporan ini otomatis disembunyikan dari publik"
+        {closed
+          ? "Laporan sudah ditutup dan disimpan di Riwayat laporan"
           : found
             ? "Baca ciri spesifik, hubungi pengaju, lalu putuskan klaim yang sesuai dengan barangnya"
             : "Periksa foto dan deskripsi dari penemu sebelum menerima tanggapannya"}
@@ -148,19 +148,23 @@ function ManageReport({ report, version, onChange }) {
           </p>
         </div>
         <div className="form-actions">
-          {!returned && (
+          {!closed && (
             <a className="button secondary" href={`#/laporan/${report.id}`}>
               Lihat laporan publik
             </a>
           )}
           {!found && report.status === "AKTIF" && (
-            <button onClick={() => setFinishing(true)}>
-              Barang sudah ditemukan
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => reportAction(false)}
+            >
+              {busy && !deleting ? "Menutup laporan" : "Barang sudah ditemukan"}
             </button>
           )}
           <button
             className="danger-button"
-            disabled={report.status === "MENUNGGU_PENYERAHAN"}
+            disabled={busy || report.status === "MENUNGGU_PENYERAHAN"}
             onClick={() => setDeleting(true)}
           >
             Hapus laporan
@@ -241,18 +245,6 @@ function ManageReport({ report, version, onChange }) {
               ? "Laporan disembunyikan dari beranda dan pencarian. Klaim yang masih menunggu keputusan dibatalkan"
               : "Laporan disembunyikan dari beranda dan pencarian. Tanggapan yang masih menunggu keputusan dibatalkan"}
           </p>
-        </ConfirmDialog>
-      )}
-      {finishing && (
-        <ConfirmDialog
-          title="Barang sudah ditemukan?"
-          busy={busy}
-          error={error}
-          onCancel={() => setFinishing(false)}
-          onSubmit={() => reportAction(false)}
-          submitLabel="Tandai laporan selesai"
-        >
-          <p>Konfirmasi bahwa barang milik Anda sudah kembali</p>
         </ConfirmDialog>
       )}
     </>

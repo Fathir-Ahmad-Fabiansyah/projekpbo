@@ -3,6 +3,7 @@ import { api } from "../api/index.js";
 import { PhotoPicker, ReportPhoto } from "../ReportPhoto.jsx";
 import {
   Badge,
+  ConfirmDialog,
   Field,
   LoadState,
   Notice,
@@ -81,6 +82,51 @@ export function ResponseForm({ report }) {
 export function IncomingLossResponses({ reportId, version, onChange }) {
   return (
     <LossResponses reportId={reportId} version={version} onChange={onChange} />
+  );
+}
+
+export function AcceptancePopup({ entries, onRead }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const hasActive = entries.some((entry) => entry.laporanAktif);
+
+  async function acknowledge(view) {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.request("/api/tanggapan-kehilangan/notifikasi/dibaca", {
+        method: "POST",
+        body: { ids: entries.map((entry) => entry.id) },
+      });
+      onRead();
+      if (view) navigate(hasActive ? "/tanggapan-saya" : "/riwayat/laporan");
+    } catch (e) {
+      setError(e);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <ConfirmDialog
+      title="Tanggapanmu diterima"
+      busy={busy}
+      error={error}
+      onCancel={() => acknowledge(false)}
+      onSubmit={() => acknowledge(true)}
+      cancelLabel="Tutup"
+      submitLabel={hasActive ? "Lihat tanggapan" : "Lihat riwayat"}
+    >
+      <p>
+        {hasActive
+          ? "Buka tanggapan untuk melihat kontak pelapor"
+          : "Lihat keputusan pelapor di riwayat"}
+      </p>
+      <ul className="accepted-notification-items">
+        {entries.map((entry) => (
+          <li key={entry.id}>{entry.namaBarang}</li>
+        ))}
+      </ul>
+    </ConfirmDialog>
   );
 }
 
