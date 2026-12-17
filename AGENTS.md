@@ -1,6 +1,6 @@
 # proyekOOPSMT3 — Foundly
 
-Catatan keputusan proyek, diperbarui 17 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
+Catatan keputusan proyek, diperbarui 18 Desember 2026. Dokumen ini menjadi konteks aktif untuk melanjutkan pekerjaan di Codex. Hasil implementasi dan verifikasi dicatat pada riwayat perubahan; rencana bukan bukti fitur sudah selesai.
 
 ## Konteks dan tujuan
 
@@ -43,7 +43,7 @@ Instruksi konteks awal pengguna: pekerjaan berada dalam proyek yang lebih luas b
 
 Peran target: `PENGGUNA` dan `PETUGAS`; petugas menangani fungsi administrasi versi awal. ERD target, relasi, privasi, dan aturan status difinalisasi di `docs/erd.md`. Mekanisme autentikasi sudah diputuskan dan diterapkan. Penyimpanan file fisik, daftar lokasi terkontrol, serta unit penitipan belum diputuskan.
 
-Pisahkan informasi publik dari ciri/bukti privat untuk verifikasi. Jangan menampilkan bukti sensitif pada API daftar laporan publik. Saran kecocokan atau kecocokan satu ciri tidak boleh otomatis menetapkan kepemilikan. Foto publik temuan memakai penyimpanan PostgreSQL V7 sejak pekerjaan 15 Desember 2026; lampiran bukti klaim tetap belum dibuat.
+Pisahkan informasi publik dari ciri/bukti privat untuk verifikasi. Jangan menampilkan bukti sensitif pada API daftar laporan publik. Saran kecocokan atau kecocokan satu ciri tidak boleh otomatis menetapkan kepemilikan. Sejak perubahan 18 Desember 2026, foto temuan (termasuk foto lama) menjadi privat. Foto tetap disimpan di PostgreSQL; V12 menambah satu foto bukti wajib pada klaim baru. Foto publik laporan kehilangan tetap berlaku. Lampiran bukti selain satu foto klaim belum dibuat.
 
 ## Kebutuhan PBO
 
@@ -91,7 +91,7 @@ Setiap konsep perlu dapat dipetakan ke file, method, dan skenario demonstrasi. H
 
 SQL/data MySQL lama dipertahankan. Database aktif sejak 3 Desember adalah PostgreSQL 18 dengan migrasi V1/V2/V3 terpisah; data MySQL belum diimpor. Alur inti UAS tetap mencakup penitipan, klaim berbukti teks, pemeriksaan/keputusan, pembatalan, penyerahan atomik dan riwayat. Java 21, domain PBO, kontrak API serta React + CSS dipertahankan. Pengujian PostgreSQL lulus 58 backend, 4 API client dan 7 browser. Panduan aktif ada di `docs/uas/` dan README; dokumen tahap 1/2 adalah sejarah tahapan.
 
-Berikutnya yang belum selesai: nama/NIM dan kontribusi aktual anggota, finalisasi laporan/slide kelompok, rekaman presentasi seluruh anggota dan pengumpulan LeADS. Lampiran bukti klaim, saran komunitas/strategi pencocokan, filter waktu, update umum laporan, daftar lokasi resmi, dan unit penitipan resmi tetap belum diimplementasikan. Foto publik temuan ditambahkan pada V7 (15 Desember). Backend/database Railway dan web Vercel aktif; domain kanonis https://www.foundlyupnvj.site/ diperiksa read-only, sedangkan alur dengan akun produksi pengguna belum diuji agen. Nomor migrasi lanjutan mengikuti nomor terakhir yang tersedia saat pekerjaan dimulai, bukan memaksakan urutan V4–V6 rencana lama.
+Berikutnya yang belum selesai: nama/NIM dan kontribusi aktual anggota, finalisasi laporan/slide kelompok, rekaman presentasi seluruh anggota dan pengumpulan LeADS. Lampiran bukti selain satu foto klaim, saran komunitas/strategi pencocokan, filter waktu, update umum laporan, daftar lokasi resmi, dan unit penitipan resmi tetap belum diimplementasikan. Foto temuan ditambahkan pada V7 (15 Desember), kemudian diprivatkan pada perubahan 18 Desember. Backend/database Railway dan web Vercel aktif; domain kanonis https://www.foundlyupnvj.site/ diperiksa read-only, sedangkan alur dengan akun produksi pengguna belum diuji agen. Nomor migrasi lanjutan mengikuti nomor terakhir yang tersedia saat pekerjaan dimulai, bukan memaksakan urutan V4–V6 rencana lama.
 
 ## Cara kerja yang diminta pengguna
 
@@ -118,6 +118,22 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - ERD target sudah dibuat di `docs/erd.md`. Diagram class konseptual masih berada di percakapan dan belum memiliki file final tersendiri.
 
 ## Riwayat perubahan
+
+### 18 Desember 2026 — Alur temuan dengan foto privat dan bukti foto klaim
+
+- Pengguna mengganti permintaan pedoman Markdown menjadi implementasi langsung: foto temuan privat, klaim dengan deskripsi dan foto wajib, keputusan oleh penemu, akses foto/kontak penemu hanya untuk pengaju diterima, pop-up penerimaan, dan riwayat penolakan dengan retensi 7 hari. Satu persetujuan per temuan dan penyerahan fisik sebelum penutupan tetap berlaku.
+- Backend dan React menerapkan foto temuan privat termasuk pada data lama: daftar/detail publik tidak memuat URL foto temuan dan endpoint gambar publik menolak foto temuan. Pelapor memakai endpoint foto privat. Foto laporan kehilangan tetap publik. Klaim baru dikirim melalui multipart dengan satu foto JPEG/PNG wajib dan 1–5 deskripsi bukti; JSON tanpa foto ditolak. Kompresi, batas ukuran/dimensi, serta pembuangan metadata mengikuti pengolah foto yang sudah ada.
+- Penemu membaca deskripsi dan foto bukti dari Klaim masuk pada Kelola laporan, lalu menerima atau menolak. Pengaju yang diterima bisa membuka kontak WhatsApp/Instagram dan foto temuan hanya selama menunggu penyerahan. Akses ditolak sebelum persetujuan, setelah penolakan, pembatalan, dan sesudah penyerahan. Pengguna lain tidak bisa membuka URL foto bukti, kontak, atau foto temuan privat. Petugas tetap memiliki akses pemeriksaan bukti sesuai alur administrasi yang sudah ada.
+- Form temuan baru mewajibkan WhatsApp penemu, Instagram opsional; foto temuan tetap opsional seperti sebelumnya. Penemu dapat melengkapi/mengubah kontak pada Kelola laporan, termasuk laporan lama yang kontaknya kosong. Tidak mengisi kontak/foto historis dengan data rekaan. Pengaju tetap dapat mengirim klaim tanpa laporan kehilangan pendukung.
+- V12 menyimpan referensi foto bukti dan tanda notifikasi pada klaim, tanpa mewajibkan foto untuk klaim historis. Pop-up penerimaan diambil setelah sesi/navigasi, saat kembali ke tab, dan setiap 20 detik ketika tab terlihat. Tutup maupun Lihat klaim menandai pemberitahuan milik pengaju sebagai dibaca. Persetujuan yang baru dibaca sesudah serah terima mengarah ke Riwayat klaim. Pembaruan notifikasi tidak mengosongkan formulir klaim yang sedang diisi.
+- Klaim ditolak masuk Riwayat klaim seperti sebelumnya. Pembersihan setelah 7 hari kini turut menghapus foto bukti yang tidak lagi dirujuk; foto temuan dan klaim aktif dipertahankan. Pembersihan batch tetap berjalan setiap 10 menit. Persetujuan belum menutup laporan; penyerahan fisik tetap dicatat sebelum temuan disembunyikan dari publik.
+- Java 21/PostgreSQL 18.7 lulus `clean verify`: 126 tes, tanpa gagal/error/skipped. Termasuk upgrade V1–V12 dan V11–V12 dengan foto temuan/klaim historis tetap tersimpan, validasi upload atomik, otorisasi/CSRF, akses kontak dan foto sesuai status, privasi notifikasi, serta penghapusan bukti kedaluwarsa. Delapan tes klien API, format frontend dan build Vite lulus. Seluruh 19 skenario Chrome relevan terverifikasi: 13 dengan fixture, 6 dengan backend asli melalui rangkaian dan uji ulang. Uji inti terakhir lulus tanpa trace setelah runner gagal menulis rekaman; seluruh pemeriksaan fungsi tetap dijalankan. Foto bukti digulir ke area layar sebelum diperiksa karena lazy loading. Pop-up diuji lewat polling pada halaman yang sama, tanda baca bertahan setelah reload, dan alur berlanjut sampai penyerahan. Tampilan penerimaan lulus pada 320/390/768/1440 px; screenshot pop-up serta kontak/foto 390 px ditinjau langsung di `.local/flow-evidence/`. Pengujian memakai akun fiktif lokal; berikutnya pengiriman source dan verifikasi deployment read-only.
+
+### 18 Desember 2026 — Sinkronisasi lengkap repository GitHub
+
+- Atas permintaan pengguna, menjalankan `git fetch --all --tags` dan `git pull --ff-only --all --tags` dari `Fathir-Ahmad-Fabiansyah/projekpbo`. Hasilnya Already up to date; main lokal dan remote sama di `4fb517a99b364f6145f81af333f01ca5332d274a`, tanpa commit tertinggal atau mendahului.
+- Kedua branch GitHub tersedia sebagai origin/main dan origin/feat/dua-alur-barang; tidak ada tag remote. Riwayat bukan shallow, pemeriksaan `git fsck --full` lulus, seluruh 261 berkas terlacak tersedia, serta tidak ada submodule atau atribut Git LFS. Working tree bersih sebelum catatan ini ditambahkan; berkas lokal yang diabaikan tetap dipertahankan.
+- Probe HTTP read-only membuktikan https://foundlyupnvj.site/ mengarah ke https://www.foundlyupnvj.site/ dengan respons akhir 200. Tidak menguji login, alur aplikasi atau kesamaan bundle deployment dengan commit. Tidak menjalankan ulang build/tes karena source tidak berubah. File environment lokal dan data PostgreSQL hosting tidak termasuk isi GitHub; sinkronisasi ini tidak mengunduhnya. Catatan sesi ini disimpan lokal tanpa commit/push; source siap dilanjutkan dari main terbaru.
 
 ### 17 Desember 2026 — Tutup laporan kehilangan dan beri tahu penemu
 

@@ -22,6 +22,21 @@ public class PenemuController {
         this.fotoService = fotoService;
     }
 
+    public record KontakRequest(@NotBlank @Size(max = 40) String nomorWhatsapp, @Size(max = 31) String instagram) { }
+
+    @GetMapping("/laporan/{id}/kontak")
+    public ResponseEntity<KontakPribadiResponse> kontak(@AuthenticationPrincipal FoundlyUserPrincipal aktor,
+            @PathVariable @Positive Long id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.kontak(aktor.id(), id));
+    }
+
+    @PutMapping("/laporan/{id}/kontak")
+    public ResponseEntity<KontakPribadiResponse> kontak(@AuthenticationPrincipal FoundlyUserPrincipal aktor,
+            @PathVariable @Positive Long id, @Valid @RequestBody KontakRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(service.ubahKontak(aktor.id(), id, request.nomorWhatsapp(), request.instagram()));
+    }
+
     @GetMapping(value = "/laporan/{id}/foto", produces = MediaType.IMAGE_JPEG_VALUE)
     public ResponseEntity<byte[]> foto(@AuthenticationPrincipal FoundlyUserPrincipal aktor, @PathVariable @Positive Long id) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(fotoService.bacaMilikPelapor(id, aktor.id()));

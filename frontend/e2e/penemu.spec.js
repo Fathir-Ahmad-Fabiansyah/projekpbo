@@ -22,11 +22,27 @@ async function request(
         headers[csrf.headerName] = csrf.token;
         headers["Content-Type"] = "application/json";
       }
+      let payload = body === undefined ? undefined : JSON.stringify(body);
+      if (path === "/api/klaim" && method === "POST") {
+        delete headers["Content-Type"];
+        const canvas = document.createElement("canvas");
+        canvas.width = 80;
+        canvas.height = 60;
+        const photo = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/png"),
+        );
+        payload = new FormData();
+        payload.append(
+          "klaim",
+          new Blob([JSON.stringify(body)], { type: "application/json" }),
+        );
+        payload.append("foto", photo, "bukti.png");
+      }
       const response = await fetch(path, {
         method,
         credentials: "include",
         headers,
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(body === undefined ? {} : { body: payload }),
       });
       return { status: response.status, text: await response.text() };
     },
@@ -243,6 +259,12 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await finder.page
       .getByLabel("Ciri privat", { exact: true })
       .fill("Kunci rahasia hanya penemu dan petugas");
+    await finder.page
+      .getByLabel("Nomor WhatsApp", { exact: true })
+      .fill("081277776666");
+    await finder.page
+      .getByLabel("Instagram (opsional)", { exact: true })
+      .fill("penemu_uji");
     await finder.page.getByLabel("Foto barang (opsional)").setInputFiles({
       name: "dompet-uji.png",
       mimeType: "image/png",
@@ -263,6 +285,9 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await expect(finder.page).toHaveURL(/#\/laporan\/\d+$/);
     const id = Number(finder.page.url().match(/laporan\/(\d+)/)[1]);
     await owner.page.goto(`${web}/#/laporan/${id}`);
+    await expect(
+      owner.page.getByAltText(`Foto ${name}`, { exact: true }),
+    ).toHaveCount(0);
     await owner.page
       .getByRole("link", { name: "Ini barang saya", exact: true })
       .click();
@@ -285,7 +310,17 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await claimForm
       .getByRole("button", { name: "Kirim ke penemu", exact: true })
       .click();
+    await expect(claimForm.getByRole("alert")).toContainText(
+      "Pilih foto bukti barang",
+    );
+    await claimForm.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
+    await claimForm
+      .getByRole("button", { name: "Kirim ke penemu", exact: true })
+      .click();
     await expect(owner.page).toHaveURL(/#\/klaim-saya$/);
+    await expect(
+      owner.page.getByRole("link", { name: "Hubungi penemu lewat WhatsApp" }),
+    ).toHaveCount(0);
     const other = await request(competitor.page, "/api/klaim", {
       laporanTemuanId: id,
       bukti: ["Isi kompartemen berbeda dan tanda yang tidak sesuai"],
@@ -298,6 +333,14 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await row.getByRole("link", { name: "Lihat klaim masuk" }).click();
     await expect(finder.page.getByText(number, { exact: true })).toBeVisible();
     await expect(finder.page.getByText(proof, { exact: true })).toBeVisible();
+    const evidencePhoto = finder.page.getByAltText(
+      "Foto bukti Pemilik Browser",
+      { exact: true },
+    );
+    await evidencePhoto.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => evidencePhoto.evaluate((img) => img.naturalWidth))
+      .toBe(80);
     const rejectedCard = finder.page.getByRole("article", {
       name: `Klaim masuk #${rejected}`,
       exact: true,
@@ -343,6 +386,57 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await expect(
       finder.page.getByRole("button", { name: "Hapus laporan", exact: true }),
     ).toBeDisabled();
+    await owner.page.goto(`${web}/#/klaim-saya`);
+    const popup = owner.page.getByRole("dialog", { name: "Klaimmu diterima" });
+    // Pengaju tetap di halaman yang sama; pop-up datang dari polling 20 detik.
+    await expect(popup.getByText(name, { exact: true })).toBeVisible({
+      timeout: 30000,
+    });
+    for (const width of [320, 390, 768, 1440]) {
+      await owner.page.setViewportSize({ width, height: 900 });
+      expect(
+        await owner.page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
+    if (process.env.FOUNDLY_E2E_EVIDENCE_DIR) {
+      await mkdir(process.env.FOUNDLY_E2E_EVIDENCE_DIR, { recursive: true });
+      await owner.page.setViewportSize({ width: 390, height: 900 });
+      await owner.page.screenshot({
+        path: `${process.env.FOUNDLY_E2E_EVIDENCE_DIR}/klaim-diterima-popup-390.png`,
+      });
+    }
+    await popup.getByRole("button", { name: "Lihat klaim" }).click();
+    await expect(popup).toHaveCount(0);
+    await expect(
+      owner.page.getByRole("link", { name: "Hubungi penemu lewat WhatsApp" }),
+    ).toHaveAttribute("href", "https://wa.me/6281277776666");
+    const foundPhoto = owner.page.getByAltText(`Foto ${name}`, { exact: true });
+    await foundPhoto.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => foundPhoto.evaluate((img) => img.naturalWidth))
+      .toBe(80);
+    for (const width of [320, 390, 768, 1440]) {
+      await owner.page.setViewportSize({ width, height: 900 });
+      expect(
+        await owner.page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
+    if (process.env.FOUNDLY_E2E_EVIDENCE_DIR) {
+      await owner.page.setViewportSize({ width: 390, height: 900 });
+      await owner.page.screenshot({
+        path: `${process.env.FOUNDLY_E2E_EVIDENCE_DIR}/klaim-diterima-kontak-390.png`,
+        fullPage: true,
+      });
+    }
+    await owner.page.reload();
+    await expect(popup).toHaveCount(0);
+    await expect(
+      owner.page.getByRole("link", { name: "Hubungi penemu lewat WhatsApp" }),
+    ).toBeVisible();
     await acceptedCard
       .getByRole("button", { name: "Barang sudah diserahkan", exact: true })
       .click();

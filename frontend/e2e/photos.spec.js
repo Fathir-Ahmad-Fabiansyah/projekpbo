@@ -47,7 +47,7 @@ async function file(page) {
   };
 }
 
-test("foto temuan dari form tersimpan, tampil publik, dapat diganti dan dihapus pemilik", async ({
+test("foto temuan dari form tersimpan privat, dapat diganti dan dihapus pemilik", async ({
   page,
 }) => {
   await login(page);
@@ -68,19 +68,21 @@ test("foto temuan dari form tersimpan, tampil publik, dapat diganti dan dihapus 
     .getByLabel("Foto barang (opsional)")
     .setInputFiles(await file(page));
   await expect(page.getByAltText("Pratinjau foto barang")).toBeVisible();
+  await page.getByLabel("Nomor WhatsApp").fill("081200000001");
   await page.getByRole("checkbox").nth(0).check();
   await page.getByRole("checkbox").nth(1).check();
   await page.getByRole("button", { name: "Terbitkan laporan" }).click();
   await expect(page).toHaveURL(/#\/laporan\/\d+$/);
   await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   const photo = page.getByAltText(`Foto ${name}`, { exact: true });
+  await expect(photo).toHaveCount(0);
+  await page.getByRole("link", { name: "Kelola laporan", exact: true }).click();
   await expect(photo).toBeVisible();
   await expect.poll(() => photo.evaluate((img) => img.naturalWidth)).toBe(80);
   const initial = await photo.getAttribute("src");
   await page.reload();
   await expect(photo).toBeVisible();
   await expect(photo).toHaveAttribute("src", initial);
-  await page.getByRole("link", { name: "Kelola laporan", exact: true }).click();
   await page
     .getByLabel("Foto barang (opsional)")
     .setInputFiles(await file(page));

@@ -85,21 +85,37 @@ export function IncomingLossResponses({ reportId, version, onChange }) {
   );
 }
 
-export function AcceptancePopup({ entries, onRead }) {
+export function AcceptancePopup({ entries, onRead, claim = false }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const hasActive = entries.some((entry) => entry.laporanAktif);
+  const hasActive = entries.some((entry) =>
+    claim ? entry.klaimAktif : entry.laporanAktif,
+  );
 
   async function acknowledge(view) {
     setBusy(true);
     setError(null);
     try {
-      await api.request("/api/tanggapan-kehilangan/notifikasi/dibaca", {
-        method: "POST",
-        body: { ids: entries.map((entry) => entry.id) },
-      });
+      await api.request(
+        claim
+          ? "/api/klaim/notifikasi/dibaca"
+          : "/api/tanggapan-kehilangan/notifikasi/dibaca",
+        {
+          method: "POST",
+          body: { ids: entries.map((entry) => entry.id) },
+        },
+      );
       onRead();
-      if (view) navigate(hasActive ? "/tanggapan-saya" : "/riwayat/laporan");
+      if (view)
+        navigate(
+          claim
+            ? hasActive
+              ? "/klaim-saya"
+              : "/riwayat"
+            : hasActive
+              ? "/tanggapan-saya"
+              : "/riwayat/laporan",
+        );
     } catch (e) {
       setError(e);
       setBusy(false);
@@ -108,18 +124,28 @@ export function AcceptancePopup({ entries, onRead }) {
 
   return (
     <ConfirmDialog
-      title="Tanggapanmu diterima"
+      title={claim ? "Klaimmu diterima" : "Tanggapanmu diterima"}
       busy={busy}
       error={error}
       onCancel={() => acknowledge(false)}
       onSubmit={() => acknowledge(true)}
       cancelLabel="Tutup"
-      submitLabel={hasActive ? "Lihat tanggapan" : "Lihat riwayat"}
+      submitLabel={
+        hasActive
+          ? claim
+            ? "Lihat klaim"
+            : "Lihat tanggapan"
+          : "Lihat riwayat"
+      }
     >
       <p>
-        {hasActive
-          ? "Buka tanggapan untuk melihat kontak pelapor"
-          : "Lihat keputusan pelapor di riwayat"}
+        {claim
+          ? hasActive
+            ? "Buka klaim untuk melihat kontak pribadi dan foto barang dari penemu"
+            : "Barang sudah diserahkan. Lihat hasil penerimaan di riwayat klaim"
+          : hasActive
+            ? "Buka tanggapan untuk melihat kontak pelapor"
+            : "Lihat keputusan pelapor di riwayat"}
       </p>
       <ul className="accepted-notification-items">
         {entries.map((entry) => (

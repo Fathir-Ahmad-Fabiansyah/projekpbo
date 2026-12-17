@@ -12,7 +12,7 @@ public record LaporanResponse(Long id, JenisLaporan jenis, StatusLaporan status,
         return dari(laporan, "/api/laporan/");
     }
     public static LaporanResponse untukPelapor(Laporan laporan) {
-        return dari(laporan, laporan.isDitutup() ? "/api/penemu/laporan/" : "/api/laporan/");
+        return dari(laporan, "/api/penemu/laporan/");
     }
     private static LaporanResponse dari(Laporan laporan, String jalurFoto) {
         Barang barang = laporan.getBarang();
@@ -20,7 +20,8 @@ public record LaporanResponse(Long id, JenisLaporan jenis, StatusLaporan status,
                 barang.getKategori(), barang.getNama(), barang.getDeskripsiPublik(),
                 laporan.getKampus(), laporan.getArea(), laporan.getDetailLokasi(),
                 laporan.getWaktuKejadian(), barang.getPanduanBuktiKlaim(),
-                laporan.getFoto() == null ? null : jalurFoto + laporan.getId() + "/foto?v=" + laporan.getFoto().getId(),
+                laporan.getFoto() == null || (laporan.getJenis() == JenisLaporan.PENEMUAN && jalurFoto.equals("/api/laporan/"))
+                        ? null : jalurFoto + laporan.getId() + "/foto?v=" + laporan.getFoto().getId(),
                 laporan.getDetailBarangPublik(), laporan.isFotoWajib());
     }
 }

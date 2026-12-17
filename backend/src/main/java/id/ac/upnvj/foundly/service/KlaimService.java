@@ -8,6 +8,9 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 /** Mengatur otorisasi, urutan lock, dan transaksi lintas object domain. */
 @Service
@@ -22,19 +25,26 @@ public class KlaimService {
     private final PenyerahanRepository penyerahanRepository;
     private final AksesAkunService akses;
     private final TanggapanKehilanganRepository tanggapan;
+    private final PengolahFoto pengolahFoto;
 
     public KlaimService(KlaimRepository klaimRepository, LaporanRepository laporanRepository,
                          PenyerahanRepository penyerahanRepository, AksesAkunService akses,
-                         TanggapanKehilanganRepository tanggapan) {
+                         TanggapanKehilanganRepository tanggapan, PengolahFoto pengolahFoto) {
         this.klaimRepository = klaimRepository;
         this.laporanRepository = laporanRepository;
         this.penyerahanRepository = penyerahanRepository;
         this.akses = akses;
         this.tanggapan = tanggapan;
+        this.pengolahFoto = pengolahFoto;
     }
 
     @Transactional
     public KlaimResponse ajukan(Long aktorId, AjukanKlaimRequest request) {
+        throw new IllegalArgumentException("Foto bukti barang wajib diisi. Kirim deskripsi dan foto bersama formulir klaim.");
+    }
+
+    @Transactional
+    public KlaimResponse ajukan(Long aktorId, AjukanKlaimRequest request, MultipartFile foto) {
         Pengguna pengaju = akses.aktif(aktorId);
         Laporan temuan = kunciLaporan(request.laporanTemuanId());
         temuan.pastikanDapatDiklaim(pengaju);
@@ -47,7 +57,43 @@ public class KlaimService {
         }
         Klaim klaim = new Klaim(temuan, kehilangan, pengaju, request.bukti(),
                 new KontakPemilik(request.nomorWhatsapp(), request.instagram()));
+        klaim.lampirkanFoto(pengolahFoto.proses(foto));
         return KlaimResponse.dari(klaimRepository.saveAndFlush(klaim));
+    }
+
+    public byte[] fotoBukti(Long aktorId, Long id) {
+        Klaim klaim = cariKlaim(id);
+        klaim.pastikanDapatMelihatBukti(akses.aktif(aktorId));
+        if (klaim.getFoto() == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Foto bukti tidak tersedia");
+        return klaim.getFoto().getData();
+    }
+
+    public KontakPribadiResponse kontakPenemu(Long aktorId, Long id) {
+        Klaim klaim = cariKlaim(id);
+        klaim.pastikanAksesPenemu(akses.aktif(aktorId));
+        return KontakPribadiResponse.dari(klaim.getLaporanTemuan().getKontak(),
+                klaim.getLaporanTemuan().getFoto() == null ? null : "/api/klaim/" + id + "/foto-temuan");
+    }
+
+    public byte[] fotoTemuan(Long aktorId, Long id) {
+        Klaim klaim = cariKlaim(id);
+        klaim.pastikanAksesPenemu(akses.aktif(aktorId));
+        var foto = klaim.getLaporanTemuan().getFoto();
+        if (foto == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Foto temuan tidak tersedia");
+        return foto.getData();
+    }
+
+    public NotifikasiKlaimResponse notifikasi(Long aktorId) {
+        akses.aktif(aktorId);
+        return new NotifikasiKlaimResponse(klaimRepository
+                .findTop10ByPengajuIdAndStatusInAndNotifikasiDibacaFalseOrderByDiperiksaAtAscIdAsc(aktorId, List.of(StatusKlaim.DISETUJUI, StatusKlaim.SELESAI))
+                .stream().map(NotifikasiKlaimResponse.Penerimaan::dari).toList());
+    }
+
+    @Transactional
+    public void tandaiDibaca(Long aktorId, List<Long> ids) {
+        akses.aktif(aktorId);
+        klaimRepository.tandaiNotifikasiDibaca(aktorId, ids);
     }
 
     public KlaimResponse detail(Long aktorId, Long klaimId) {

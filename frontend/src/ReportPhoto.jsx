@@ -22,6 +22,7 @@ export function PhotoPicker({
   disabled = false,
   required = false,
   privatePhoto = false,
+  help,
 }) {
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
@@ -39,9 +40,10 @@ export function PhotoPicker({
       <Field
         label={required ? "Foto barang (wajib)" : "Foto barang (opsional)"}
         help={
-          privatePhoto
+          help ||
+          (privatePhoto
             ? "JPEG atau PNG maksimal 2 MiB. Setelah dikirim, foto hanya bisa dilihat pelapor"
-            : "JPEG atau PNG maksimal 2 MiB. Foto tampil publik. Tutupi nomor identitas, nomor seri, dan ciri rahasia"
+            : "JPEG atau PNG maksimal 2 MiB. Foto tampil publik. Tutupi nomor identitas, nomor seri, dan ciri rahasia")
         }
       >
         <input

@@ -65,7 +65,16 @@ function ManagePhoto({ report, onChange }) {
     <section className="panel photo-management" aria-label="Kelola foto barang">
       <h2>Foto barang</h2>
       <ReportPhoto item={report} />
-      <PhotoPicker value={photo} onChange={setPhoto} disabled={busy} />
+      <PhotoPicker
+        value={photo}
+        onChange={setPhoto}
+        disabled={busy}
+        help={
+          report.jenis === "PENEMUAN"
+            ? "JPEG atau PNG maksimal 2 MiB. Foto privat, hanya pengaju yang klaimnya diterima yang dapat melihat foto ini"
+            : undefined
+        }
+      />
       <Notice error={error} />
       <div className="form-actions">
         <button disabled={!photo || busy} onClick={() => save()}>
@@ -133,7 +142,7 @@ function ManageReport({ report, version, onChange }) {
         {closed
           ? "Laporan sudah ditutup dan disimpan di Riwayat laporan"
           : found
-            ? "Baca ciri spesifik, hubungi pengaju, lalu putuskan klaim yang sesuai dengan barangnya"
+            ? "Periksa deskripsi dan foto bukti, lalu terima atau tolak klaim yang masuk"
             : "Kelola laporan kehilangan Anda"}
       </PageTitle>
       <div className="panel report-management-bar">
@@ -179,6 +188,7 @@ function ManageReport({ report, version, onChange }) {
         report={report}
         onChange={onChange}
       />
+      {found && !closed && <ManageContact report={report} />}
       {!found && (
         <IncomingLossResponses
           reportId={report.id}
@@ -286,6 +296,14 @@ function FinderClaimCard({ entry, onChange }) {
           </li>
         ))}
       </ul>
+      {claim.fotoBuktiUrl && (
+        <ReportPhoto
+          item={{
+            namaBarang: `bukti ${claim.pengaju.nama}`,
+            fotoUrl: claim.fotoBuktiUrl,
+          }}
+        />
+      )}
       <div className="finder-contact">
         <h4>Kontak pribadi pengaju</h4>
         {nomorWhatsapp ? (
@@ -428,5 +446,66 @@ function FinderClaimCard({ entry, onChange }) {
         </ConfirmDialog>
       )}
     </article>
+  );
+}
+
+function ManageContact({ report }) {
+  const state = useLoad(`/api/penemu/laporan/${report.id}/kontak`);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const { setFlash } = useAuth();
+  async function save(event) {
+    event.preventDefault();
+    const body = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError(null);
+    try {
+      await api.request(`/api/penemu/laporan/${report.id}/kontak`, {
+        method: "PUT",
+        body,
+      });
+      setFlash("Kontak pribadi disimpan");
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel photo-management">
+      <h2>Kontak pribadi penemu</h2>
+      <p>
+        Hanya pengaju yang klaimnya diterima yang dapat melihat kontak ini.
+        Lengkapi kontak untuk laporan lama.
+      </p>
+      <LoadState state={state}>
+        {(data) => (
+          <form onSubmit={save}>
+            <fieldset disabled={busy} className="contact-editor">
+              <Field label="Nomor WhatsApp">
+                <input
+                  name="nomorWhatsapp"
+                  type="tel"
+                  required
+                  maxLength={40}
+                  defaultValue={data.nomorWhatsapp || ""}
+                />
+              </Field>
+              <Field label="Instagram (opsional)">
+                <input
+                  name="instagram"
+                  maxLength={31}
+                  defaultValue={data.instagram || ""}
+                />
+              </Field>
+            </fieldset>
+            <Notice error={error} />
+            <button disabled={busy}>
+              {busy ? "Menyimpan…" : "Simpan kontak"}
+            </button>
+          </form>
+        )}
+      </LoadState>
+    </section>
   );
 }

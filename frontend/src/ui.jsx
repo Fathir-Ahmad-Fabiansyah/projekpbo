@@ -534,7 +534,7 @@ export function useCollection(path, version = 0) {
 export function ItemVisual({ item }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [item.fotoUrl]);
-  if (item.fotoUrl && !failed)
+  if (item.jenis !== "PENEMUAN" && item.fotoUrl && !failed)
     return (
       <img
         className="item-visual report-photo"
@@ -543,7 +543,13 @@ export function ItemVisual({ item }) {
         onError={() => setFailed(true)}
       />
     );
-  return <p className="item-photo-empty">Belum ada foto</p>;
+  return (
+    <p className="item-photo-empty">
+      {item.jenis === "PENEMUAN"
+        ? "Foto privat · tersedia setelah klaim diterima"
+        : "Belum ada foto"}
+    </p>
+  );
 }
 
 export function Metrics({ items }) {

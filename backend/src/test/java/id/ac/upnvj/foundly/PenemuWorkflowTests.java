@@ -53,7 +53,7 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
     }
 
     private long claim(Account owner, long report) throws Exception {
-        var created = owner.http().post("/api/klaim", claimBody(report));
+        var created = owner.http().klaim(claimBody(report));
         assertThat(created.statusCode()).as(created.body()).isEqualTo(201);
         assertNoContact(created);
         return json(created).get("id").asLong();
@@ -72,12 +72,14 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         return jdbc.queryForObject("select status from " + table + " where id=?", String.class, id);
     }
 
-    @Test void kontakWajibUntukKehilanganDanKlaimTetapiTidakUntukPenemuan() throws Exception {
+    @Test void kontakWajibUntukKehilanganPenemuanDanKlaim() throws Exception {
         Account penemu = account(), pemilik = account();
         Map<String, Object> body = reportBody("KEHILANGAN");
         body.remove("nomorWhatsapp");
         assertThat(pemilik.http().post("/api/laporan", body).statusCode()).isEqualTo(400);
         body.put("jenis", "PENEMUAN");
+        assertThat(penemu.http().post("/api/laporan", body).statusCode()).isEqualTo(400);
+        body.put("nomorWhatsapp", NOMOR);
         var result = penemu.http().post("/api/laporan", body);
         assertThat(result.statusCode()).isEqualTo(201);
         assertThat(json(result).get("status").asText()).isEqualTo("TERSEDIA");
@@ -85,17 +87,17 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         for (Object number : List.of("", "abc", "123", "1".repeat(16))) {
             var invalid = claimBody(report);
             invalid.put("nomorWhatsapp", number);
-            assertThat(pemilik.http().post("/api/klaim", invalid).statusCode()).isEqualTo(400);
+            assertThat(pemilik.http().klaim(invalid).statusCode()).isEqualTo(400);
         }
         var missing = claimBody(report);
         missing.remove("nomorWhatsapp");
-        assertThat(pemilik.http().post("/api/klaim", missing).statusCode()).isEqualTo(400);
+        assertThat(pemilik.http().klaim(missing).statusCode()).isEqualTo(400);
         for (String text : List.of("milikku", "       x         ")) {
             var invalid = claimBody(report); invalid.put("bukti", List.of(text));
-            assertThat(pemilik.http().post("/api/klaim", invalid).statusCode()).isEqualTo(400);
+            assertThat(pemilik.http().klaim(invalid).statusCode()).isEqualTo(400);
         }
         var valid = claimBody(report); valid.remove("instagram");
-        assertThat(pemilik.http().post("/api/klaim", valid).statusCode()).isEqualTo(201);
+        assertThat(pemilik.http().klaim(valid).statusCode()).isEqualTo(201);
     }
 
     @Test void kontakDisimpanPrivatDanHanyaPenemuLaporanTerkaitDapatMembaca() throws Exception {
@@ -131,11 +133,12 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         long found = json(temuan).get("id").asLong(), lost = report(pemilik, "KEHILANGAN");
         String katalog = "/api/laporan?kataKunci=" + json(temuan).get("namaBarang").asText().replace(" ", "%20");
         String detail = "/api/laporan/" + found;
-        String foto = json(temuan).get("fotoUrl").asText();
+        String foto = "/api/laporan/" + found + "/foto";
+        assertThat(json(temuan).get("fotoUrl").isNull()).isTrue();
         String kelola = "/api/penemu/laporan/" + found;
         var publik = new TestSession(port);
         var body = claimBody(found); body.put("laporanKehilanganId", lost);
-        var made = pemilik.http().post("/api/klaim", body);
+        var made = pemilik.http().klaim(body);
         assertThat(made.statusCode()).isEqualTo(201);
         long accepted = json(made).get("id").asLong(), rejected = claim(pesaing, found);
         assertThat(lain.http().post("/api/penemu/klaim/" + accepted + "/serahkan", Map.of()).statusCode()).isEqualTo(403);
@@ -148,7 +151,7 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         assertThat(decide(penemu, accepted, true).statusCode()).isEqualTo(200);
         assertThat(status("laporan", found)).isEqualTo("MENUNGGU_PENYERAHAN");
         assertThat(publik.get(detail).statusCode()).isEqualTo(200);
-        assertThat(publik.gambar(foto).statusCode()).isEqualTo(200);
+        assertThat(publik.gambar(foto).statusCode()).isEqualTo(404);
         assertThat(json(publik.get(katalog)).get("totalElements").asLong()).isEqualTo(1);
         assertThat(status("laporan", lost)).isEqualTo("AKTIF");
         assertThat(decide(penemu, pending, true).statusCode()).isEqualTo(409);
@@ -235,7 +238,7 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         long pendukung = report(lain, "KEHILANGAN");
         var body = claimBody(tersedia);
         body.put("laporanKehilanganId", pendukung);
-        var pending = lain.http().post("/api/klaim", body);
+        var pending = lain.http().klaim(body);
         assertThat(pending.statusCode()).isEqualTo(201);
         long aktif = json(pending).get("id").asLong();
         assertThat(lain.http().send("DELETE", "/api/penemu/laporan/" + pendukung, null, true).statusCode()).isEqualTo(204);
@@ -275,7 +278,7 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         assertThat(pemilik.http().get("/api/klaim/" + id).statusCode()).isEqualTo(200);
         assertThat(jdbc.queryForObject("select count(*) from laporan where id=?", Long.class, found)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from bukti_klaim where klaim_id=?", Long.class, id)).isEqualTo(1);
-        assertThat(pemilik.http().post("/api/klaim", claimBody(found)).statusCode()).isEqualTo(409);
+        assertThat(pemilik.http().klaim(claimBody(found)).statusCode()).isEqualTo(409);
         assertThat(decide(penemu, id, true).statusCode()).isEqualTo(404);
     }
 
@@ -283,9 +286,9 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         Account penemu = account(), pemilik = account();
         long found = report(penemu, "PENEMUAN");
         var invalid = claimBody(found); invalid.put("instagram", "https://instagram.com/test");
-        assertThat(pemilik.http().post("/api/klaim", invalid).statusCode()).isEqualTo(400);
+        assertThat(pemilik.http().klaim(invalid).statusCode()).isEqualTo(400);
         var valid = claimBody(found); valid.put("nomorWhatsapp", "+62 (812) 9999-0077");
-        var created = pemilik.http().post("/api/klaim", valid);
+        var created = pemilik.http().klaim(valid);
         assertThat(created.statusCode()).isEqualTo(201);
         long id = json(created).get("id").asLong();
         assertThat(jdbc.queryForObject("select nomor_whatsapp from klaim where id=?", String.class, id)).isEqualTo("+6281299990077");
@@ -302,7 +305,7 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         assertThat(penemu.http().post("/api/penemu/laporan/" + lost + "/selesai", null).statusCode()).isEqualTo(403);
         assertThat(penemu.http().post("/api/penemu/laporan/" + found + "/selesai", null).statusCode()).isEqualTo(409);
         var body = claimBody(found); body.put("laporanKehilanganId", lost);
-        long id = json(pemilik.http().post("/api/klaim", body)).get("id").asLong();
+        long id = json(pemilik.http().klaim(body)).get("id").asLong();
         assertThat(pemilik.http().post("/api/penemu/laporan/" + lost + "/selesai", null).statusCode()).isEqualTo(409);
         assertThat(pemilik.http().post("/api/klaim/" + id + "/batal", Map.of("alasan", "Barang ditemukan sendiri")).statusCode()).isEqualTo(200);
         assertThat(pemilik.http().post("/api/penemu/laporan/" + lost + "/selesai", null).statusCode()).isEqualTo(200);

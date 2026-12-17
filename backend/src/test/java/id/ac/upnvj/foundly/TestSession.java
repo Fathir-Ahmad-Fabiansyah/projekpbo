@@ -52,6 +52,18 @@ class TestSession {
     HttpResponse<String> publikasi(Object laporan) throws Exception {
         return multipart("POST", "/api/laporan", laporan, png(16, 16), "image/png", true);
     }
+    HttpResponse<String> klaim(Object klaim) throws Exception {
+        return klaim(klaim, png(16, 16), "image/png", true);
+    }
+    HttpResponse<String> klaim(Object klaim, byte[] foto, String mime, boolean withCsrf) throws Exception {
+        var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/klaim"))
+                .header("Content-Type", MULTIPART);
+        if (withCsrf) {
+            if (csrf == null) csrf = json(get("/api/auth/csrf")).get("token").asText();
+            builder.header("X-CSRF-TOKEN", csrf);
+        }
+        return client.send(builder.POST(multipartBody("klaim", JSON.writeValueAsString(klaim), foto, mime)).build(), HttpResponse.BodyHandlers.ofString());
+    }
     static byte[] png(int width, int height) throws IOException {
         var bytes = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB), "PNG", bytes);
@@ -65,7 +77,7 @@ class TestSession {
         String boundary = "FoundlyBoundaryUji";
         var bytes = new ByteArrayOutputStream();
         if (nilai != null) {
-            String contentType = namaField.equals("laporan") ? "Content-Type: application/json\r\n" : "";
+            String contentType = namaField.equals("laporan") || namaField.equals("klaim") ? "Content-Type: application/json\r\n" : "";
             bytes.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + namaField
                     + "\"\r\n" + contentType + "\r\n" + nilai + "\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }

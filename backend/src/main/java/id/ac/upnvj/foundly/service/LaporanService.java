@@ -41,6 +41,7 @@ public class LaporanService {
         };
         Laporan laporan = new Laporan(pelapor, request.jenis(), barang, request.kampus(), request.area(),
                 request.detailLokasi(), request.waktuKejadian());
+        laporan.ubahKontak(pelapor, new KontakPemilik(request.nomorWhatsapp(), request.instagram()));
         if (kehilangan) {
             laporan.tetapkanKontakKehilangan(new KontakPemilik(request.nomorWhatsapp(), request.instagram()));
             if (request.detailBarangPublik() != null) {

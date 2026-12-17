@@ -46,9 +46,11 @@ public class PembersihanRiwayat {
                 """, batas, Long.class);
         if (!klaim.isEmpty()) {
             var data = Map.of("klaim", klaim);
+            List<Long> fotoBukti = jdbc.queryForList("SELECT foto_id FROM klaim WHERE id IN (:klaim) AND foto_id IS NOT NULL", data, Long.class);
             jdbc.update("DELETE FROM penyerahan WHERE klaim_id IN (:klaim)", data);
             jdbc.update("DELETE FROM bukti_klaim WHERE klaim_id IN (:klaim)", data);
             jdbc.update("DELETE FROM klaim WHERE id IN (:klaim)", data);
+            hapusFotoTanpaReferensi(fotoBukti);
         }
 
         List<LaporanKedaluwarsa> laporan = jdbc.query("""
@@ -89,6 +91,7 @@ public class PembersihanRiwayat {
                     DELETE FROM foto_laporan f WHERE f.id IN (:foto)
                       AND NOT EXISTS (SELECT 1 FROM laporan l WHERE l.foto_id = f.id)
                       AND NOT EXISTS (SELECT 1 FROM tanggapan_kehilangan t WHERE t.foto_id = f.id)
+                      AND NOT EXISTS (SELECT 1 FROM klaim k WHERE k.foto_id = f.id)
                     """, Map.of("foto", foto));
         }
     }

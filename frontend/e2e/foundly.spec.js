@@ -1,3 +1,4 @@
+import { itemPhoto } from "./photo-fixture.js";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -69,11 +70,27 @@ async function call(
         headers[csrf.headerName] = csrf.token;
         if (body !== undefined) headers["Content-Type"] = "application/json";
       }
+      let payload = body === undefined ? undefined : JSON.stringify(body);
+      if (path === "/api/klaim" && method === "POST") {
+        delete headers["Content-Type"];
+        const canvas = document.createElement("canvas");
+        canvas.width = 80;
+        canvas.height = 60;
+        const photo = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/png"),
+        );
+        payload = new FormData();
+        payload.append(
+          "klaim",
+          new Blob([JSON.stringify(body)], { type: "application/json" }),
+        );
+        payload.append("foto", photo, "bukti.png");
+      }
       const result = await fetch(`${base}${path}`, {
         method,
         credentials: "include",
         headers,
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(body === undefined ? {} : { body: payload }),
       });
       return {
         status: result.status,
@@ -133,8 +150,7 @@ async function report(page, { kind, name, secret }) {
     await page
       .getByLabel("Saya akan memeriksa bukti sebelum mengembalikan barang")
       .check();
-  if (kind === "KEHILANGAN")
-    await page.getByLabel("Nomor WhatsApp").fill("081200000001");
+  await page.getByLabel("Nomor WhatsApp").fill("081200000001");
   await page
     .getByLabel(
       "Saya memastikan informasi laporan benar dan deskripsi publik tidak membuka ciri rahasia.",
@@ -439,6 +455,7 @@ test("tarik klaim, penolakan, dan pembatalan persetujuan memperbarui alur nyata"
     ).toHaveValue("Bukti tambahan privat 3");
     await owner.getByLabel("Saya yakin barang ini milik saya").check();
     await screenshot(owner, "09-form-klaim");
+    await owner.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
     await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
       .getByRole("button", { name: "Kirim ke penemu", exact: true })
@@ -661,6 +678,7 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
       .getByLabel("Bukti kepemilikan 2", { exact: true })
       .fill("Bukti pembelian tersedia untuk diperiksa langsung.");
     await owner.getByLabel("Saya yakin barang ini milik saya").check();
+    await owner.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
     await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
       .getByRole("button", { name: "Kirim ke penemu", exact: true })
@@ -679,6 +697,7 @@ test("alur GUI nyata: laporan, penitipan, bukti, pemeriksaan, keputusan, dan pen
       .getByLabel("Bukti kepemilikan 1", { exact: true })
       .fill("Percobaan klaim ganda");
     await owner.getByLabel("Saya yakin barang ini milik saya").check();
+    await owner.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
     await owner.getByLabel("Nomor WhatsApp").fill("081200000001");
     await owner
       .getByRole("button", { name: "Kirim ke penemu", exact: true })
@@ -859,6 +878,7 @@ test("keadaan loading/kosong/gagal dan sesi berakhir ditampilkan", async ({
   expect((await call(page, "/api/auth/logout", undefined, "POST")).status).toBe(
     204,
   );
+  await page.getByLabel("Nomor WhatsApp").fill("081200000001");
   await page.getByLabel("Nama barang", { exact: true }).fill("Barang uji sesi");
   await page
     .getByLabel("Deskripsi publik", { exact: true })

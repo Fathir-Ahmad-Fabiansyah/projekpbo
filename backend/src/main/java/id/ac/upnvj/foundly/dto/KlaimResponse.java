@@ -8,13 +8,14 @@ import java.util.List;
 public record KlaimResponse(Long id, LaporanResponse temuan, Long laporanKehilanganId,
         PenggunaResponse pengaju, PenggunaResponse petugas, StatusKlaim status,
         String alasanKeputusan, LocalDateTime diajukanAt, LocalDateTime diperiksaAt,
-        List<String> bukti, LocalDateTime diakhiriAt) {
+        List<String> bukti, LocalDateTime diakhiriAt, String fotoBuktiUrl) {
     public static KlaimResponse dari(Klaim klaim) {
         return new KlaimResponse(klaim.getId(), LaporanResponse.dari(klaim.getLaporanTemuan()),
                 klaim.getLaporanKehilangan() == null ? null : klaim.getLaporanKehilangan().getId(),
                 PenggunaResponse.dari(klaim.getPengaju()),
                 klaim.getPetugas() == null ? null : PenggunaResponse.dari(klaim.getPetugas()),
                 klaim.getStatus(), klaim.getAlasanKeputusan(), klaim.getDiajukanAt(), klaim.getDiperiksaAt(),
-                klaim.getBukti().stream().map(BuktiKlaim::getKeterangan).toList(), klaim.getDiakhiriAt());
+                klaim.getBukti().stream().map(BuktiKlaim::getKeterangan).toList(), klaim.getDiakhiriAt(),
+                klaim.getFoto() == null ? null : "/api/klaim/" + klaim.getId() + "/foto-bukti");
     }
 }

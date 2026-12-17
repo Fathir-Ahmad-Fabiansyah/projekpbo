@@ -31,21 +31,30 @@ function Shell() {
   const { user, setUser, loading, flash, setFlash, error, setError } =
     useAuth();
   const [notificationVersion, setNotificationVersion] = useState(0);
+  const [claimVersion, setClaimVersion] = useState(0);
   const notification = useLoad(
     user ? "/api/tanggapan-kehilangan/notifikasi" : null,
     `${user?.id}:${fullRoute}:${notificationVersion}`,
   );
   const acceptedCount = notification.data?.diterima ?? 0;
   const unread = notification.data?.baru;
+  const claimNotification = useLoad(
+    user ? "/api/klaim/notifikasi" : null,
+    `${user?.id}:${fullRoute}:${notificationVersion}`,
+  );
+  const unreadClaims = claimNotification.data?.baru;
   useEffect(() => {
-    if (!user || unread?.length) return;
+    if (!user || unread?.length || unreadClaims?.length) return;
     const refreshOnReturn = () => {
       if (!document.hidden) setNotificationVersion((value) => value + 1);
     };
     document.addEventListener("visibilitychange", refreshOnReturn);
-    return () =>
+    const interval = window.setInterval(refreshOnReturn, 20000);
+    return () => {
+      window.clearInterval(interval);
       document.removeEventListener("visibilitychange", refreshOnReturn);
-  }, [user, unread?.length]);
+    };
+  }, [user, unread?.length, unreadClaims?.length]);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef(null);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -164,7 +173,7 @@ function Shell() {
   else if (["/klaim-saya", "/aktivitas"].includes(route))
     page = (
       <RequireUser>
-        <ActivityPage />
+        <ActivityPage refreshVersion={claimVersion} />
       </RequireUser>
     );
   else if (route === "/laporan-saya")
@@ -337,6 +346,16 @@ function Shell() {
         <AcceptancePopup
           entries={unread}
           onRead={() => setNotificationVersion((value) => value + 1)}
+        />
+      )}
+      {user && !unread?.length && unreadClaims?.length > 0 && (
+        <AcceptancePopup
+          entries={unreadClaims}
+          claim
+          onRead={() => {
+            setNotificationVersion((value) => value + 1);
+            setClaimVersion((value) => value + 1);
+          }}
         />
       )}
       {!authScreen && (

@@ -19,7 +19,7 @@ public interface LaporanRepository extends JpaRepository<Laporan, Long> {
     Optional<Laporan> laporanPublik(@Param("id") Long id);
 
     // Status publik dan gambar dibaca dalam satu SELECT.
-    @Query("select f.data from Laporan l join l.foto f where l.id = :id and " + TAMPIL_PUBLIK)
+    @Query("select f.data from Laporan l join l.foto f where l.id = :id and l.jenis = id.ac.upnvj.foundly.model.JenisLaporan.KEHILANGAN and " + TAMPIL_PUBLIK)
     Optional<byte[]> fotoPublik(@Param("id") Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -33,6 +33,19 @@ public class PenemuService {
         return LaporanResponse.untukPelapor(laporan);
     }
 
+    public KontakPribadiResponse kontak(Long aktorId, Long id) {
+        Laporan laporan = cariLaporan(id);
+        laporan.pastikanPelapor(akses.aktif(aktorId));
+        return KontakPribadiResponse.dari(laporan.getKontak(), null);
+    }
+
+    @Transactional
+    public KontakPribadiResponse ubahKontak(Long aktorId, Long id, String whatsapp, String instagram) {
+        Laporan laporan = kunci(id);
+        laporan.ubahKontak(akses.aktif(aktorId), new KontakPemilik(whatsapp, instagram));
+        return KontakPribadiResponse.dari(laporan.getKontak(), null);
+    }
+
     public HalamanResponse<KlaimPenemuResponse> klaim(Long aktorId, Long id, int page, int size) {
         Laporan laporan = cariLaporan(id);
         laporan.pastikanPenemu(akses.aktif(aktorId));

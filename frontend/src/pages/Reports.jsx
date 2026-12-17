@@ -467,7 +467,9 @@ export function ReportCard({ item }) {
         </span>
         <ItemIcon category={item.kategori} />
       </div>
-      <ReportPhoto item={item} className="card-photo" />
+      {item.jenis !== "PENEMUAN" && (
+        <ReportPhoto item={item} className="card-photo" />
+      )}
       <p className="report-category">{labels[item.kategori]}</p>
       <h3>{item.namaBarang}</h3>
       <p className="excerpt">{item.deskripsiPublik}</p>
@@ -718,6 +720,12 @@ export function NewReportPage() {
             onChange={setPhoto}
             disabled={busy}
             required={photoRequired}
+            privatePhoto={!lost}
+            help={
+              !lost
+                ? "JPEG atau PNG maksimal 2 MiB. Foto privat, hanya pengaju yang klaimnya diterima yang dapat melihat foto ini"
+                : undefined
+            }
           />
         </FormSection>
         {!lost && (
@@ -738,12 +746,10 @@ export function NewReportPage() {
         <FormSection
           number={total}
           total={total}
-          title={
-            kind === "PENEMUAN" ? "Periksa Klaim Pemilik" : "Kontak Pribadi"
-          }
+          title="Kontak Pribadi"
           text={
             kind === "PENEMUAN"
-              ? "Pemilik mengirim ciri spesifik dan kontak yang hanya dapat Anda lihat"
+              ? "Kontak Anda hanya dibuka kepada pengaju yang klaimnya Anda terima"
               : "Hanya penemu yang tanggapannya kamu terima yang bisa melihat kontak ini"
           }
         >
@@ -761,7 +767,13 @@ export function NewReportPage() {
               </label>
             </div>
           )}
-          {kind === "KEHILANGAN" && <ContactFields />}
+          <ContactFields
+            help={
+              lost
+                ? "Hanya penemu yang tanggapannya Anda terima yang bisa melihat kontak ini"
+                : "Hanya pengaju yang klaimnya Anda terima yang bisa melihat kontak ini"
+            }
+          />
           <label className="check-label">
             <input type="checkbox" required />
             {lost
@@ -960,24 +972,40 @@ function ClaimForm({ item }) {
     (report) => report.jenis === "KEHILANGAN" && report.status === "AKTIF",
   );
   const [evidence, setEvidence] = useState([""]);
+  const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   async function submit(event) {
     event.preventDefault();
+    if (!photo) {
+      setError(new Error("Pilih foto bukti barang sebelum mengirim klaim"));
+      return;
+    }
     setBusy(true);
     setError(null);
     const fields = new FormData(event.currentTarget);
     const supporting = fields.get("laporanKehilanganId");
+    const body = new FormData();
+    body.append(
+      "klaim",
+      new Blob(
+        [
+          JSON.stringify({
+            laporanTemuanId: item.id,
+            laporanKehilanganId: supporting ? Number(supporting) : null,
+            bukti: evidence,
+            nomorWhatsapp: fields.get("nomorWhatsapp"),
+            instagram: fields.get("instagram"),
+          }),
+        ],
+        { type: "application/json" },
+      ),
+    );
+    body.append("foto", photo);
     try {
       await api.request("/api/klaim", {
         method: "POST",
-        body: {
-          laporanTemuanId: item.id,
-          laporanKehilanganId: supporting ? Number(supporting) : null,
-          bukti: evidence,
-          nomorWhatsapp: fields.get("nomorWhatsapp"),
-          instagram: fields.get("instagram"),
-        },
+        body,
       });
       setFlash("Permintaan dikirim ke penemu");
       navigate("/klaim-saya");
@@ -995,6 +1023,10 @@ function ClaimForm({ item }) {
         aria-label="Form permintaan barang"
       >
         <h2>Ciri barang</h2>
+        <p>
+          Jelaskan ciri barang secara detail dan lampirkan foto barang milikmu
+          agar penemu bisa mencocokkannya.
+        </p>
         <Notice error={error} />
         {evidence.map((text, index) => (
           <div className="evidence-row" key={index}>
@@ -1047,6 +1079,14 @@ function ClaimForm({ item }) {
           </button>
           <span className="muted">{evidence.length} dari 5 bukti</span>
         </div>
+        <PhotoPicker
+          value={photo}
+          onChange={setPhoto}
+          disabled={busy}
+          required
+          privatePhoto
+          help="JPEG atau PNG maksimal 2 MiB. Foto bukti privat untuk pemeriksaan oleh penemu terkait dan petugas"
+        />
         {activeLossReports.length > 0 && (
           <Field
             label="Tautkan laporan kehilangan (opsional)"
@@ -1093,13 +1133,13 @@ function ClaimForm({ item }) {
   );
 }
 
-function ContactFields({ disabled = false }) {
+export function ContactFields({
+  disabled = false,
+  help = "Wajib diisi agar penemu bisa menghubungi Anda, contoh 081234567890",
+}) {
   return (
     <div className="form-grid">
-      <Field
-        label="Nomor WhatsApp"
-        help="Wajib diisi agar penemu bisa menghubungi Anda, contoh 081234567890"
-      >
+      <Field label="Nomor WhatsApp" help={help}>
         <input
           name="nomorWhatsapp"
           type="tel"

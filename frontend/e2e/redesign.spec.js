@@ -1,3 +1,4 @@
+import { itemPhoto } from "./photo-fixture.js";
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
@@ -159,7 +160,9 @@ for (const scenario of [
     );
     await page.route("**/api/klaim", (route) => {
       if (route.request().method() !== "POST") return route.fallback();
-      writes.push({ path: "/api/klaim", body: route.request().postDataJSON() });
+      const multipart = route.request().postDataBuffer().toString();
+      const match = multipart.match(/\r\n\r\n(\{[^\r\n]+\})\r\n/);
+      writes.push({ path: "/api/klaim", body: JSON.parse(match[1]) });
       return route.fulfill({ status: 201, json: { id: 8 } });
     });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -180,6 +183,7 @@ for (const scenario of [
     await expect(form.getByRole("alert")).toHaveCount(0);
     const proof = "Ada goresan di sudut kanan bawah";
     await form.getByLabel("Bukti kepemilikan 1").fill(proof);
+    await form.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
     await form.getByLabel("Nomor WhatsApp").fill("081200000001");
     await form.getByRole("checkbox").check();
     await form.getByRole("button", { name: "Kirim ke penemu" }).click();

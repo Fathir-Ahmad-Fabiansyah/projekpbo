@@ -45,6 +45,11 @@ public class Klaim {
     private KontakPemilik kontak;
     @Column(nullable = false)
     private boolean ditutupOtomatis;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "foto_id", unique = true)
+    private FotoLaporan foto;
+    @Column(nullable = false)
+    private boolean notifikasiDibaca;
 
     protected Klaim() { }
 
@@ -176,6 +181,30 @@ public class Klaim {
             throw new AccessDeniedException("Bukti klaim hanya untuk pengaju dan petugas.");
         }
     }
+
+    public void lampirkanFoto(FotoLaporan foto) {
+        pastikanStatus(StatusKlaim.DIAJUKAN);
+        if (foto == null) throw new IllegalArgumentException("Foto bukti barang wajib diisi");
+        this.foto = foto;
+    }
+
+    public void pastikanDapatMelihatBukti(Pengguna pembaca) {
+        pembaca.pastikanAktif();
+        if (!pengaju.samaDengan(pembaca) && !laporanTemuan.getPelapor().samaDengan(pembaca)
+                && pembaca.getPeran() != PeranPengguna.PETUGAS) {
+            throw new AccessDeniedException("Foto bukti hanya untuk pengaju, penemu terkait, dan petugas");
+        }
+    }
+
+    public void pastikanAksesPenemu(Pengguna pembaca) {
+        pembaca.pastikanAktif();
+        if (!pengaju.samaDengan(pembaca) || status != StatusKlaim.DISETUJUI
+                || laporanTemuan.isDihapus() || laporanTemuan.getStatus() != StatusLaporan.MENUNGGU_PENYERAHAN) {
+            throw new AccessDeniedException("Kontak dan foto penemu hanya tersedia untuk pengaju yang diterima selama menunggu penyerahan");
+        }
+    }
+
+    public FotoLaporan getFoto() { return foto; }
 
     private void pastikanPemeriksa(Pengguna pemeriksa) {
         pastikanBukanPengaju(pemeriksa);

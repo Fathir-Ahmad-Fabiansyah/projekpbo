@@ -189,6 +189,13 @@ public class Laporan {
         this.kontak = kontak;
     }
 
+    public void ubahKontak(Pengguna aktor, KontakPemilik kontak) {
+        pastikanPelapor(aktor);
+        if (isDihapus() || isDitutup()) throw new KonflikProsesException("Laporan sudah ditutup");
+        if (kontak == null) throw new IllegalArgumentException("Kontak pribadi wajib diisi");
+        this.kontak = kontak;
+    }
+
     public void hapusDariPublik(Pengguna aktor) {
         pastikanPelapor(aktor);
         if (status == StatusLaporan.MENUNGGU_PENYERAHAN) {

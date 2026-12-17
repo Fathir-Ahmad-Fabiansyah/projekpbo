@@ -23,7 +23,7 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
         return session;
     }
     Map<String, Object> laporan() {
-        return new HashMap<>(Map.of("jenis", "PENEMUAN", "kategori", "UMUM", "namaBarang", "Tas foto " + UUID.randomUUID(),
+        return new HashMap<>(Map.of("nomorWhatsapp", "081200000001", "jenis", "PENEMUAN", "kategori", "UMUM", "namaBarang", "Tas foto " + UUID.randomUUID(),
                 "deskripsiPublik", "Tas biru", "ciriPrivat", "Nomor rahasia foto", "kampus", "Limo", "area", "FIK",
                 "detailLokasi", "Ruang baca", "waktuKejadian", "2026-01-01T10:00:00"));
     }
@@ -135,15 +135,18 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from laporan where id=?", Long.class, id)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from tanggapan_kehilangan where laporan_id=?", Long.class, id)).isZero();
     }
-    @Test void fotoDiterbitkanAtomikDipadatkanDanDapatDibacaTanpaLogin() throws Exception {
+    @Test void fotoTemuanPrivatDiterbitkanAtomikDanDipadatkan() throws Exception {
         var owner = akun();
         var result = owner.multipart("POST", "/api/laporan", laporan(), png(1600, 900), "image/png", true);
         assertThat(result.statusCode()).as(result.body()).isEqualTo(201);
         long id = json(result).get("id").asLong();
-        String url = json(result).get("fotoUrl").asText();
-        assertThat(url).startsWith("/api/laporan/" + id + "/foto?v=");
+        assertThat(json(result).get("fotoUrl").isNull()).isTrue();
+        String url = json(owner.get("/api/penemu/laporan/" + id)).get("fotoUrl").asText();
+        assertThat(url).startsWith("/api/penemu/laporan/" + id + "/foto?v=");
         var publicSession = new TestSession(port);
-        var photo = publicSession.gambar(url);
+        assertThat(publicSession.gambar("/api/laporan/" + id + "/foto").statusCode()).isEqualTo(404);
+        assertThat(publicSession.gambar(url).statusCode()).isEqualTo(401);
+        var photo = owner.gambar(url);
         assertThat(photo.statusCode()).isEqualTo(200);
         assertThat(photo.headers().firstValue("Content-Type").orElse("")).startsWith("image/jpeg");
         assertThat(photo.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
@@ -153,13 +156,14 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
         assertThat(photo.body()).hasSizeLessThan(1048576);
         assertThat(jdbc.queryForObject("select octet_length(f.data) from foto_laporan f join laporan l on l.foto_id=f.id where l.id=?", Integer.class, id)).isEqualTo(photo.body().length);
         var detail = publicSession.get("/api/laporan/" + id);
-        assertThat(json(detail).get("fotoUrl").asText()).isEqualTo(url);
+        assertThat(json(detail).get("fotoUrl").isNull()).isTrue();
         assertThat(detail.body()).doesNotContain("Nomor rahasia foto", "data:image", "password", "nomorWhatsapp");
     }
     @Test void pemilikSajaBisaGantiHapusDanArsipMenyembunyikanFoto() throws Exception {
         var owner = akun(); var other = akun();
         var created = owner.multipart("POST", "/api/laporan", laporan(), png(30, 40), "image/png", true);
         long id = json(created).get("id").asLong();
+        long originalPhoto = jdbc.queryForObject("select foto_id from laporan where id=?", Long.class, id);
         String path = "/api/penemu/laporan/" + id + "/foto";
         assertThat(other.multipart("PUT", path, null, png(40, 50), "image/png", true).statusCode()).isEqualTo(403);
         assertThat(other.send("DELETE", path, null, true).statusCode()).isEqualTo(403);
@@ -167,7 +171,7 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
         var replaced = owner.multipart("PUT", path, null, png(40, 50), "image/png", true);
         assertThat(replaced.statusCode()).as(replaced.body()).isEqualTo(200);
         assertThat(json(replaced).get("fotoUrl").asText()).isNotEqualTo(json(created).get("fotoUrl").asText());
-        long oldPhoto = Long.parseLong(json(created).get("fotoUrl").asText().split("v=")[1]);
+        long oldPhoto = originalPhoto;
         long newPhoto = Long.parseLong(json(replaced).get("fotoUrl").asText().split("v=")[1]);
         assertThat(jdbc.queryForObject("select count(*) from foto_laporan where id=?", Long.class, oldPhoto)).isZero();
         assertThat(owner.send("DELETE", path, null, true).statusCode()).isEqualTo(200);
@@ -217,7 +221,7 @@ class FotoLaporanTests extends DatabaseIntegrationTest {
         var owner = akun();
         var created = owner.multipart("POST", "/api/laporan", laporan(), exif.toByteArray(), "image/jpeg", true);
         assertThat(created.statusCode()).as(created.body()).isEqualTo(201);
-        byte[] output = owner.gambar(json(created).get("fotoUrl").asText()).body();
+        byte[] output = owner.gambar("/api/penemu/laporan/" + json(created).get("id").asLong() + "/foto").body();
         var image = ImageIO.read(new ByteArrayInputStream(output));
         assertThat(image.getWidth()).isEqualTo(40); assertThat(image.getHeight()).isEqualTo(80);
         assertThat(new java.awt.Color(image.getRGB(20, 10)).getRed()).isGreaterThan(200);

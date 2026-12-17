@@ -172,15 +172,15 @@ const activeClaimPhases = {
   ],
   DISETUJUI: [
     "Menunggu penyerahan",
-    "Klaim diterima. Tunggu penemu menghubungi kamu untuk serah terima.",
+    "Klaim diterima. Lihat kontak dan foto penemu untuk mengatur serah terima.",
   ],
 };
 
-export function ActivityPage() {
+export function ActivityPage({ refreshVersion = 0 }) {
   const [version, setVersion] = useState(0);
   const [phase, setPhase] = useState("");
   const [page, setPage] = useState(0);
-  const state = useCollection("/api/klaim", version);
+  const state = useCollection("/api/klaim", `${version}:${refreshVersion}`);
   const claims = (state.data ?? []).filter(
     (claim) =>
       activeClaimPhases[claim.status] && (!phase || claim.status === phase),

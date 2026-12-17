@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { api } from "../api/index.js";
+import { ReportPhoto } from "../ReportPhoto.jsx";
 import {
   useAuth,
   useLoad,
@@ -101,7 +102,15 @@ export function ClaimCard({ claim, staff = false, onChange, outcome }) {
             </li>
           ))}
         </ol>
+        {claim.fotoBuktiUrl && (
+          <ReportPhoto
+            item={{ namaBarang: "bukti klaim", fotoUrl: claim.fotoBuktiUrl }}
+          />
+        )}
       </details>
+      {!staff && claim.status === "DISETUJUI" && (
+        <AcceptedFinder claim={claim} />
+      )}
       {claim.alasanKeputusan && (
         <div className="subtle-box">
           <strong>Catatan keputusan</strong>
@@ -228,6 +237,59 @@ export function ClaimCard({ claim, staff = false, onChange, outcome }) {
         </details>
       )}
     </article>
+  );
+}
+
+function AcceptedFinder({ claim }) {
+  const state = useLoad(`/api/klaim/${claim.id}/penemu`);
+  return (
+    <section className="finder-contact" aria-label="Kontak dan foto penemu">
+      <h4>Klaimmu diterima</h4>
+      <LoadState state={state}>
+        {(data) => {
+          const digits = data.nomorWhatsapp?.replace(/\D/g, "");
+          const whatsapp = digits?.startsWith("0")
+            ? `62${digits.slice(1)}`
+            : digits;
+          return (
+            <>
+              <p>Hubungi penemu untuk mengatur serah terima barang.</p>
+              {whatsapp ? (
+                <p>
+                  <a
+                    href={`https://wa.me/${whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Hubungi penemu lewat WhatsApp
+                  </a>
+                </p>
+              ) : (
+                <p>Penemu belum melengkapi kontak pada laporan lama ini.</p>
+              )}
+              {data.instagram && (
+                <p>
+                  <a
+                    href={`https://www.instagram.com/${encodeURIComponent(data.instagram)}/`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Instagram penemu: @{data.instagram}
+                  </a>
+                </p>
+              )}
+              <ReportPhoto
+                item={{
+                  namaBarang: claim.temuan.namaBarang,
+                  fotoUrl: data.fotoUrl,
+                }}
+              />
+              {!data.fotoUrl && <p>Penemu belum menambahkan foto barang.</p>}
+            </>
+          );
+        }}
+      </LoadState>
+    </section>
   );
 }
 

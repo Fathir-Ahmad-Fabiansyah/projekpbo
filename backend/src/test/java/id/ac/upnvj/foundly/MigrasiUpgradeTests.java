@@ -27,7 +27,7 @@ class MigrasiUpgradeTests extends DatabaseIntegrationTest {
         Flyway latest = Flyway.configure().locations("classpath:db/postgresql", "classpath:db/fitur-klaim")
                 .dataSource(db.url(), db.username(), db.password()).load();
         latest.migrate(); latest.validate();
-        assertThat(latest.info().current().getVersion().toString()).isEqualTo("11");
+        assertThat(latest.info().current().getVersion().toString()).isEqualTo("12");
         try (Connection connection = DriverManager.getConnection(db.url(), db.username(), db.password());
              Statement sql = connection.createStatement()) {
             try (ResultSet rows = sql.executeQuery("SELECT diakhiri_at FROM klaim WHERE false")) {
@@ -59,6 +59,34 @@ class MigrasiUpgradeTests extends DatabaseIntegrationTest {
             sql.executeUpdate("UPDATE laporan SET status='TERSEDIA',penerima_penitipan_id=2,diterima_at=LOCALTIMESTAMP(6),lokasi_penitipan='Lemari' WHERE id=1");
             assertThatThrownBy(() -> sql.executeUpdate("UPDATE laporan SET status='AKTIF' WHERE id=1")).isInstanceOf(SQLException.class);
             assertThatThrownBy(() -> sql.executeUpdate("INSERT INTO bukti_klaim(klaim_id,keterangan,created_at) VALUES (999999,'Bukti',LOCALTIMESTAMP(6))")).isInstanceOf(SQLException.class);
+        }
+    }
+
+    @Test void upgradeV11MempertahankanFotoTemuanDanKlaimTanpaFotoHistoris() throws Exception {
+        Database db = databaseUpgradeBaru();
+        Flyway.configure().locations("classpath:db/postgresql", "classpath:db/fitur-klaim")
+                .dataSource(db.url(), db.username(), db.password()).target("11").load().migrate();
+        try (var connection = DriverManager.getConnection(db.url(), db.username(), db.password());
+             var sql = connection.createStatement()) {
+            sql.executeUpdate("INSERT INTO pengguna(nama,email,password_hash,peran) VALUES ('Penemu lama','lama1@uji.local','hash','PENGGUNA'),('Pengaju lama','lama2@uji.local','hash','PENGGUNA')");
+            sql.executeUpdate("INSERT INTO barang(kategori,nama,deskripsi_publik,ciri_privat) VALUES ('UMUM','Dompet lama','Hitam','Tanda privat')");
+            sql.executeUpdate("INSERT INTO foto_laporan(data) VALUES (decode('010203','hex'))");
+            sql.executeUpdate("INSERT INTO laporan(barang_id,pelapor_id,jenis,status,kampus,area,detail_lokasi,waktu_kejadian,foto_id) VALUES (1,1,'PENEMUAN','TERSEDIA','Limo','FIK','Meja','2026-01-01 10:00:00',1)");
+            sql.executeUpdate("INSERT INTO klaim(laporan_temuan_id,pengaju_id,status,diajukan_at,updated_at) VALUES (1,2,'DIAJUKAN',LOCALTIMESTAMP,LOCALTIMESTAMP)");
+            sql.executeUpdate("INSERT INTO bukti_klaim(klaim_id,keterangan,created_at) VALUES (1,'Bukti klaim lama',LOCALTIMESTAMP)");
+        }
+        var latest = Flyway.configure().locations("classpath:db/postgresql", "classpath:db/fitur-klaim")
+                .dataSource(db.url(), db.username(), db.password()).load();
+        latest.migrate(); latest.validate();
+        try (var connection = DriverManager.getConnection(db.url(), db.username(), db.password());
+             var sql = connection.createStatement()) {
+            try (var row = sql.executeQuery("SELECT k.foto_id,k.notifikasi_dibaca,b.keterangan,l.foto_id AS foto_temuan FROM klaim k JOIN bukti_klaim b ON b.klaim_id=k.id JOIN laporan l ON l.id=k.laporan_temuan_id")) {
+                assertThat(row.next()).isTrue();
+                assertThat(row.getObject("foto_id")).isNull();
+                assertThat(row.getBoolean("notifikasi_dibaca")).isFalse();
+                assertThat(row.getString("keterangan")).isEqualTo("Bukti klaim lama");
+                assertThat(row.getLong("foto_temuan")).isEqualTo(1);
+            }
         }
     }
 }
