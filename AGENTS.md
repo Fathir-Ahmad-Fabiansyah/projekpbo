@@ -119,6 +119,12 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 18 Desember 2026 — Sinkronisasi alur foto privat dan materi UAS
+
+- `git pull origin main` dari branch `feat/dua-alur-barang` mengambil commit remote, lalu berhenti karena riwayat bercabang. Perubahan dua workspace disimpan dalam stash bernama. Acuannya ada di `.local/temuan-sinkronisasi-backup.json`. Workspace utama dipindah ke `main` dan disinkronkan dengan fast-forward ke `4286696`. Hanya migrasi V12 dari main yang dipakai.
+- Commit `4286696` membawa foto temuan privat, klaim berfoto, akses foto dan kontak setelah diterima, pop-up klaim, dan pembersihan foto bukti. Deployment Vercel dan Railway sukses. Bundel publik sama dengan build lokal. API katalog temuan memberi HTTP 200 dan sedang kosong saat dicek. API notifikasi anonim meminta login.
+- Memulihkan dan menyelaraskan pedoman, laporan rubrik, dan bahan PPT dengan source main. Respons klaim dan riwayat penyerahan sekarang membatasi identitas pemeriksa/pencatat agar email dan foto profilnya tidak ikut terbawa melalui data keputusan atau serah terima. Verifikasi ulang main lulus 126 tes Java/PostgreSQL, termasuk regresi kerahasiaan email penemu setelah penolakan. Delapan tes klien API, pemeriksaan format, dan build Vite lulus.
+
 ### 18 Desember 2026 — Alur temuan dengan foto privat dan bukti foto klaim
 
 - Pengguna mengganti permintaan pedoman Markdown menjadi implementasi langsung: foto temuan privat, klaim dengan deskripsi dan foto wajib, keputusan oleh penemu, akses foto/kontak penemu hanya untuk pengaju diterima, pop-up penerimaan, dan riwayat penolakan dengan retensi 7 hari. Satu persetujuan per temuan dan penyerahan fisik sebelum penutupan tetap berlaku.

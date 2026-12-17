@@ -8,7 +8,7 @@ public record PenyerahanResponse(Long id, Long klaimId, Long laporanTemuanId, St
     public static PenyerahanResponse dari(Penyerahan data) {
         return new PenyerahanResponse(data.getId(), data.getKlaim().getId(),
                 data.getKlaim().getLaporanTemuan().getId(), data.getKlaim().getLaporanTemuan().getBarang().getNama(),
-                PenggunaResponse.dari(data.getKlaim().getPengaju()), PenggunaResponse.dari(data.getPetugas()),
+                PenggunaResponse.identitas(data.getKlaim().getPengaju()), PenggunaResponse.identitas(data.getPetugas()),
                 data.getWaktuPenyerahan(), data.getCatatan());
     }
 }

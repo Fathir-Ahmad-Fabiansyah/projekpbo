@@ -8,4 +8,9 @@ public record PenggunaResponse(Long id, String nama, String email, PeranPengguna
         return new PenggunaResponse(pengguna.getId(), pengguna.getNama(),
                 pengguna.getEmail(), pengguna.getPeran(), pengguna.getFotoProfil());
     }
+
+    public static PenggunaResponse identitas(Pengguna pengguna) {
+        return new PenggunaResponse(pengguna.getId(), pengguna.getNama(),
+                null, pengguna.getPeran(), null);
+    }
 }

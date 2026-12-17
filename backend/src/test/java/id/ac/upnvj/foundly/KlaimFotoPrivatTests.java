@@ -104,6 +104,8 @@ class KlaimFotoPrivatTests extends DatabaseIntegrationTest {
         Long foto = jdbc.queryForObject("select foto_id from klaim where id=?", Long.class, klaim);
         assertThat(penemu.post("/api/penemu/klaim/" + klaim + "/keputusan", Map.of("disetujui", false, "alasan", "Foto dan ciri berbeda")).statusCode()).isEqualTo(200);
         assertThat(pengaju.get("/api/klaim/" + klaim + "/penemu").statusCode()).isEqualTo(403);
+        String emailPenemu = json(penemu.get("/api/auth/me")).get("email").asText();
+        assertThat(pengaju.get("/api/klaim/" + klaim).body()).doesNotContain(emailPenemu);
         assertThat(pengaju.get("/api/klaim").body()).contains("DITOLAK", "Foto dan ciri berbeda");
         assertThat(json(pengaju.get("/api/klaim/notifikasi")).get("baru").size()).isZero();
         jdbc.update("update klaim set diperiksa_at=LOCALTIMESTAMP - interval '8 days' where id=?", klaim);

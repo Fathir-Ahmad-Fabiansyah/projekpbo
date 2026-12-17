@@ -13,7 +13,7 @@ public record KlaimResponse(Long id, LaporanResponse temuan, Long laporanKehilan
         return new KlaimResponse(klaim.getId(), LaporanResponse.dari(klaim.getLaporanTemuan()),
                 klaim.getLaporanKehilangan() == null ? null : klaim.getLaporanKehilangan().getId(),
                 PenggunaResponse.dari(klaim.getPengaju()),
-                klaim.getPetugas() == null ? null : PenggunaResponse.dari(klaim.getPetugas()),
+                klaim.getPetugas() == null ? null : PenggunaResponse.identitas(klaim.getPetugas()),
                 klaim.getStatus(), klaim.getAlasanKeputusan(), klaim.getDiajukanAt(), klaim.getDiperiksaAt(),
                 klaim.getBukti().stream().map(BuktiKlaim::getKeterangan).toList(), klaim.getDiakhiriAt(),
                 klaim.getFoto() == null ? null : "/api/klaim/" + klaim.getId() + "/foto-bukti");
