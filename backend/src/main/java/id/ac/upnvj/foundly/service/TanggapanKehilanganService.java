@@ -56,9 +56,19 @@ public class TanggapanKehilanganService {
                 .map(t -> TanggapanKehilanganResponse.dari(t, aktor)));
     }
 
-    public long notifikasi(Long aktorId) {
+    public NotifikasiTanggapanResponse notifikasi(Long aktorId) {
         akses.aktif(aktorId);
-        return tanggapan.countByPengirimIdAndStatusAndLaporanDitutupAtIsNull(aktorId, StatusTanggapan.DISETUJUI);
+        long diterima = tanggapan.countByPengirimIdAndStatusAndLaporanDitutupAtIsNull(aktorId, StatusTanggapan.DISETUJUI);
+        var baru = tanggapan.findTop10ByPengirimIdAndStatusAndNotifikasiDibacaFalseOrderByDiputuskanAtAscIdAsc(
+                aktorId, StatusTanggapan.DISETUJUI)
+                .stream().map(NotifikasiTanggapanResponse.Penerimaan::dari).toList();
+        return new NotifikasiTanggapanResponse(diterima, baru);
+    }
+
+    @Transactional
+    public void tandaiDibaca(Long aktorId, List<Long> ids) {
+        akses.aktif(aktorId);
+        tanggapan.tandaiNotifikasiDibaca(aktorId, ids);
     }
 
     @Transactional

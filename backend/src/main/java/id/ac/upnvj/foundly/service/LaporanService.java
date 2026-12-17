@@ -67,7 +67,7 @@ public class LaporanService {
     }
 
     public DaftarLaporanResponse cari(JenisLaporan jenis, KategoriBarang kategori, String kataKunci,
-                                     String kampus, String area, boolean terbuka, int page, int size) {
+                                     String kampus, String area, int page, int size) {
         Class<? extends Barang> tipeBarang = switch (kategori) {
             case null -> null;
             case ELEKTRONIK -> BarangElektronik.class;
@@ -77,7 +77,7 @@ public class LaporanService {
         };
         KategoriBarang kategoriRinci = kategori != null && kategori.isRincianBarangUmum() ? kategori : null;
         Page<Laporan> hasil = repository.cari(jenis, tipeBarang, kategoriRinci, kategori == null,
-                kataKunci.trim(), kampus.trim(), area.trim(), terbuka,
+                kataKunci.trim(), kampus.trim(), area.trim(),
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id")));
         return new DaftarLaporanResponse(hasil.map(LaporanResponse::dari).getContent(),
                 page, size, hasil.getTotalElements());

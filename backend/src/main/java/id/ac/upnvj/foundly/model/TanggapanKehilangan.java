@@ -26,6 +26,8 @@ public class TanggapanKehilangan {
     @Column(nullable = false)
     private LocalDateTime dibuatAt;
     private LocalDateTime diputuskanAt;
+    @Column(nullable = false)
+    private boolean notifikasiDibaca;
 
     protected TanggapanKehilangan() { }
 

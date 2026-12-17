@@ -80,7 +80,7 @@ public class PenemuService {
         }
         laporan.selesaikanKehilangan();
         tanggapan.tutupTertunda(id);
-        return LaporanResponse.dari(laporan);
+        return LaporanResponse.untukPelapor(laporan);
     }
 
     private Laporan cariLaporan(Long id) {

@@ -259,7 +259,6 @@ export function ReportsPage({ board = "" }) {
   const [page, setPage] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const params = new URLSearchParams({ size: "6", page: String(page) });
-  if (board) params.set("terbuka", "true");
   if (kind) params.set("jenis", kind);
   for (const [key, value] of Object.entries(filters))
     if (value.trim()) params.set(key, value.trim());

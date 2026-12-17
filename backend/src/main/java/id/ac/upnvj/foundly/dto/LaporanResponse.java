@@ -12,7 +12,7 @@ public record LaporanResponse(Long id, JenisLaporan jenis, StatusLaporan status,
         return dari(laporan, "/api/laporan/");
     }
     public static LaporanResponse untukPelapor(Laporan laporan) {
-        return dari(laporan, laporan.isTemuanSelesai() ? "/api/penemu/laporan/" : "/api/laporan/");
+        return dari(laporan, laporan.isDitutup() ? "/api/penemu/laporan/" : "/api/laporan/");
     }
     private static LaporanResponse dari(Laporan laporan, String jalurFoto) {
         Barang barang = laporan.getBarang();

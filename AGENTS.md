@@ -119,6 +119,12 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 17 Desember 2026 — Tutup laporan kehilangan dan beri tahu penemu
+
+- Tombol Barang sudah ditemukan langsung menutup laporan kehilangan milik pelapor. Semua daftar, hasil pencarian, detail, dan foto publik mengecualikan laporan yang selesai atau dibatalkan. Catatan pelapor dan fotonya masih bisa diakses secara privat sampai pembersihan riwayat setelah 7 hari.
+- Setelah sesi penemu dikenali, Foundly mengambil persetujuan yang belum dibaca dan menampilkan pop-up dengan nama barang serta tautan ke Tanggapan saya atau Riwayat laporan. Tombol Tutup maupun tautan menandai pemberitahuan yang tampil sebagai dibaca. V11 menyimpan tanda itu pada tanggapan yang sudah ada.
+- Java 21/PostgreSQL lulus 121 tes termasuk V11, privasi pemberitahuan, penutupan dan pembersihan riwayat. Format frontend, 8 tes klien API, dan build Vite lulus. Seluruh 19 skenario Chrome lulus melalui rangkaian dan uji ulang. Skenario inti lulus pada bundel rilis dengan PostgreSQL dan dua akun fiktif.
+
 ### 17 Desember 2026 — Kirim foto langsung ke laporan kehilangan
 
 - Beranda penemu membuka daftar Barang hilang. Tombol pada kartu membuka form foto wajib dan deskripsi di laporan yang sama. Laporan kehilangan baru punya satu deskripsi publik dan foto publik opsional. Ciri lama yang disimpan privat tetap privat.

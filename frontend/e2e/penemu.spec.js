@@ -169,12 +169,17 @@ test("pelapor kehilangan bisa menerima foto penemu lalu menutup laporan", async 
     await lost.getByRole("button", { name: /Terima tanggapan/ }).click();
     await lost.getByRole("button", { name: "Konfirmasi terima" }).click();
     await expect(lost.getByText("Disetujui", { exact: true })).toBeVisible();
-    await found.reload();
+    await found.setViewportSize({ width: 390, height: 900 });
+    await found.goto(`${web}/#/`);
+    const popup = found.getByRole("dialog", { name: "Tanggapanmu diterima" });
+    await expect(popup.getByText(name, { exact: true })).toBeVisible();
+    await expect(popup.getByRole("button", { name: "Tutup" })).toBeFocused();
     await expect(
-      found.getByText(
-        "Tanggapanmu diterima. Hubungi pelapor untuk mengembalikan barang",
-      ),
-    ).toBeVisible();
+      lost.getByRole("dialog", { name: "Tanggapanmu diterima" }),
+    ).toHaveCount(0);
+    await popup.getByRole("button", { name: "Lihat tanggapan" }).click();
+    await expect(found).toHaveURL(/#\/tanggapan-saya$/);
+    await expect(popup).toHaveCount(0);
     await expect(contact).toHaveAttribute(
       "href",
       `https://wa.me/62${number.slice(1)}`,
@@ -183,19 +188,28 @@ test("pelapor kehilangan bisa menerima foto penemu lalu menutup laporan", async 
       found.getByRole("link", { name: /Instagram pelapor/ }),
     ).toBeVisible();
 
+    const readReceipt = await found.request.get(
+      `${web}/api/tanggapan-kehilangan/notifikasi`,
+    );
+    expect((await readReceipt.json()).baru).toEqual([]);
     await lost.getByRole("button", { name: "Barang sudah ditemukan" }).click();
-    await lost.getByRole("button", { name: "Tandai laporan selesai" }).click();
     await expect(lost.getByText("Selesai", { exact: true })).toBeVisible();
     await found.goto(`${web}/#/kehilangan${search}`);
     await expect(
       found.getByText("Belum ada laporan", { exact: false }).first(),
     ).toBeVisible();
-    await found.goto(`${web}/${path}`);
+    const homeReports = found.waitForResponse((response) =>
+      response.url().includes("/api/laporan?size=3"),
+    );
+    await found.goto(`${web}/#/`);
+    await homeReports;
+    await expect(found.getByRole("link", { name: `Buka ${name}` })).toHaveCount(
+      0,
+    );
+    const publicDetail = await found.request.get(`${web}/api${path.slice(1)}`);
+    expect(publicDetail.status()).toBe(404);
     await expect(
-      found.getByRole("heading", { name, exact: true }),
-    ).toBeVisible();
-    await expect(
-      found.getByRole("link", { name: "Saya menemukan barang ini" }),
+      lost.getByRole("link", { name: "Lihat laporan publik" }),
     ).toHaveCount(0);
   } finally {
     await Promise.all([owner.context.close(), finder.context.close()]);
@@ -451,14 +465,11 @@ test("laporan kehilangan mewajibkan WhatsApp, Instagram opsional, dan dapat dita
     await owner.page
       .getByRole("button", { name: "Barang sudah ditemukan", exact: true })
       .click();
-    await owner.page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Tandai laporan selesai", exact: true })
-      .click();
     await expect(
       owner.page.getByText("Selesai", { exact: true }),
     ).toBeVisible();
     const publicReport = await request(owner.page, `/api/laporan/${lost.id}`);
+    expect(publicReport.status).toBe(404);
     expect(publicReport.text).not.toContain(number);
     expect(publicReport.text).not.toContain(instagram);
   } finally {

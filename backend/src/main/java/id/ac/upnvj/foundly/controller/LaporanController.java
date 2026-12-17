@@ -46,9 +46,8 @@ public class LaporanController {
             @RequestParam(defaultValue = "") @Size(max = 120) String kataKunci,
             @RequestParam(defaultValue = "") @Size(max = 120) String kampus,
             @RequestParam(defaultValue = "") @Size(max = 120) String area,
-            @RequestParam(defaultValue = "false") boolean terbuka,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return service.cari(jenis, kategori, kataKunci, kampus, area, terbuka, page, size);
+        return service.cari(jenis, kategori, kataKunci, kampus, area, page, size);
     }
 }

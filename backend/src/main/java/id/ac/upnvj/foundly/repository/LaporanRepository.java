@@ -11,8 +11,8 @@ import java.util.Optional;
 public interface LaporanRepository extends JpaRepository<Laporan, Long> {
     String TAMPIL_PUBLIK = """
         l.dihapusAt is null
-        and not (l.jenis = id.ac.upnvj.foundly.model.JenisLaporan.PENEMUAN
-                 and l.status = id.ac.upnvj.foundly.model.StatusLaporan.SELESAI)
+        and l.status not in (id.ac.upnvj.foundly.model.StatusLaporan.SELESAI,
+                             id.ac.upnvj.foundly.model.StatusLaporan.DIBATALKAN)
         """;
 
     @Query("select l from Laporan l where l.id = :id and " + TAMPIL_PUBLIK)
@@ -37,8 +37,6 @@ public interface LaporanRepository extends JpaRepository<Laporan, Long> {
         where
         """ + TAMPIL_PUBLIK + """
           and l.jenis = coalesce(:jenis, l.jenis)
-          and (:terbuka = false or l.status not in (id.ac.upnvj.foundly.model.StatusLaporan.SELESAI,
-                                                   id.ac.upnvj.foundly.model.StatusLaporan.DIBATALKAN))
           and (b.kategoriRinci = :kategoriRinci
                or (:kategoriRinci is null and type(b) = coalesce(:tipeBarang, type(b))
                    and (:semuaKategori = true or b.kategoriRinci is null)))
@@ -52,5 +50,5 @@ public interface LaporanRepository extends JpaRepository<Laporan, Long> {
                        @Param("kategoriRinci") KategoriBarang kategoriRinci,
                        @Param("semuaKategori") boolean semuaKategori,
                        @Param("kataKunci") String kataKunci, @Param("kampus") String kampus,
-                       @Param("area") String area, @Param("terbuka") boolean terbuka, Pageable pageable);
+                       @Param("area") String area, Pageable pageable);
 }

@@ -284,6 +284,7 @@ export function ConfirmDialog({
   onCancel,
   onSubmit,
   submitLabel,
+  cancelLabel = "Batal",
 }) {
   const dialog = React.useRef(null);
   const cancelButton = React.useRef(null);
@@ -324,7 +325,7 @@ export function ConfirmDialog({
             onClick={onCancel}
             ref={cancelButton}
           >
-            Batal
+            {cancelLabel}
           </button>
           <button disabled={busy}>{busy ? "Menyimpan…" : submitLabel}</button>
         </div>

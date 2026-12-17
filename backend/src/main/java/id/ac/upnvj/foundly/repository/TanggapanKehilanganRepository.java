@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.*;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface TanggapanKehilanganRepository extends JpaRepository<TanggapanKehilangan, Long> {
@@ -18,6 +19,19 @@ public interface TanggapanKehilanganRepository extends JpaRepository<TanggapanKe
     Page<TanggapanKehilangan> cariKiriman(Long pengirimId, boolean riwayat, Pageable pageable);
 
     long countByPengirimIdAndStatusAndLaporanDitutupAtIsNull(Long pengirimId, StatusTanggapan status);
+    @EntityGraph(attributePaths = {"laporan", "laporan.barang"})
+    List<TanggapanKehilangan> findTop10ByPengirimIdAndStatusAndNotifikasiDibacaFalseOrderByDiputuskanAtAscIdAsc(
+            Long pengirimId, StatusTanggapan status);
+
+    @Modifying
+    @Query("""
+        update TanggapanKehilangan t set t.notifikasiDibaca = true
+        where t.pengirim.id = :pengirimId and t.id in :id
+          and t.status = id.ac.upnvj.foundly.model.StatusTanggapan.DISETUJUI
+          and t.notifikasiDibaca = false
+        """)
+    void tandaiNotifikasiDibaca(Long pengirimId, Collection<Long> id);
+
     boolean existsByLaporanIdAndStatus(Long laporanId, StatusTanggapan status);
     boolean existsByLaporanIdAndPengirimIdAndStatus(Long laporanId, Long pengirimId, StatusTanggapan status);
 

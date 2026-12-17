@@ -1392,3 +1392,10 @@ textarea {
   color: white;
   font-size: 0.78em;
 }
+
+.accepted-notification-items {
+  max-height: 35vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-inline-start: 1.5rem;
+}

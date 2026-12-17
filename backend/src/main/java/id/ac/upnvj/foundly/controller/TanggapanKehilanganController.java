@@ -9,6 +9,7 @@ import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/tanggapan-kehilangan")
@@ -39,12 +40,19 @@ public class TanggapanKehilanganController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.keluar(principal.id(), riwayat, page, size));
     }
 
-    public record Notifikasi(long diterima) { }
-
     @GetMapping("/notifikasi")
-    public ResponseEntity<Notifikasi> notifikasi(@AuthenticationPrincipal FoundlyUserPrincipal principal) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(new Notifikasi(service.notifikasi(principal.id())));
+    public ResponseEntity<NotifikasiTanggapanResponse> notifikasi(
+            @AuthenticationPrincipal FoundlyUserPrincipal principal) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.notifikasi(principal.id()));
+    }
+
+    public record NotifikasiDibaca(@NotEmpty @Size(max = 10) List<@NotNull @Positive Long> ids) { }
+
+    @PostMapping("/notifikasi/dibaca")
+    public ResponseEntity<Void> tandaiDibaca(@RequestBody @Valid NotifikasiDibaca request,
+            @AuthenticationPrincipal FoundlyUserPrincipal principal) {
+        service.tandaiDibaca(principal.id(), request.ids());
+        return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
     }
 
     public record Keputusan(@NotNull Boolean disetujui) { }
