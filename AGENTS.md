@@ -119,6 +119,11 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 17 Desember 2026 — Perjelas form klaim barang
+
+- Form klaim membuka bagian ciri barang lebih dahulu dan memberi contoh bukti. Pilihan menautkan laporan kehilangan tampil di bawah bukti hanya jika akun mempunyai laporan kehilangan aktif. Pengguna tetap dapat mengirim klaim jika pilihan dilewati atau daftar laporan gagal dimuat.
+- Build Vite, format, delapan tes klien API, dan dua belas skenario Chrome lulus di versi produksi dan branch dua alur. Form diuji pada layar 390 px dengan akun dan respons API fiktif untuk kasus tanpa laporan aktif, dengan satu pilihan aktif, dan saat daftar gagal dimuat.
+
 ### 17 Desember 2026 — Temuan selesai otomatis disembunyikan
 
 - Setelah konfirmasi penyerahan oleh penemu atau petugas, status SELESAI menyembunyikan laporan temuan dari beranda, pencarian, tautan detail dan foto publik. Berlaku pada temuan yang sudah selesai sebelumnya. Persetujuan klaim saja tetap memakai status MENUNGGU_PENYERAHAN.

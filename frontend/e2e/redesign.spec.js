@@ -124,6 +124,77 @@ async function fixture(
   return { writes, reads };
 }
 
+for (const scenario of [
+  {
+    name: "tanpa laporan kehilangan aktif",
+    eligible: false,
+    unavailable: false,
+  },
+  {
+    name: "dengan laporan kehilangan aktif",
+    eligible: true,
+    unavailable: false,
+  },
+  {
+    name: "saat daftar laporan tidak bisa dimuat",
+    eligible: false,
+    unavailable: true,
+  },
+]) {
+  test(`form klaim ${scenario.name} tetap bisa dikirim`, async ({ page }) => {
+    const { writes } = await fixture(page, { authenticated: true });
+    const active = reports[1];
+    const own = [
+      reports[0],
+      { ...active, id: 99, namaBarang: "Laporan selesai", status: "SELESAI" },
+      ...(scenario.eligible ? [active] : []),
+    ];
+    await page.route("**/api/akun/laporan?**", (route) =>
+      scenario.unavailable
+        ? route.fulfill({
+            status: 503,
+            json: { detail: "Daftar tidak tersedia" },
+          })
+        : route.fulfill({ json: { data: own, totalElements: own.length } }),
+    );
+    await page.route("**/api/klaim", (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      writes.push({ path: "/api/klaim", body: route.request().postDataJSON() });
+      return route.fulfill({ status: 201, json: { id: 8 } });
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const reportList = page.waitForResponse(/\/api\/akun\/laporan\?/);
+    await page.goto("/#/laporan/1/klaim");
+    await reportList;
+    const form = page.getByRole("form", { name: "Form permintaan barang" });
+    const select = form.getByRole("combobox", {
+      name: /Tautkan laporan kehilangan/,
+    });
+    if (scenario.eligible) {
+      await expect(select.getByRole("option")).toHaveCount(2);
+      await expect(select).toHaveValue("");
+      await select.selectOption(String(active.id));
+    } else {
+      await expect(select).toHaveCount(0);
+    }
+    await expect(form.getByRole("alert")).toHaveCount(0);
+    const proof = "Ada goresan di sudut kanan bawah";
+    await form.getByLabel("Bukti kepemilikan 1").fill(proof);
+    await form.getByLabel("Nomor WhatsApp").fill("081200000001");
+    await form.getByRole("checkbox").check();
+    await form.getByRole("button", { name: "Kirim ke penemu" }).click();
+    await expect(page).toHaveURL(/#\/klaim-saya$/);
+    expect(writes.at(-1)).toMatchObject({
+      path: "/api/klaim",
+      body: {
+        laporanTemuanId: 1,
+        laporanKehilanganId: scenario.eligible ? active.id : null,
+        bukti: [proof],
+      },
+    });
+  });
+}
+
 test("beranda dan katalog memakai filter API serta membuka detail data asli response", async ({
   page,
 }) => {
