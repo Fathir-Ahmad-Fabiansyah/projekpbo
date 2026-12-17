@@ -8,7 +8,7 @@ import {
   Icon,
   reportCategories,
 } from "../ui.jsx";
-import { ReportCard } from "./Reports.jsx";
+import { ReportBoards, ReportCard } from "./Reports.jsx";
 
 export function HomePage() {
   const { user } = useAuth();
@@ -58,20 +58,15 @@ export function HomePage() {
               </span>
             </div>
           </a>
-          <a
-            className="landing-intent"
-            href={actionHref("/laporan/baru?jenis=PENEMUAN")}
-          >
+          <a className="landing-intent" href={actionHref("/kehilangan")}>
             <span className="landing-intent-icon">
               <Icon name="bag" />
             </span>
             <div className="landing-intent-copy">
               <h2>Aku menemukan barang</h2>
-              <p>
-                Buat laporan, periksa klaim masuk, dan bantu barangnya kembali
-              </p>
+              <p>Cek laporan barang hilang dan kirim foto barang ke pelapor</p>
               <span className="landing-intent-action">
-                {user ? "Buat laporan" : "Masuk"}
+                {user ? "Lihat barang hilang" : "Masuk"}
                 <Icon name="arrow" />
               </span>
             </div>
@@ -105,6 +100,7 @@ export function HomePage() {
           Cari barang
         </button>
       </form>
+      <ReportBoards />
       <div className="landing-categories">
         <span>Cari berdasarkan kategori</span>
         {reportCategories.map(({ value: category, icon, label }) => (

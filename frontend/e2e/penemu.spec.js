@@ -1,3 +1,4 @@
+import { itemPhoto } from "./photo-fixture.js";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -71,6 +72,135 @@ async function report(page, jenis = "PENEMUAN") {
   expect(response.status, response.text).toBe(201);
   return JSON.parse(response.text);
 }
+
+test("pelapor kehilangan bisa menerima foto penemu lalu menutup laporan", async ({
+  browser,
+}) => {
+  const owner = await account(browser, "Pelapor Kehilangan");
+  const finder = await account(browser, "Penemu Tanggapan");
+  const name = `Kunci kehilangan ${randomUUID().slice(0, 8)}`;
+  const details = "Gantungan berbentuk daun warna hijau";
+  const responseDetails =
+    "Kunci dengan gantungan daun ditemukan dekat pintu ruang baca";
+  try {
+    const lost = owner.page;
+    const found = finder.page;
+    await lost.goto(`${web}/#/laporan/baru?jenis=KEHILANGAN`);
+    await lost.getByLabel("Nama barang", { exact: true }).fill(name);
+    await lost.getByLabel("Kampus", { exact: true }).fill("Limo");
+    await lost.getByLabel("Area / gedung", { exact: true }).fill("FIK");
+    await lost.getByLabel("Detail lokasi", { exact: true }).fill("Ruang baca");
+    await lost.getByLabel("Waktu kejadian (WIB)").fill("2026-11-01T10:00");
+    await lost
+      .getByLabel("Deskripsi barang (publik)", { exact: true })
+      .fill(details);
+    await expect(lost.getByLabel("Ciri privat", { exact: true })).toHaveCount(
+      0,
+    );
+    await lost.getByLabel("Nomor WhatsApp").fill(number);
+    await lost.getByLabel("Instagram").fill(instagram);
+    await lost.getByRole("checkbox").check();
+    const publish = lost.getByRole("button", { name: "Terbitkan laporan" });
+    await lost.getByLabel("Foto barang (opsional)").setInputFiles(itemPhoto);
+    await publish.click();
+    await expect(lost).toHaveURL(/#\/laporan\/\d+$/);
+    const path = new URL(lost.url()).hash;
+    const search = `?kataKunci=${encodeURIComponent(name)}`;
+    await found.goto(`${web}/#/temuan${search}`);
+    await expect(
+      found.getByRole("heading", { name: "Barang temuan di kampus" }),
+    ).toBeVisible();
+    await expect(
+      found.getByText("Belum ada laporan", { exact: false }).first(),
+    ).toBeVisible();
+    await found.goto(`${web}/#/kehilangan${search}`);
+    await expect(
+      found.getByRole("heading", { name: "Barang hilang di kampus" }),
+    ).toBeVisible();
+    await found.setViewportSize({ width: 390, height: 900 });
+    expect(
+      await found.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
+    await found
+      .locator(".report-card-with-action")
+      .filter({ hasText: name })
+      .getByRole("link", { name: "Saya menemukan barang ini" })
+      .click();
+    await expect(found).toHaveURL(/#\/laporan\/\d+\?tanggapi=1$/);
+    await expect(found.getByText(details, { exact: true })).toBeVisible();
+    await expect(found.getByText(number, { exact: true })).toHaveCount(0);
+    await expect(
+      found
+        .locator(".detail-card")
+        .getByRole("form", { name: "Kirim tanggapan barang" }),
+    ).toBeVisible();
+    await found
+      .getByLabel("Deskripsi barang yang kamu temukan")
+      .fill(responseDetails);
+    for (const width of [320, 390, 768, 1440]) {
+      await found.setViewportSize({ width, height: 900 });
+      expect(
+        await found.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    }
+    await found.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
+    await found.getByRole("button", { name: "Kirim ke pelapor" }).click();
+    await expect(
+      found.getByRole("heading", { name: "Tanggapan saya" }),
+    ).toBeVisible();
+    const contact = found.getByRole("link", {
+      name: "Hubungi pelapor lewat WhatsApp",
+    });
+    await expect(
+      found.getByText(responseDetails, { exact: true }),
+    ).toBeVisible();
+    await expect(contact).toHaveCount(0);
+
+    await lost
+      .getByRole("link", { name: "Kelola tanggapan", exact: true })
+      .click();
+    await expect(
+      lost.getByText(responseDetails, { exact: true }),
+    ).toBeVisible();
+    const evidence = lost.getByAltText(`Foto ${name}`, { exact: true }).last();
+    await expect
+      .poll(() => evidence.evaluate((img) => img.naturalWidth))
+      .toBe(80);
+    await lost.getByRole("button", { name: /Terima tanggapan/ }).click();
+    await lost.getByRole("button", { name: "Konfirmasi terima" }).click();
+    await expect(lost.getByText("Disetujui", { exact: true })).toBeVisible();
+    await found.reload();
+    await expect(
+      found.getByText(
+        "Tanggapanmu diterima. Hubungi pelapor untuk mengembalikan barang",
+      ),
+    ).toBeVisible();
+    await expect(contact).toHaveAttribute(
+      "href",
+      `https://wa.me/62${number.slice(1)}`,
+    );
+    await expect(
+      found.getByRole("link", { name: /Instagram pelapor/ }),
+    ).toBeVisible();
+
+    await lost.getByRole("button", { name: "Barang sudah ditemukan" }).click();
+    await lost.getByRole("button", { name: "Tandai laporan selesai" }).click();
+    await expect(lost.getByText("Selesai", { exact: true })).toBeVisible();
+    await found.goto(`${web}/#/kehilangan${search}`);
+    await expect(
+      found.getByText("Belum ada laporan", { exact: false }).first(),
+    ).toBeVisible();
+    await found.goto(`${web}/${path}`);
+    await expect(
+      found.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+    await expect(
+      found.getByRole("link", { name: "Saya menemukan barang ini" }),
+    ).toHaveCount(0);
+  } finally {
+    await Promise.all([owner.context.close(), finder.context.close()]);
+  }
+});
 
 test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari halaman sendiri", async ({
   browser,

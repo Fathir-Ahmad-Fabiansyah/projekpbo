@@ -21,13 +21,16 @@ public class KlaimService {
     private final LaporanRepository laporanRepository;
     private final PenyerahanRepository penyerahanRepository;
     private final AksesAkunService akses;
+    private final TanggapanKehilanganRepository tanggapan;
 
     public KlaimService(KlaimRepository klaimRepository, LaporanRepository laporanRepository,
-                         PenyerahanRepository penyerahanRepository, AksesAkunService akses) {
+                         PenyerahanRepository penyerahanRepository, AksesAkunService akses,
+                         TanggapanKehilanganRepository tanggapan) {
         this.klaimRepository = klaimRepository;
         this.laporanRepository = laporanRepository;
         this.penyerahanRepository = penyerahanRepository;
         this.akses = akses;
+        this.tanggapan = tanggapan;
     }
 
     @Transactional
@@ -131,7 +134,10 @@ public class KlaimService {
         }
         klaim.selesaikan(petugas);
         klaim.getLaporanTemuan().selesaikanPenemuan();
-        if (kehilangan != null) { kehilangan.selesaikanKehilangan(); }
+        if (kehilangan != null) {
+            kehilangan.selesaikanKehilangan();
+            tanggapan.tutupTertunda(kehilangan.getId());
+        }
         for (Klaim lainnya : klaimRepository.findByLaporanTemuanIdAndStatusInOrderByIdAsc(
                 klaim.getLaporanTemuan().getId(), BELUM_DIPUTUSKAN)) {
             lainnya.tutupKarenaBarangDiserahkan(petugas);

@@ -119,6 +119,13 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 17 Desember 2026 — Kirim foto langsung ke laporan kehilangan
+
+- Beranda penemu membuka daftar Barang hilang. Tombol pada kartu membuka form foto wajib dan deskripsi di laporan yang sama. Laporan kehilangan baru punya satu deskripsi publik dan foto publik opsional. Ciri lama yang disimpan privat tetap privat.
+- Pelapor membuka Kelola tanggapan untuk melihat identitas, foto privat, dan penjelasan penemu. Hanya penemu yang diterima memperoleh kontak pribadi selama laporan masih aktif. Tanggapan saya menampilkan pemberitahuan diterima dan menu menampilkan jumlah tanggapan diterima yang masih aktif. Tanggapan ditolak atau dibatalkan pindah ke Riwayat laporan.
+- V9 menyiapkan tabel tanggapan. V10 mencatat waktu keputusan agar tanggapan ditolak atau dibatalkan beserta foto kedaluwarsa setelah 7 hari. Jika keputusan lama tidak memiliki tanggal, masa simpan dihitung sejak migrasi.
+- Rilis main memakai pengaturan laporan temuan yang sudah berlaku di Railway sehingga V9 dan V10 dapat dipakai dengan konfigurasi saat ini. Java 21/PostgreSQL lulus 121 tes. Format, 8 tes klien API, build Vite, dan 13 skenario browser dengan fixture lulus. Alur dengan dua akun fiktif dan PostgreSQL juga lulus pada 320, 390, 768, dan 1440 px, dari foto publik serta kiriman privat sampai pemberitahuan, WhatsApp, dan penutupan.
+
 ### 17 Desember 2026 — Dua riwayat dan retensi 7 hari
 
 - Menghapus halaman dan tautan Cara kerja. Klaim saya menampilkan pengajuan aktif dengan tahap Diajukan, Sedang diperiksa, atau Menunggu penyerahan. Laporan saya menampilkan laporan yang masih berjalan.

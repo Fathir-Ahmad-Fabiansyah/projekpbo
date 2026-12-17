@@ -10,6 +10,7 @@ import {
   useCollection,
 } from "../ui.jsx";
 import { ClaimCard } from "./Workflow.jsx";
+import { LossResponseHistory } from "./LossResponses.jsx";
 
 const claimOutcomes = {
   SELESAI: "Diterima",
@@ -100,6 +101,7 @@ export function UserHistoryPage({ reports = false }) {
           )
         }
       </LoadState>
+      {reports && <LossResponseHistory />}
     </section>
   );
 }

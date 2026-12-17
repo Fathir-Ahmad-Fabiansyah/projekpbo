@@ -30,16 +30,22 @@ public class LaporanService {
     public LaporanResponse buat(BuatLaporanRequest request, Long penggunaId, org.springframework.web.multipart.MultipartFile foto) {
         Pengguna pelapor = penggunaRepository.findByIdAndAktifTrue(penggunaId)
                 .orElseThrow(AkunTidakAktifException::new);
+        boolean kehilangan = request.jenis() == JenisLaporan.KEHILANGAN;
+        String ciri = kehilangan ? "Laporan kehilangan memakai deskripsi publik" : request.ciriPrivat();
+        if (ciri == null || ciri.isBlank()) throw new IllegalArgumentException("Ciri barang wajib diisi");
         Barang barang = switch (request.kategori()) {
-            case ELEKTRONIK -> new BarangElektronik(request.namaBarang(), request.deskripsiPublik(), request.ciriPrivat());
-            case KARTU_IDENTITAS -> new KartuIdentitas(request.namaBarang(), request.deskripsiPublik(), request.ciriPrivat());
+            case ELEKTRONIK -> new BarangElektronik(request.namaBarang(), request.deskripsiPublik(), ciri);
+            case KARTU_IDENTITAS -> new KartuIdentitas(request.namaBarang(), request.deskripsiPublik(), ciri);
             case UMUM, TAS_DOMPET, KUNCI, PAKAIAN_AKSESORI, BUKU_ALAT_TULIS, BOTOL_MINUM ->
-                    new BarangUmum(request.namaBarang(), request.deskripsiPublik(), request.ciriPrivat(), request.kategori());
+                    new BarangUmum(request.namaBarang(), request.deskripsiPublik(), ciri, request.kategori());
         };
         Laporan laporan = new Laporan(pelapor, request.jenis(), barang, request.kampus(), request.area(),
                 request.detailLokasi(), request.waktuKejadian());
-        if (request.jenis() == JenisLaporan.KEHILANGAN) {
+        if (kehilangan) {
             laporan.tetapkanKontakKehilangan(new KontakPemilik(request.nomorWhatsapp(), request.instagram()));
+            if (request.detailBarangPublik() != null) {
+                laporan.tetapkanDetailBarangPublik(request.detailBarangPublik());
+            }
         }
         if (foto != null) laporan.ubahFoto(pengolahFoto.proses(foto));
         return LaporanResponse.dari(repository.saveAndFlush(laporan));
@@ -61,7 +67,7 @@ public class LaporanService {
     }
 
     public DaftarLaporanResponse cari(JenisLaporan jenis, KategoriBarang kategori, String kataKunci,
-                                     String kampus, String area, int page, int size) {
+                                     String kampus, String area, boolean terbuka, int page, int size) {
         Class<? extends Barang> tipeBarang = switch (kategori) {
             case null -> null;
             case ELEKTRONIK -> BarangElektronik.class;
@@ -71,7 +77,7 @@ public class LaporanService {
         };
         KategoriBarang kategoriRinci = kategori != null && kategori.isRincianBarangUmum() ? kategori : null;
         Page<Laporan> hasil = repository.cari(jenis, tipeBarang, kategoriRinci, kategori == null,
-                kataKunci.trim(), kampus.trim(), area.trim(),
+                kataKunci.trim(), kampus.trim(), area.trim(), terbuka,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id")));
         return new DaftarLaporanResponse(hasil.map(LaporanResponse::dari).getContent(),
                 page, size, hasil.getTotalElements());

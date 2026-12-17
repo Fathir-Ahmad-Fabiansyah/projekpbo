@@ -17,11 +17,14 @@ public class PenemuService {
     private final LaporanRepository laporanRepository;
     private final KlaimRepository klaimRepository;
     private final AksesAkunService akses;
+    private final TanggapanKehilanganRepository tanggapan;
 
-    public PenemuService(LaporanRepository laporanRepository, KlaimRepository klaimRepository, AksesAkunService akses) {
+    public PenemuService(LaporanRepository laporanRepository, KlaimRepository klaimRepository, AksesAkunService akses,
+                        TanggapanKehilanganRepository tanggapan) {
         this.laporanRepository = laporanRepository;
         this.klaimRepository = klaimRepository;
         this.akses = akses;
+        this.tanggapan = tanggapan;
     }
 
     public LaporanResponse laporan(Long aktorId, Long id) {
@@ -62,6 +65,8 @@ public class PenemuService {
             for (Klaim klaim : klaimRepository.findByLaporanTemuanIdAndStatusInOrderByIdAsc(id, BELUM_DIPUTUSKAN)) {
                 klaim.tutupKarenaLaporanDihapus(pemilik);
             }
+        } else {
+            tanggapan.tutupTertunda(id);
         }
     }
 
@@ -74,6 +79,7 @@ public class PenemuService {
             throw new KonflikProsesException("Laporan masih terkait klaim aktif, selesaikan atau tarik klaim tersebut dahulu");
         }
         laporan.selesaikanKehilangan();
+        tanggapan.tutupTertunda(id);
         return LaporanResponse.dari(laporan);
     }
 

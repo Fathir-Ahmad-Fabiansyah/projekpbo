@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api/index.js";
 import { PhotoPicker, ReportPhoto } from "../ReportPhoto.jsx";
+import { IncomingLossResponses } from "./LossResponses.jsx";
 import {
   useLoad,
   useAuth,
@@ -70,7 +71,7 @@ function ManagePhoto({ report, onChange }) {
         <button disabled={!photo || busy} onClick={() => save()}>
           {busy ? "Menyimpan…" : "Simpan foto"}
         </button>
-        {report.fotoUrl && (
+        {report.fotoUrl && !report.fotoWajib && (
           <button
             className="secondary"
             disabled={busy}
@@ -169,10 +170,15 @@ function ManageReport({ report, version, onChange }) {
         </p>
       )}
       <Notice error={error} />
-      {found && (
-        <ManagePhoto
-          key={report.fotoUrl || "empty"}
-          report={report}
+      <ManagePhoto
+        key={report.fotoUrl || "empty"}
+        report={report}
+        onChange={onChange}
+      />
+      {!found && (
+        <IncomingLossResponses
+          reportId={report.id}
+          version={version}
           onChange={onChange}
         />
       )}
