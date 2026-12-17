@@ -30,11 +30,11 @@ public class LaporanService {
 
     @Transactional
     public LaporanResponse publikasi(BuatLaporanRequest request, Long penggunaId, MultipartFile foto) {
-        if (foto == null || foto.isEmpty()) throw input("Foto barang wajib diisi");
         Pengguna pelapor = penggunaRepository.findByIdAndAktifTrue(penggunaId)
                 .orElseThrow(AkunTidakAktifException::new);
         boolean temuan = request.jenis() == JenisLaporan.PENEMUAN;
-        String ciri = temuan ? request.ciriPrivat() : "Lihat detail barang publik";
+        if (temuan && (foto == null || foto.isEmpty())) throw input("Foto barang wajib diisi");
+        String ciri = temuan ? request.ciriPrivat() : "Laporan kehilangan memakai deskripsi publik";
         if (ciri == null || ciri.isBlank()) throw input("Ciri barang wajib diisi");
         Barang barang = switch (request.kategori()) {
             case ELEKTRONIK -> new BarangElektronik(request.namaBarang(), request.deskripsiPublik(), ciri);
@@ -46,12 +46,14 @@ public class LaporanService {
                 request.detailLokasi(), request.waktuKejadian());
         if (!temuan) {
             laporan.tetapkanKontakKehilangan(new KontakPemilik(request.nomorWhatsapp(), request.instagram()));
-            laporan.tetapkanDetailBarangPublik(request.detailBarangPublik());
+            if (request.detailBarangPublik() != null) {
+                laporan.tetapkanDetailBarangPublik(request.detailBarangPublik());
+            }
         } else {
             barang.simpanCiriTerkunci(enkripsi.kunci(barang.getCiriPrivat()));
         }
-        laporan.ubahFoto(pengolahFoto.proses(foto));
-        laporan.wajibkanFoto();
+        if (foto != null) laporan.ubahFoto(pengolahFoto.proses(foto));
+        if (temuan) laporan.wajibkanFoto();
         return LaporanResponse.dari(repository.saveAndFlush(laporan));
     }
 

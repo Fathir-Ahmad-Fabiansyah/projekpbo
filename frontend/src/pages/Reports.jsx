@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api/index.js";
 import { GoogleSignIn } from "../GoogleSignIn.jsx";
 import { PhotoPicker, ReportPhoto } from "../ReportPhoto.jsx";
+import { ResponseForm } from "./LossResponses.jsx";
 import {
   useAuth,
   useLoad,
@@ -301,9 +302,16 @@ export function ReportsPage({ board = "" }) {
               : "Cari laporan temuan dan kehilangan dari warga kampus"}
         </PageTitle>
         {board ? (
-          <a className="button" href={`#/laporan/baru?jenis=${board}`}>
-            {board === "PENEMUAN" ? "Laporkan temuan" : "Laporkan kehilangan"}
-          </a>
+          <div className="board-actions">
+            <a className="button" href={`#/laporan/baru?jenis=${board}`}>
+              {board === "PENEMUAN" ? "Laporkan temuan" : "Laporkan kehilangan"}
+            </a>
+            {board === "KEHILANGAN" && (
+              <a className="text-link" href="#/laporan/baru?jenis=PENEMUAN">
+                Tidak ada yang cocok? Buat laporan temuan
+              </a>
+            )}
+          </div>
         ) : (
           <div className="protocol-note">
             <Icon name="shield" />
@@ -446,7 +454,7 @@ export function ReportsPage({ board = "" }) {
 }
 
 export function ReportCard({ item }) {
-  return (
+  const card = (
     <a
       className="report-card"
       href={`#/laporan/${item.id}`}
@@ -475,10 +483,20 @@ export function ReportCard({ item }) {
       </div>
     </a>
   );
+  if (item.jenis !== "KEHILANGAN" || item.status !== "AKTIF") return card;
+  return (
+    <div className="report-card-with-action">
+      {card}
+      <a className="button secondary" href={`#/laporan/${item.id}?tanggapi=1`}>
+        Saya menemukan barang ini
+      </a>
+    </div>
+  );
 }
 
 function FormSection({
   number,
+  total = 4,
   title,
   text,
   children,
@@ -494,7 +512,9 @@ function FormSection({
           <h2>{title}</h2>
           <p>{text}</p>
         </div>
-        <small>LANGKAH {number} DARI 4</small>
+        <small>
+          LANGKAH {number} DARI {total}
+        </small>
       </header>
       <div className="form-section-body">{children}</div>
     </section>
@@ -509,13 +529,16 @@ export function NewReportPage() {
   const [kind, setKind] = useState(
     preset === "KEHILANGAN" ? "KEHILANGAN" : "PENEMUAN",
   );
+  const lost = kind === "KEHILANGAN";
+  const total = lost ? 3 : 4;
+  const photoRequired = kind === "PENEMUAN";
   const [category, setCategory] = useState("ELEKTRONIK");
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   async function submit(event) {
     event.preventDefault();
-    if (!photo) {
+    if (photoRequired && !photo) {
       setError(new Error("Pilih foto barang sebelum menerbitkan laporan"));
       return;
     }
@@ -527,7 +550,7 @@ export function NewReportPage() {
       "laporan",
       new Blob([JSON.stringify(fields)], { type: "application/json" }),
     );
-    body.append("foto", photo);
+    if (photo) body.append("foto", photo);
     try {
       const data = await api.request("/api/laporan", {
         method: "POST",
@@ -596,6 +619,7 @@ export function NewReportPage() {
         </fieldset>
         <FormSection
           number="1"
+          total={total}
           title="Kategori & Identitas Utama"
           text="Pilih kategori yang paling sesuai dengan barang."
         >
@@ -630,6 +654,7 @@ export function NewReportPage() {
         </FormSection>
         <FormSection
           number="2"
+          total={total}
           title="Lokasi, Waktu & Deskripsi Publik"
           text="Bagian ini tampil di katalog. Hindari ciri rahasia dan data identitas."
         >
@@ -670,64 +695,50 @@ export function NewReportPage() {
             </Field>
           </div>
           <Field
-            label="Deskripsi publik"
-            help="Jelaskan warna, bentuk, dan kondisi umum. Jangan tulis nomor identitas atau ciri tersembunyi."
+            label={lost ? "Deskripsi barang (publik)" : "Deskripsi publik"}
+            help={
+              lost
+                ? "Tulis merek, warna, ukuran, dan tanda khusus yang membantu orang mengenali barangmu. Isi nomor kontak di bagian berikutnya"
+                : "Jelaskan warna, bentuk, dan kondisi umum. Jangan tulis nomor identitas atau ciri tersembunyi."
+            }
           >
             <textarea
               name="deskripsiPublik"
               required
               maxLength="2000"
               rows="4"
-              placeholder="Ceritakan kondisi dan lokasi kejadian tanpa membuka ciri rahasia…"
+              placeholder={
+                lost
+                  ? "Contoh: botol minum hitam 750 ml dengan stiker putih di tutup"
+                  : "Ceritakan kondisi dan lokasi kejadian tanpa membuka ciri rahasia…"
+              }
             />
           </Field>
           <PhotoPicker
             value={photo}
             onChange={setPhoto}
             disabled={busy}
-            required
+            required={photoRequired}
           />
         </FormSection>
-        <FormSection
-          number="3"
-          title={
-            kind === "PENEMUAN"
-              ? "Ciri barang yang dikunci"
-              : "Detail barang yang hilang"
-          }
-          text={
-            kind === "PENEMUAN"
-              ? "Ciri ini berguna untuk membandingkan jawaban pengaju"
-              : "Detail ini tampil di laporan agar penemu bisa mengenali barangmu"
-          }
-          privateSection={kind === "PENEMUAN"}
-        >
-          {kind === "PENEMUAN" && (
-            <p className="privacy-note">
-              <Icon name="shield" />
-              Ciri dikunci dan hanya bisa dibuka oleh kamu atau petugas
-              berwenang
-            </p>
-          )}
-          <Field
-            label={kind === "PENEMUAN" ? "Ciri privat" : "Detail barang publik"}
-            help={
-              kind === "PENEMUAN"
-                ? "Misalnya tanda di bagian dalam, isi barang, atau sebagian nomor seri"
-                : "Misalnya merek, warna, atau tanda yang terlihat. Isi kontak pada bagian berikutnya"
-            }
+        {!lost && (
+          <FormSection
+            number="3"
+            title="Ciri barang untuk pemeriksaan"
+            text="Ciri ini berguna untuk membandingkan jawaban pengaju"
+            privateSection
           >
-            <textarea
-              key={kind}
-              name={kind === "PENEMUAN" ? "ciriPrivat" : "detailBarangPublik"}
-              required
-              maxLength="2000"
-              rows="5"
-            />
-          </Field>
-        </FormSection>
+            <Field
+              label="Ciri privat"
+              help="Misalnya tanda di bagian dalam, isi barang, atau sebagian nomor seri"
+            >
+              <textarea name="ciriPrivat" required maxLength="2000" rows="5" />
+            </Field>
+          </FormSection>
+        )}
         <FormSection
-          number="4"
+          number={total}
+          total={total}
           title={
             kind === "PENEMUAN" ? "Periksa Klaim Pemilik" : "Kontak Pribadi"
           }
@@ -754,8 +765,9 @@ export function NewReportPage() {
           {kind === "KEHILANGAN" && <ContactFields />}
           <label className="check-label">
             <input type="checkbox" required />
-            Saya memastikan informasi laporan benar dan deskripsi publik tidak
-            membuka ciri rahasia.
+            {lost
+              ? "Saya memastikan informasi laporan benar"
+              : "Saya memastikan informasi laporan benar dan deskripsi publik tidak membuka ciri rahasia."}
           </label>
           <div className="form-actions">
             <a className="text-link" href="#/laporan">
@@ -771,7 +783,7 @@ export function NewReportPage() {
   );
 }
 
-export function ReportDetailPage({ id }) {
+export function ReportDetailPage({ id, respond = false }) {
   const state = useLoad(`/api/laporan/${id}`);
   return (
     <div className="report-detail">
@@ -779,14 +791,14 @@ export function ReportDetailPage({ id }) {
         <Icon name="back" /> Kembali ke daftar barang
       </a>
       <LoadState state={state}>
-        {(item) => <ReportDetail item={item} />}
+        {(item) => <ReportDetail item={item} respond={respond} />}
       </LoadState>
     </div>
   );
 }
 
-function ReportDetail({ item }) {
-  const { user } = useAuth();
+function ReportDetail({ item, respond }) {
+  const { user, loading } = useAuth();
   const own = useCollection(user ? "/api/akun/laporan" : null);
   const isOwner = own.data?.some((report) => report.id === item.id);
   const [shared, setShared] = useState("");
@@ -797,6 +809,13 @@ function ReportDetail({ item }) {
     .filter((report) => report.id !== item.id)
     .slice(0, 3);
   const found = item.jenis === "PENEMUAN";
+  const canRespond = !found && item.status === "AKTIF" && !isOwner;
+  const responsePath = `/laporan/${item.id}?tanggapi=1`;
+  const form = useRef(null);
+  useEffect(() => {
+    if (respond && !loading && !own.loading && form.current)
+      form.current.focus();
+  }, [respond, loading, own.loading]);
   async function share() {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -838,13 +857,11 @@ function ReportDetail({ item }) {
             </dl>
             <section className="detail-description">
               <h2>Tentang barang</h2>
-              <p className="preserve-text">{item.deskripsiPublik}</p>
-              {item.detailBarangPublik && (
-                <div className="public-item-details">
-                  <h2>Detail barang</h2>
-                  <p className="preserve-text">{item.detailBarangPublik}</p>
-                </div>
-              )}
+              <p className="preserve-text">
+                {[item.deskripsiPublik, item.detailBarangPublik]
+                  .filter(Boolean)
+                  .join("\n\n")}
+              </p>
             </section>
           </div>
         </div>
@@ -852,14 +869,14 @@ function ReportDetail({ item }) {
           <div className="detail-actions">
             {isOwner ? (
               <a className="button" href={`#/laporan/${item.id}/kelola`}>
-                Kelola laporan
+                {found ? "Kelola laporan" : "Kelola tanggapan"}
               </a>
             ) : found && item.status === "TERSEDIA" ? (
               <a className="button" href={`#/laporan/${item.id}/klaim`}>
                 Ini barang saya
               </a>
-            ) : !found && item.status === "AKTIF" ? (
-              <a className="button" href={`#/laporan/${item.id}/tanggapi`}>
+            ) : canRespond && !respond ? (
+              <a className="button" href={`#${responsePath}`}>
                 Saya menemukan barang ini
               </a>
             ) : null}
@@ -869,6 +886,28 @@ function ReportDetail({ item }) {
           </div>
           <Notice success={shared} />
         </footer>
+        {respond && canRespond && !loading && !own.loading && (
+          <section
+            className="loss-response-panel"
+            ref={form}
+            tabIndex={-1}
+            aria-labelledby="response-heading"
+          >
+            {user ? (
+              <ResponseForm report={item} />
+            ) : (
+              <>
+                <h2 id="response-heading">Saya menemukan barang ini</h2>
+                <a
+                  className="button"
+                  href={`#/masuk?next=${encodeURIComponent(responsePath)}`}
+                >
+                  Masuk untuk kirim foto
+                </a>
+              </>
+            )}
+          </section>
+        )}
       </article>
       {otherReports.length > 0 && (
         <section className="related-section">

@@ -118,7 +118,7 @@ test("pilihan foto menolak format dan ukuran keliru serta dibersihkan saat beral
   await expect(page.getByAltText("Pratinjau foto barang")).toHaveCount(0);
   await input.setInputFiles(itemPhoto);
   await page.getByRole("radio", { name: /Saya Kehilangan Barang/ }).check();
-  await expect(input).toBeVisible();
+  await expect(page.getByLabel("Foto barang (opsional)")).toBeVisible();
   await expect(page.getByAltText("Pratinjau foto barang")).toHaveCount(0);
   await page.getByRole("radio", { name: /Saya Menemukan Barang/ }).check();
   await expect(page.getByAltText("Pratinjau foto barang")).toHaveCount(0);

@@ -8,6 +8,7 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -44,14 +45,20 @@ public class TanggapanKehilanganService {
         Pengguna aktor = akses.aktif(aktorId);
         laporan.findById(id).filter(l -> !l.isDihapus())
                 .orElseThrow(() -> new LaporanTidakDitemukanException(id)).pastikanPelapor(aktor);
-        return HalamanResponse.dari(tanggapan.findByLaporanId(id, halaman(page, size))
+        return HalamanResponse.dari(tanggapan.findByLaporanIdAndStatusIn(id,
+                List.of(StatusTanggapan.DIAJUKAN, StatusTanggapan.DISETUJUI), halaman(page, size))
                 .map(t -> TanggapanKehilanganResponse.dari(t, aktor)));
     }
 
-    public HalamanResponse<TanggapanKehilanganResponse> keluar(Long aktorId, int page, int size) {
+    public HalamanResponse<TanggapanKehilanganResponse> keluar(Long aktorId, boolean riwayat, int page, int size) {
         Pengguna aktor = akses.aktif(aktorId);
-        return HalamanResponse.dari(tanggapan.findByPengirimIdAndLaporanDihapusAtIsNull(aktorId, halaman(page, size))
+        return HalamanResponse.dari(tanggapan.cariKiriman(aktorId, riwayat, halaman(page, size))
                 .map(t -> TanggapanKehilanganResponse.dari(t, aktor)));
+    }
+
+    public long notifikasi(Long aktorId) {
+        akses.aktif(aktorId);
+        return tanggapan.countByPengirimIdAndStatusAndLaporanDitutupAtIsNull(aktorId, StatusTanggapan.DISETUJUI);
     }
 
     @Transactional
@@ -73,7 +80,7 @@ public class TanggapanKehilanganService {
 
     public byte[] foto(Long id, Long aktorId) {
         TanggapanKehilangan data = cari(id);
-        data.pastikanPeserta(akses.aktif(aktorId));
+        data.getLaporan().pastikanPelapor(akses.aktif(aktorId));
         return data.getFoto().getData();
     }
 

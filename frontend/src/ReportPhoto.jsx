@@ -40,7 +40,7 @@ export function PhotoPicker({
         label={required ? "Foto barang (wajib)" : "Foto barang (opsional)"}
         help={
           privatePhoto
-            ? "JPEG atau PNG maksimal 2 MiB. Foto hanya dilihat oleh kamu dan pelapor"
+            ? "JPEG atau PNG maksimal 2 MiB. Setelah dikirim, foto hanya bisa dilihat pelapor"
             : "JPEG atau PNG maksimal 2 MiB. Foto tampil publik. Tutupi nomor identitas, nomor seri, dan ciri rahasia"
         }
       >

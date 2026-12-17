@@ -29,6 +29,15 @@ public class PembersihanRiwayat {
                 "SELECT pg_try_advisory_xact_lock(1842770021)", Boolean.class))) return;
 
         var batas = Map.of("batas", LocalDateTime.now(WIB).minusDays(7), "jumlah", BATAS_BATCH);
+        List<Long> fotoTanggapanKedaluwarsa = jdbc.queryForList("""
+                WITH kedaluwarsa AS (
+                    SELECT id FROM tanggapan_kehilangan
+                    WHERE status IN ('DITOLAK', 'DIBATALKAN') AND diputuskan_at <= :batas
+                    ORDER BY id LIMIT :jumlah FOR UPDATE SKIP LOCKED
+                )
+                DELETE FROM tanggapan_kehilangan WHERE id IN (SELECT id FROM kedaluwarsa) RETURNING foto_id
+                """, batas, Long.class);
+        hapusFotoTanpaReferensi(fotoTanggapanKedaluwarsa);
         List<Long> klaim = jdbc.queryForList("""
                 SELECT k.id FROM klaim k LEFT JOIN penyerahan p ON p.klaim_id = k.id
                 WHERE (k.status IN ('DITOLAK', 'DIBATALKAN') AND COALESCE(k.diperiksa_at, k.updated_at) <= :batas)
@@ -71,6 +80,10 @@ public class PembersihanRiwayat {
         jdbc.update("DELETE FROM laporan WHERE id IN (:laporan)", data);
         jdbc.update("DELETE FROM barang WHERE id IN (:barang)",
                 Map.of("barang", laporan.stream().map(LaporanKedaluwarsa::barang).toList()));
+        hapusFotoTanpaReferensi(foto);
+    }
+
+    private void hapusFotoTanpaReferensi(List<Long> foto) {
         if (!foto.isEmpty()) {
             jdbc.update("""
                     DELETE FROM foto_laporan f WHERE f.id IN (:foto)

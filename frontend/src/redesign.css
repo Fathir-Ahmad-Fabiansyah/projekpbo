@@ -839,31 +839,7 @@ textarea {
   border-color: var(--olive);
   background: var(--sand);
 }
-.loss-response-form {
-  max-width: 720px;
-  margin: 0 auto;
-}
-.loss-response-form h1 {
-  font-size: clamp(24px, 4vw, 34px);
-}
-.loss-response-form .photo-picker,
-.loss-responses {
-  margin-top: 24px;
-}
-.loss-response-card .report-photo {
-  max-height: 280px;
-  margin-top: 12px;
-  object-fit: contain;
-}
-.loss-response-card a,
-.loss-response-card .preserve-text {
-  overflow-wrap: anywhere;
-}
-.public-item-details {
-  border-top: 1px solid var(--line);
-  margin-top: 16px;
-  padding-top: 16px;
-}
+
 .privacy-strip {
   background: var(--sand);
   border-radius: 5px;
@@ -1364,4 +1340,55 @@ textarea {
 }
 .photo-management > .report-photo {
   max-height: 280px;
+}
+
+.board-actions,
+.report-card-with-action,
+.loss-responses {
+  display: grid;
+  gap: 0.75rem;
+}
+.board-actions {
+  justify-items: start;
+}
+.report-card-with-action {
+  min-width: 0;
+}
+.report-card-with-action > .button {
+  min-height: 44px;
+}
+.loss-response-panel {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border-top: 1px solid var(--line, #d9d8d0);
+  scroll-margin-top: 1rem;
+}
+.loss-response-form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.loss-response-form > :where(.photo-picker, .field) {
+  width: 100%;
+}
+.loss-responses {
+  margin-top: 1.5rem;
+}
+.loss-response-card .report-photo {
+  max-height: 360px;
+  object-fit: contain;
+}
+.loss-response-card a,
+.loss-response-card .preserve-text {
+  overflow-wrap: anywhere;
+}
+.nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4em;
+  margin-left: 0.35em;
+  padding: 0.1em 0.25em;
+  border-radius: 0.5em;
+  background: #4b543d;
+  color: white;
+  font-size: 0.78em;
 }

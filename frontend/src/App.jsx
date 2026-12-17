@@ -4,6 +4,7 @@ import {
   AuthProvider,
   useAuth,
   useRoute,
+  useLoad,
   Notice,
   Icon,
   RequireUser,
@@ -22,13 +23,18 @@ import { UserHistoryPage } from "./pages/History.jsx";
 import { ActivityPage, MyReportsPage, StaffPage } from "./pages/Dashboard.jsx";
 import { HomePage } from "./pages/Home.jsx";
 import { ManageReportPage } from "./pages/ManageReport.jsx";
-import { RespondToLoss, SentResponses } from "./pages/LossResponses.jsx";
+import { SentResponses } from "./pages/LossResponses.jsx";
 
 function Shell() {
   const fullRoute = useRoute();
   const route = fullRoute.split("?")[0];
   const { user, setUser, loading, flash, setFlash, error, setError } =
     useAuth();
+  const notification = useLoad(
+    user ? "/api/tanggapan-kehilangan/notifikasi" : null,
+    fullRoute,
+  );
+  const acceptedCount = notification.data?.diterima ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef(null);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -127,20 +133,23 @@ function Shell() {
         <ManageReportPage key={route} id={route.split("/")[2]} />
       </RequireUser>
     );
-  else if (/^\/laporan\/\d+\/tanggapi$/.test(route))
-    page = (
-      <RequireUser>
-        <RespondToLoss key={route} id={route.split("/")[2]} />
-      </RequireUser>
-    );
   else if (route === "/tanggapan-saya")
     page = (
       <RequireUser>
         <SentResponses />
       </RequireUser>
     );
-  else if (/^\/laporan\/\d+$/.test(route))
-    page = <ReportDetailPage key={route} id={route.split("/")[2]} />;
+  else if (/^\/laporan\/\d+(?:\/tanggapi)?$/.test(route))
+    page = (
+      <ReportDetailPage
+        key={route.split("/")[2]}
+        id={route.split("/")[2]}
+        respond={
+          route.endsWith("/tanggapi") ||
+          new URLSearchParams(fullRoute.split("?")[1]).get("tanggapi") === "1"
+        }
+      />
+    );
   else if (["/klaim-saya", "/aktivitas"].includes(route))
     page = (
       <RequireUser>
@@ -236,6 +245,15 @@ function Shell() {
                   }
                 >
                   {label}
+                  {path === "/tanggapan-saya" && acceptedCount > 0 && (
+                    <span
+                      className="nav-count"
+                      aria-label={`${acceptedCount} tanggapan diterima`}
+                      title="Tanggapan diterima"
+                    >
+                      {acceptedCount}
+                    </span>
+                  )}
                 </a>
               ))}
             </nav>

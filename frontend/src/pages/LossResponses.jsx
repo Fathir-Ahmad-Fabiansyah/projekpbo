@@ -12,27 +12,7 @@ import {
   useAuth,
 } from "../ui.jsx";
 
-export function RespondToLoss({ id }) {
-  const state = useLoad(`/api/laporan/${id}`);
-  return (
-    <>
-      <a className="back-link" href={`#/laporan/${id}`}>
-        Kembali ke laporan
-      </a>
-      <LoadState state={state}>
-        {(report) =>
-          report.jenis === "KEHILANGAN" && report.status === "AKTIF" ? (
-            <ResponseForm report={report} />
-          ) : (
-            <h1>Laporan sudah tidak menerima tanggapan</h1>
-          )
-        }
-      </LoadState>
-    </>
-  );
-}
-
-function ResponseForm({ report }) {
+export function ResponseForm({ report }) {
   const { setFlash } = useAuth();
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -62,12 +42,11 @@ function ResponseForm({ report }) {
   }
   return (
     <form
-      className="panel loss-response-form"
+      className="loss-response-form"
       aria-label="Kirim tanggapan barang"
       onSubmit={send}
     >
-      <h1>Saya menemukan barang ini</h1>
-      <p>{report.namaBarang}</p>
+      <h2 id="response-heading">Saya menemukan barang ini</h2>
       <p className="muted">
         Kontak pelapor terlihat di Tanggapan saya setelah dia menerima
         tanggapanmu
@@ -109,22 +88,42 @@ export function SentResponses() {
   return <LossResponses />;
 }
 
-function LossResponses({ reportId, version = 0, onChange }) {
+export function LossResponseHistory() {
+  return <LossResponses history />;
+}
+
+function LossResponses({ reportId, version = 0, onChange, history = false }) {
   const [page, setPage] = useState(0);
   const path = reportId
     ? `/api/tanggapan-kehilangan/laporan/${reportId}`
     : "/api/tanggapan-kehilangan";
-  const state = useLoad(`${path}?page=${page}&size=10`, version);
-  const Heading = reportId ? "h2" : "h1";
+  const state = useLoad(
+    `${path}?page=${page}&size=10${history ? "&riwayat=true" : ""}`,
+    version,
+  );
+  const Heading = reportId || history ? "h2" : "h1";
   return (
     <section className="loss-responses">
-      <Heading>{reportId ? "Tanggapan dari penemu" : "Tanggapan saya"}</Heading>
+      <Heading>
+        {reportId
+          ? "Tanggapan dari penemu"
+          : history
+            ? "Riwayat tanggapan penemuan"
+            : "Tanggapan saya"}
+      </Heading>
+      {!reportId && !history && (
+        <a className="text-link" href="#/riwayat/laporan">
+          Lihat riwayat tanggapan
+        </a>
+      )}
       <LoadState
         state={state}
         emptyTitle={
           reportId
             ? "Belum ada tanggapan"
-            : "Belum ada tanggapan yang kamu kirim"
+            : history
+              ? "Belum ada riwayat tanggapan"
+              : "Belum ada tanggapan aktif"
         }
       >
         {(data) => (
@@ -135,6 +134,7 @@ function LossResponses({ reportId, version = 0, onChange }) {
                   key={entry.id}
                   entry={entry}
                   onChange={onChange}
+                  history={history}
                 />
               ))}
             </div>
@@ -146,7 +146,7 @@ function LossResponses({ reportId, version = 0, onChange }) {
   );
 }
 
-function ResponseCard({ entry, onChange }) {
+function ResponseCard({ entry, onChange, history }) {
   const [decision, setDecision] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -174,7 +174,10 @@ function ResponseCard({ entry, onChange }) {
         <h3>{onChange ? entry.pengirim : entry.namaBarang}</h3>
         <Badge status={entry.status} />
       </div>
-      <ReportPhoto item={entry} />
+      {onChange && <ReportPhoto item={entry} />}
+      {!onChange && !history && entry.status === "DISETUJUI" && (
+        <Notice success="Tanggapanmu diterima. Hubungi pelapor untuk mengembalikan barang" />
+      )}
       <p className="preserve-text">{entry.deskripsi}</p>
       {whatsapp && (
         <p>
@@ -204,7 +207,7 @@ function ResponseCard({ entry, onChange }) {
           setelah barang kembali
         </p>
       )}
-      {!onChange && (
+      {!onChange && !history && (
         <a className="text-link" href={`#/laporan/${entry.laporanId}`}>
           Lihat laporan kehilangan
         </a>

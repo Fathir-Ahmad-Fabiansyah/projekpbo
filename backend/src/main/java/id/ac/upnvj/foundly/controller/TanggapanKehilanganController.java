@@ -34,8 +34,17 @@ public class TanggapanKehilanganController {
     @GetMapping
     public ResponseEntity<HalamanResponse<TanggapanKehilanganResponse>> keluar(
             @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size,
+            @RequestParam(defaultValue = "false") boolean riwayat,
             @AuthenticationPrincipal FoundlyUserPrincipal principal) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.keluar(principal.id(), page, size));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.keluar(principal.id(), riwayat, page, size));
+    }
+
+    public record Notifikasi(long diterima) { }
+
+    @GetMapping("/notifikasi")
+    public ResponseEntity<Notifikasi> notifikasi(@AuthenticationPrincipal FoundlyUserPrincipal principal) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(new Notifikasi(service.notifikasi(principal.id())));
     }
 
     public record Keputusan(@NotNull Boolean disetujui) { }

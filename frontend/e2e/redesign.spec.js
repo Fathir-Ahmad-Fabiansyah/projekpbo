@@ -337,8 +337,8 @@ for (const { name, destination, heading } of [
   },
   {
     name: "Aku menemukan barang",
-    destination: "/laporan/baru?jenis=PENEMUAN",
-    heading: "Buat Laporan Barang Kampus",
+    destination: "/kehilangan",
+    heading: "Barang hilang di kampus",
   },
 ]) {
   test(`aksi "${name}" membuka login langsung dan melanjutkan ke tujuan`, async ({

@@ -27,7 +27,7 @@ class MigrasiUpgradeTests extends DatabaseIntegrationTest {
         Flyway latest = Flyway.configure().locations("classpath:db/postgresql", "classpath:db/fitur-klaim")
                 .dataSource(db.url(), db.username(), db.password()).load();
         latest.migrate(); latest.validate();
-        assertThat(latest.info().current().getVersion().toString()).isEqualTo("9");
+        assertThat(latest.info().current().getVersion().toString()).isEqualTo("10");
         try (Connection connection = DriverManager.getConnection(db.url(), db.username(), db.password());
              Statement sql = connection.createStatement()) {
             try (ResultSet rows = sql.executeQuery("SELECT diakhiri_at FROM klaim WHERE false")) {

@@ -93,18 +93,16 @@ test("pelapor kehilangan bisa menerima foto penemu lalu menutup laporan", async 
     await lost.getByLabel("Detail lokasi", { exact: true }).fill("Ruang baca");
     await lost.getByLabel("Waktu kejadian (WIB)").fill("2026-11-01T10:00");
     await lost
-      .getByLabel("Deskripsi publik", { exact: true })
-      .fill("Kunci loker");
-    await lost
-      .getByLabel("Detail barang publik", { exact: true })
+      .getByLabel("Deskripsi barang (publik)", { exact: true })
       .fill(details);
+    await expect(lost.getByLabel("Ciri privat", { exact: true })).toHaveCount(
+      0,
+    );
     await lost.getByLabel("Nomor WhatsApp").fill(number);
     await lost.getByLabel("Instagram").fill(instagram);
     await lost.getByRole("checkbox").check();
     const publish = lost.getByRole("button", { name: "Terbitkan laporan" });
-    await publish.click();
-    await expect(lost.getByRole("alert")).toContainText(/foto/i);
-    await lost.getByLabel("Foto barang (wajib)").setInputFiles(itemPhoto);
+    await lost.getByLabel("Foto barang (opsional)").setInputFiles(itemPhoto);
     await publish.click();
     await expect(lost).toHaveURL(/#\/laporan\/\d+$/);
     const path = new URL(lost.url()).hash;
@@ -124,12 +122,19 @@ test("pelapor kehilangan bisa menerima foto penemu lalu menutup laporan", async 
     expect(
       await found.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(390);
-    await found.getByRole("heading", { name, exact: true }).click();
-    await expect(found.getByText(details, { exact: true })).toBeVisible();
-    await expect(found.getByText(number, { exact: true })).toHaveCount(0);
     await found
+      .locator(".report-card-with-action")
+      .filter({ hasText: name })
       .getByRole("link", { name: "Saya menemukan barang ini" })
       .click();
+    await expect(found).toHaveURL(/#\/laporan\/\d+\?tanggapi=1$/);
+    await expect(found.getByText(details, { exact: true })).toBeVisible();
+    await expect(found.getByText(number, { exact: true })).toHaveCount(0);
+    await expect(
+      found
+        .locator(".detail-card")
+        .getByRole("form", { name: "Kirim tanggapan barang" }),
+    ).toBeVisible();
     await found
       .getByLabel("Deskripsi barang yang kamu temukan")
       .fill(responseDetails);
@@ -153,7 +158,7 @@ test("pelapor kehilangan bisa menerima foto penemu lalu menutup laporan", async 
     await expect(contact).toHaveCount(0);
 
     await lost
-      .getByRole("link", { name: "Kelola laporan", exact: true })
+      .getByRole("link", { name: "Kelola tanggapan", exact: true })
       .click();
     await expect(
       lost.getByText(responseDetails, { exact: true }),
@@ -166,6 +171,11 @@ test("pelapor kehilangan bisa menerima foto penemu lalu menutup laporan", async 
     await lost.getByRole("button", { name: "Konfirmasi terima" }).click();
     await expect(lost.getByText("Disetujui", { exact: true })).toBeVisible();
     await found.reload();
+    await expect(
+      found.getByText(
+        "Tanggapanmu diterima. Hubungi pelapor untuk mengembalikan barang",
+      ),
+    ).toBeVisible();
     await expect(contact).toHaveAttribute(
       "href",
       `https://wa.me/62${number.slice(1)}`,

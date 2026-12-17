@@ -23,7 +23,7 @@ public class LaporanController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<LaporanResponse> publikasi(@Valid @RequestPart("laporan") BuatLaporanRequest request,
-            @RequestPart("foto") MultipartFile foto, @AuthenticationPrincipal FoundlyUserPrincipal principal) {
+            @RequestPart(value = "foto", required = false) MultipartFile foto, @AuthenticationPrincipal FoundlyUserPrincipal principal) {
         LaporanResponse response = service.publikasi(request, principal.id(), foto);
         return ResponseEntity.created(URI.create("/api/laporan/" + response.id())).body(response);
     }

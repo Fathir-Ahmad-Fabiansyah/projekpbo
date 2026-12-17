@@ -2,7 +2,6 @@ package id.ac.upnvj.foundly.model;
 
 import id.ac.upnvj.foundly.exception.KonflikProsesException;
 import jakarta.persistence.*;
-import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
@@ -26,6 +25,7 @@ public class TanggapanKehilangan {
     private StatusTanggapan status;
     @Column(nullable = false)
     private LocalDateTime dibuatAt;
+    private LocalDateTime diputuskanAt;
 
     protected TanggapanKehilangan() { }
 
@@ -49,16 +49,12 @@ public class TanggapanKehilangan {
         laporan.pastikanMenerimaTanggapan();
         if (status != StatusTanggapan.DIAJUKAN) throw new KonflikProsesException("Tanggapan sudah ditutup");
         status = terima ? StatusTanggapan.DISETUJUI : StatusTanggapan.DITOLAK;
-    }
-
-    public void pastikanPeserta(Pengguna aktor) {
-        if (!laporan.getPelapor().samaDengan(aktor) && !pengirim.samaDengan(aktor)) {
-            throw new AccessDeniedException("Tanggapan hanya dapat dibuka peserta");
-        }
+        diputuskanAt = LocalDateTime.now(ZoneId.of("Asia/Jakarta"));
     }
 
     public KontakPemilik kontakUntuk(Pengguna aktor) {
         return !laporan.isDihapus() && status == StatusTanggapan.DISETUJUI
+                && laporan.getStatus() == StatusLaporan.AKTIF
                 && pengirim.samaDengan(aktor) ? laporan.getKontak() : null;
     }
 
@@ -69,4 +65,5 @@ public class TanggapanKehilangan {
     public String getDeskripsi() { return deskripsi; }
     public StatusTanggapan getStatus() { return status; }
     public LocalDateTime getDibuatAt() { return dibuatAt; }
+    public LocalDateTime getDiputuskanAt() { return diputuskanAt; }
 }

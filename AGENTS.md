@@ -119,6 +119,13 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 17 Desember 2026 — Kirim foto langsung ke laporan kehilangan
+
+- Beranda penemu membuka daftar Barang hilang. Tombol pada kartu membuka form foto wajib dan deskripsi di laporan yang sama. Laporan kehilangan baru punya satu deskripsi publik dan foto publik opsional. Ciri lama yang disimpan privat tetap privat.
+- Pelapor membuka Kelola tanggapan untuk melihat identitas, foto privat, dan penjelasan penemu. Hanya penemu yang diterima memperoleh kontak pribadi selama laporan masih aktif. Tanggapan saya menampilkan pemberitahuan diterima dan menu menampilkan jumlah tanggapan diterima yang masih aktif. Tanggapan ditolak atau dibatalkan pindah ke Riwayat laporan.
+- V9 menyiapkan tabel tanggapan. V10 mencatat waktu keputusan agar tanggapan ditolak atau dibatalkan beserta foto kedaluwarsa setelah 7 hari. Jika keputusan lama tidak memiliki tanggal, masa simpan dihitung sejak migrasi.
+- Penerapan di branch pengembangan tetap menggunakan pengaturan enkripsi ciri laporan temuan. Format, 8 tes klien API, dan build Vite lulus. Java 21 dan PostgreSQL lulus 122 tes. Rilis kehilangan di main 172ca30 lulus CI dan sudah diterapkan di Vercel serta Railway. Uji akun fiktif lokal lulus. Daftar laporan publik produksi tidak menyertakan field kontak dan endpoint notifikasi meminta login.
+
 ### 17 Desember 2026 — Dua riwayat dan retensi 7 hari
 
 - Menghapus halaman dan tautan Cara kerja. Klaim saya menampilkan pengajuan aktif dengan tahap Diajukan, Sedang diperiksa, atau Menunggu penyerahan. Laporan saya menampilkan laporan yang masih berjalan.
@@ -126,6 +133,7 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 - Pengguna mengonfirmasi penghapusan permanen untuk data lama dan baru. Batas 7 hari dihitung sejak keputusan penolakan atau pembatalan, serah terima barang, atau penutupan laporan. PostgreSQL membersihkan batch setiap 10 menit dan mempertahankan laporan yang masih dirujuk klaim. Waktu penutupan lama diisi dari penyerahan, waktu arsip, atau perubahan terakhir berdasarkan data yang tersedia.
 - Uji migrasi laporan lama lulus. Sepuluh skenario browser dengan backend asli lulus pada putaran awal.
 - Verifikasi lokal mencakup 122 tes Java/PostgreSQL, 8 tes klien API, 13 skenario browser dengan fixture, format dan build React. Tes PostgreSQL memakai data fiktif dan membuktikan penghapusan klaim, bukti, foto, barang dan penyerahan kedaluwarsa serta mempertahankan klaim aktif dan yang baru ditolak.
+- Skenario browser kehilangan yang sempat gagal karena memori lokal lulus saat diulang sendiri. Commit `7f27053` sukses di Vercel dan Railway. API publik UP, API riwayat anonim 401, dan dua riwayat lulus cek ponsel di domain produksi dengan API fiktif. Tidak menghitung atau mengubah riwayat akun secara langsung di produksi. Layanan uji lokal dihentikan.
 
 ### 17 Desember 2026 — Akhiri klaim yang ditolak
 
