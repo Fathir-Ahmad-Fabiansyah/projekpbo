@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +33,7 @@ public class Klaim {
     @Column(nullable = false, updatable = false)
     private LocalDateTime diajukanAt;
     private LocalDateTime diperiksaAt;
+    private LocalDateTime diakhiriAt;
     @Column(nullable = false)
     private LocalDateTime updatedAt;
     @Version
@@ -132,6 +134,15 @@ public class Klaim {
         this.status = StatusKlaim.DIBATALKAN;
     }
 
+    public void akhiriOlehPengaju(Pengguna aktor) {
+        aktor.pastikanAktif();
+        if (!pengaju.samaDengan(aktor)) {
+            throw new AccessDeniedException("Hanya pengaju yang dapat mengakhiri klaim ini.");
+        }
+        pastikanStatus(StatusKlaim.DITOLAK);
+        if (diakhiriAt == null) diakhiriAt = sekarang().truncatedTo(ChronoUnit.MICROS);
+    }
+
     public void selesaikan(Pengguna pencatat) {
         pastikanDapatDiserahkan(pencatat);
         status = StatusKlaim.SELESAI;
@@ -214,6 +225,7 @@ public class Klaim {
     public String getAlasanKeputusan() { return alasanKeputusan; }
     public LocalDateTime getDiajukanAt() { return diajukanAt; }
     public LocalDateTime getDiperiksaAt() { return diperiksaAt; }
+    public LocalDateTime getDiakhiriAt() { return diakhiriAt; }
     public List<BuktiKlaim> getBukti() { return List.copyOf(bukti); }
     public KontakPemilik getKontak() { return kontak; }
 }

@@ -102,6 +102,14 @@ public class KlaimService {
     }
 
     @Transactional
+    public KlaimResponse akhiri(Long aktorId, Long klaimId) {
+        Pengguna pengaju = akses.aktif(aktorId);
+        Klaim klaim = kunciKlaim(klaimId);
+        klaim.akhiriOlehPengaju(pengaju);
+        return KlaimResponse.dari(klaim);
+    }
+
+    @Transactional
     public PenyerahanResponse serahkan(Long aktorId, Long klaimId, String catatan) {
         Pengguna petugas = akses.petugas(aktorId);
         Klaim klaim = kunciKlaim(klaimId);

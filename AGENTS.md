@@ -119,10 +119,17 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 17 Desember 2026 — Akhiri klaim yang ditolak
+
+- Pengaju bisa menekan Akhiri klaim pada klaim berstatus DITOLAK lalu mengonfirmasi. Klaim pindah ke tab Diarsipkan dan menyimpan waktu pengarsipan. Status, pemeriksa, alasan, bukti dan laporan terkait dipertahankan.
+- API memeriksa akun aktif, pemilik klaim, status DITOLAK dan CSRF. Pengulangan mempertahankan waktu pertama. Migrasi repeatable tersendiri menambah kolom nullable setelah skema yang sudah ada, sehingga produksi V8 dan branch dua alur V9 dapat memakainya tanpa mengubah urutan migrasi lama.
+- Verifikasi lulus 121 tes Java/PostgreSQL, 8 tes klien API, 13 skenario browser dengan fixture, format dan build React. Skenario dengan backend lokal juga lulus: penemu menolak, pengaju mengarsipkan, alasan tetap terbaca setelah reload, dan penemu melanjutkan klaim lain sampai penyerahan.
+
 ### 17 Desember 2026 — Perjelas form klaim barang
 
 - Form klaim membuka bagian ciri barang lebih dahulu dan memberi contoh bukti. Pilihan menautkan laporan kehilangan tampil di bawah bukti hanya jika akun mempunyai laporan kehilangan aktif. Pengguna tetap dapat mengirim klaim jika pilihan dilewati atau daftar laporan gagal dimuat.
 - Build Vite, format, delapan tes klien API, dan dua belas skenario Chrome lulus di versi produksi dan branch dua alur. Form diuji pada layar 390 px dengan akun dan respons API fiktif untuk kasus tanpa laporan aktif, dengan satu pilihan aktif, dan saat daftar gagal dimuat.
+- Commit produksi `4f3b1c7` sukses di Vercel dan Railway. Bundle publik cocok dengan build lokal dan ketiga skenario klaim diulang di domain produksi dengan seluruh API diintersep di browser. Tidak ada klaim produksi yang dibuat. Server Vite lokal dihentikan.
 
 ### 17 Desember 2026 — Temuan selesai otomatis disembunyikan
 

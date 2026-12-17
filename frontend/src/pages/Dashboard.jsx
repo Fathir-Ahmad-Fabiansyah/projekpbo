@@ -196,7 +196,7 @@ const statusCopy = {
   ],
   DITOLAK: [
     "Pemeriksaan klaim telah selesai.",
-    "Baca alasan keputusan pemeriksa klaim Anda dapat melanjutkan pencarian laporan lain.",
+    "Catatan penolakan tersimpan di klaim Anda.",
   ],
   DIBATALKAN: [
     "Pengajuan klaim dibatalkan.",
@@ -272,8 +272,17 @@ export function ActivityPage() {
   const [page, setPage] = useState(0);
   const state = useCollection("/api/klaim", version);
   const filtered =
-    state.data?.filter((claim) => !status || claim.status === status) || [];
-  const current = pageOf(filtered, page, 4);
+    state.data?.filter((claim) =>
+      status === "arsip"
+        ? Boolean(claim.diakhiriAt)
+        : !claim.diakhiriAt && (!status || claim.status === status),
+    ) || [];
+  const pageSize = 4;
+  const visiblePage = Math.min(
+    page,
+    Math.max(0, Math.ceil(filtered.length / pageSize) - 1),
+  );
+  const current = pageOf(filtered, visiblePage, pageSize);
   return (
     <>
       <PageTitle
@@ -287,11 +296,12 @@ export function ActivityPage() {
         <FilterTabs
           label="Status klaim saya"
           values={[
-            ["", "Semua klaim"],
+            ["", "Daftar klaim"],
             ["DIAJUKAN", "Diajukan"],
             ["DALAM_PEMERIKSAAN", "Diperiksa"],
             ["DISETUJUI", "Disetujui"],
             ["SELESAI", "Selesai"],
+            ["arsip", "Diarsipkan"],
           ]}
           selected={status}
           onSelect={(value) => {

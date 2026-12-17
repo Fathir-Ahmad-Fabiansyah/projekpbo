@@ -174,6 +174,40 @@ class PenemuWorkflowTests extends DatabaseIntegrationTest {
         assertNoContact(penemu.http().get("/api/penyerahan"));
     }
 
+    @Test void pengajuDapatMengakhiriKlaimDitolakTanpaMengubahKeputusan() throws Exception {
+        Account penemu = account(), pengaju = account(), lain = account();
+        long temuan = report(penemu, "PENEMUAN");
+        long klaim = claim(pengaju, temuan);
+        String detail = "/api/klaim/" + klaim;
+        String akhiri = detail + "/akhiri";
+        assertThat(pengaju.http().post(akhiri, null).statusCode()).isEqualTo(409);
+        var penolakan = decide(penemu, klaim, false);
+        assertThat(penolakan.statusCode()).isEqualTo(200);
+        var sebelumArsip = json(pengaju.http().get(detail));
+        assertThat(new TestSession(port).post(akhiri, null).statusCode()).isEqualTo(401);
+        assertThat(lain.http().post(akhiri, null).statusCode()).isEqualTo(403);
+        assertThat(penemu.http().post(akhiri, null).statusCode()).isEqualTo(403);
+        assertThat(pengaju.http().send("POST", akhiri, null, false).statusCode()).isEqualTo(403);
+
+        var result = pengaju.http().post(akhiri, null);
+        assertThat(result.statusCode()).as(result.body()).isEqualTo(200);
+        var archived = json(result);
+        assertThat(archived.get("diakhiriAt").isTextual()).isTrue();
+        String waktu = archived.get("diakhiriAt").asText();
+        assertThat(waktu).isNotBlank();
+        assertThat(archived.get("status").asText()).isEqualTo("DITOLAK");
+        assertThat(archived.get("alasanKeputusan").asText()).isEqualTo("Warna jahitan berbeda");
+        assertThat(archived.get("bukti").get(0).asText()).isEqualTo(BUKTI);
+        assertThat(archived.get("diperiksaAt")).isEqualTo(sebelumArsip.get("diperiksaAt"));
+        assertThat(json(pengaju.http().get("/api/klaim")).get("data").get(0).get("diakhiriAt").asText()).isEqualTo(waktu);
+        assertThat(json(pengaju.http().post(akhiri, null)).get("diakhiriAt").asText()).isEqualTo(waktu);
+        assertThat(status("laporan", temuan)).isEqualTo("TERSEDIA");
+
+        long klaimBaru = claim(pengaju, temuan);
+        assertThat(decide(penemu, klaimBaru, true).statusCode()).isEqualTo(200);
+        assertThat(pengaju.http().post("/api/klaim/" + klaimBaru + "/akhiri", null).statusCode()).isEqualTo(409);
+    }
+
     @Test void hapusLaporanHanyaPemilikDenganCsrfDanRiwayatTidakDihapus() throws Exception {
         Account penemu = account(), pemilik = account(), lain = account();
         long found = report(penemu, "PENEMUAN"), id = claim(pemilik, found);

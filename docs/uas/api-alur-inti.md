@@ -42,6 +42,7 @@ Semua perubahan data membutuhkan session dan `X-CSRF-TOKEN`, kecuali registrasi/
 | POST `/api/petugas/klaim/{id}/periksa` | Petugas | Mengambil pemeriksaan DIAJUKAN → DALAM_PEMERIKSAAN |
 | POST `/api/petugas/klaim/{id}/keputusan` | Pemeriksa klaim | Menyetujui/menolak; penolakan wajib alasan |
 | POST `/api/klaim/{id}/batal` | Pengaju sebelum keputusan; penemu terkait/petugas setelah disetujui | Pembatalan dengan alasan |
+| POST `/api/klaim/{id}/akhiri` | Pengaju + CSRF | Arsipkan klaim berstatus DITOLAK dengan mencatat `diakhiriAt`. Status dan alasan penolakan tetap tersedia. Permintaan ulang mempertahankan waktu pertama |
 | POST `/api/petugas/klaim/{id}/serahkan` | Petugas | Mencatat penyerahan dan seluruh penutupan terkait secara atomik |
 | GET `/api/penyerahan` | Login | Riwayat milik pengaju/penemu, atau seluruh riwayat untuk petugas |
 
