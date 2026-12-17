@@ -59,13 +59,13 @@ public class LaporanService {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, pesan);
     }
     public LaporanResponse detail(Long id) {
-        return LaporanResponse.dari(repository.findById(id).filter(laporan -> !laporan.isDihapus())
+        return LaporanResponse.dari(repository.laporanPublik(id)
                 .orElseThrow(() -> new LaporanTidakDitemukanException(id)));
     }
     public HalamanResponse<LaporanResponse> milikSaya(Long penggunaId, int page, int size) {
         penggunaRepository.findByIdAndAktifTrue(penggunaId).orElseThrow(AkunTidakAktifException::new);
         return HalamanResponse.dari(repository.findByPelaporIdAndDihapusAtIsNull(penggunaId,
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))).map(LaporanResponse::dari));
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))).map(LaporanResponse::untukPelapor));
     }
     public DaftarLaporanResponse cari(JenisLaporan jenis, KategoriBarang kategori, String kataKunci,
                                      String kampus, String area, boolean terbuka, int page, int size) {

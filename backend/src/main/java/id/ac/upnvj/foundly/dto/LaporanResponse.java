@@ -9,12 +9,18 @@ public record LaporanResponse(Long id, JenisLaporan jenis, StatusLaporan status,
         String kampus, String area, String detailLokasi, LocalDateTime waktuKejadian,
         String panduanBuktiKlaim, String fotoUrl, String detailBarangPublik, boolean fotoWajib) {
     public static LaporanResponse dari(Laporan laporan) {
+        return dari(laporan, "/api/laporan/");
+    }
+    public static LaporanResponse untukPelapor(Laporan laporan) {
+        return dari(laporan, laporan.isTemuanSelesai() ? "/api/penemu/laporan/" : "/api/laporan/");
+    }
+    private static LaporanResponse dari(Laporan laporan, String jalurFoto) {
         Barang barang = laporan.getBarang();
         return new LaporanResponse(laporan.getId(), laporan.getJenis(), laporan.getStatus(),
                 barang.getKategori(), barang.getNama(), barang.getDeskripsiPublik(),
                 laporan.getKampus(), laporan.getArea(), laporan.getDetailLokasi(),
                 laporan.getWaktuKejadian(), barang.getPanduanBuktiKlaim(),
-                laporan.getFoto() == null ? null : "/api/laporan/" + laporan.getId() + "/foto?v=" + laporan.getFoto().getId(),
+                laporan.getFoto() == null ? null : jalurFoto + laporan.getId() + "/foto?v=" + laporan.getFoto().getId(),
                 laporan.getDetailBarangPublik(), laporan.isFotoWajib());
     }
 }

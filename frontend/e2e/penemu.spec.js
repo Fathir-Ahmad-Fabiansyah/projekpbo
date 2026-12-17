@@ -307,6 +307,14 @@ test("penemu menerima atau menolak ciri privat lalu mencatat pengembalian dari h
     await expect(
       finder.page.getByText("Barang sudah dikembalikan — laporan selesai"),
     ).toBeVisible();
+    await expect(
+      finder.page.getByRole("link", { name: "Lihat laporan publik" }),
+    ).toHaveCount(0);
+    expect((await request(owner.page, `/api/laporan/${id}`)).status).toBe(404);
+    const returnedPhoto = finder.page.getByAltText(`Foto ${name}`);
+    await expect
+      .poll(() => returnedPhoto.evaluate((img) => img.naturalWidth))
+      .toBe(80);
     await finder.page.reload();
     await expect(
       finder.page.getByText("Barang sudah dikembalikan — laporan selesai"),

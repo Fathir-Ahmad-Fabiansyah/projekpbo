@@ -214,4 +214,7 @@ public class Laporan {
     public String getLokasiPenitipan() { return lokasiPenitipan; }
     public KontakPemilik getKontak() { return kontak; }
     public boolean isDihapus() { return dihapusAt != null; }
+    public boolean isTemuanSelesai() {
+        return jenis == JenisLaporan.PENEMUAN && status == StatusLaporan.SELESAI;
+    }
 }

@@ -67,9 +67,13 @@ export function ClaimCard({ claim, staff = false, onChange }) {
         <div>
           <span className="category-label">KLAIM #{claim.id}</span>
           <h3>
-            <a href={`#/laporan/${claim.temuan.id}`}>
-              {claim.temuan.namaBarang}
-            </a>
+            {claim.temuan.status === "SELESAI" ? (
+              claim.temuan.namaBarang
+            ) : (
+              <a href={`#/laporan/${claim.temuan.id}`}>
+                {claim.temuan.namaBarang}
+              </a>
+            )}
           </h3>
         </div>
         <Badge status={claim.status} />
@@ -283,7 +287,11 @@ export function DepositCard({ data, onChange }) {
         <div>
           <span className="category-label">LAPORAN #{report.id}</span>
           <h3>
-            <a href={`#/laporan/${report.id}`}>{report.namaBarang}</a>
+            {report.status === "SELESAI" ? (
+              report.namaBarang
+            ) : (
+              <a href={`#/laporan/${report.id}`}>{report.namaBarang}</a>
+            )}
           </h3>
         </div>
         <Badge status={report.status} />
@@ -355,11 +363,7 @@ export function HistoryPage() {
                     <span className="category-label">
                       PENYERAHAN #{item.id} · KLAIM #{item.klaimId}
                     </span>
-                    <h3>
-                      <a href={`#/laporan/${item.laporanTemuanId}`}>
-                        {item.namaBarang}
-                      </a>
-                    </h3>
+                    <h3>{item.namaBarang}</h3>
                     <p>
                       Diserahkan kepada <strong>{item.penerima.nama}</strong>
                     </p>

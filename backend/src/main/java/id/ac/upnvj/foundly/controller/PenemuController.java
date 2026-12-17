@@ -28,6 +28,10 @@ public class PenemuController {
         this.fotoService = fotoService;
     }
 
+    @GetMapping(value = "/laporan/{id}/foto", produces = MediaType.IMAGE_JPEG_VALUE)
+    public ResponseEntity<byte[]> foto(@AuthenticationPrincipal FoundlyUserPrincipal aktor, @PathVariable @Positive Long id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(fotoService.bacaMilikPelapor(id, aktor.id()));
+    }
     @PutMapping(value = "/laporan/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public LaporanResponse foto(@AuthenticationPrincipal FoundlyUserPrincipal aktor, @PathVariable @Positive Long id,
             @RequestPart("foto") org.springframework.web.multipart.MultipartFile foto) {

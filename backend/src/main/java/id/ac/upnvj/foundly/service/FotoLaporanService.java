@@ -2,6 +2,7 @@ package id.ac.upnvj.foundly.service;
 
 import id.ac.upnvj.foundly.dto.LaporanResponse;
 import id.ac.upnvj.foundly.exception.LaporanTidakDitemukanException;
+import id.ac.upnvj.foundly.model.FotoLaporan;
 import id.ac.upnvj.foundly.model.Laporan;
 import id.ac.upnvj.foundly.repository.LaporanRepository;
 import org.springframework.http.HttpStatus;
@@ -20,8 +21,19 @@ public class FotoLaporanService {
         this.repository = repository; this.akses = akses; this.pengolah = pengolah;
     }
     public byte[] baca(Long id) {
-        return repository.fotoPublik(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Foto belum tersedia atau laporan sudah dihapus."));
+        return repository.fotoPublik(id).orElseThrow(this::fotoTidakTersedia);
+    }
+    public byte[] bacaMilikPelapor(Long id, Long aktorId) {
+        var aktor = akses.aktif(aktorId);
+        Laporan laporan = repository.findById(id).filter(l -> !l.isDihapus())
+                .orElseThrow(() -> new LaporanTidakDitemukanException(id));
+        laporan.pastikanPelapor(aktor);
+        FotoLaporan foto = laporan.getFoto();
+        if (foto == null) throw fotoTidakTersedia();
+        return foto.getData();
+    }
+    private ResponseStatusException fotoTidakTersedia() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Foto tidak tersedia.");
     }
     @Transactional
     public LaporanResponse ubah(Long id, Long aktorId, MultipartFile file) {
@@ -31,6 +43,6 @@ public class FotoLaporanService {
         laporan.pastikanPelapor(aktor);
         laporan.ubahFoto(file == null ? null : pengolah.proses(file));
         repository.saveAndFlush(laporan);
-        return LaporanResponse.dari(laporan);
+        return LaporanResponse.untukPelapor(laporan);
     }
 }
