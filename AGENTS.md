@@ -119,10 +119,11 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
-### 18 Desember 2026 — Persiapan push demo Java biasa dan laporan UAS
+### 18 Desember 2026 — Push demo Java biasa dan laporan UAS
 
 - Pengguna meminta langsung push ke `Fathir-Ahmad-Fabiansyah/projekpbo`. Memastikan remote `origin` sesuai dan fetch `main` menunjukkan HEAD lokal/remote sama di `3f867ca` (ahead/behind 0/0).
-- Menyiapkan pengiriman `docs/uas/java-biasa/FoundlyJava21.java`, salinan laporan Markdown/JSON, dua diagram PNG/SVG, prompt lanjutan dan catatan aktif ini. Eksekusi ulang demo dengan JDK 21.0.13.1 exit 0; seluruh pemeriksaan main lolos dan `git diff --check` lulus. Hasil push dicatat setelah tersedia.
+- Mengirim `docs/uas/java-biasa/FoundlyJava21.java`, salinan laporan Markdown/JSON, dua diagram PNG/SVG, prompt lanjutan dan catatan aktif ini. Eksekusi ulang demo dengan JDK 21.0.13.1 exit 0; seluruh pemeriksaan main lolos dan `git diff --check` lulus.
+- Commit `6eb49d1` berhasil dipush ke `origin/main`. Identitas commit menggunakan identitas pemilik dari commit repository yang sudah ada melalui opsi per perintah; tidak mengubah konfigurasi Git global atau author riwayat lama. Prompt lanjutan diperbarui agar tidak lagi menyebut demo belum dipush. Catatan penutup dikirim sebagai commit dokumentasi berikutnya; tidak mengubah aplikasi/deployment atau isi Google Docs pada pekerjaan push ini.
 
 ### 18 Desember 2026 — Jawaban UAS nomor 1–4 langsung di Google Docs
 
