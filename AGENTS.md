@@ -119,6 +119,25 @@ Pengguna menilai rancangan sudah cukup bagus dan meminta mulai fondasi Spring Bo
 
 ## Riwayat perubahan
 
+### 18 Desember 2026 — Persiapan push demo Java biasa dan laporan UAS
+
+- Pengguna meminta langsung push ke `Fathir-Ahmad-Fabiansyah/projekpbo`. Memastikan remote `origin` sesuai dan fetch `main` menunjukkan HEAD lokal/remote sama di `3f867ca` (ahead/behind 0/0).
+- Menyiapkan pengiriman `docs/uas/java-biasa/FoundlyJava21.java`, salinan laporan Markdown/JSON, dua diagram PNG/SVG, prompt lanjutan dan catatan aktif ini. Eksekusi ulang demo dengan JDK 21.0.13.1 exit 0; seluruh pemeriksaan main lolos dan `git diff --check` lulus. Hasil push dicatat setelah tersedia.
+
+### 18 Desember 2026 — Jawaban UAS nomor 1–4 langsung di Google Docs
+
+- Pengguna meminta seluruh jawaban nomor 1–4 dari PDF soal dosen berdasarkan implementasi di IDE, dengan lokasi file/cuplikannya, diagram class, dan adaptasi Java biasa; tanpa cover, pembuatan slide, atau video. PDF asli di Downloads dibaca langsung. Dokumen tujuan yang semula kosong ditulis di tempat melalui skill Google Docs: https://docs.google.com/document/d/17uCIskeqdz6TFlkSUhLCGCxC2pYAm8I1TCaSYuvDYOA/edit, tab `t.0`.
+- Isi mencakup 10 class domain beserta state/perilaku/tanggung jawab, association/composition/kardinalitas, SRP/LSP/DIP, empat pilar OOP, interface produksi, exception/try-catch-finally, collection/generics, form React dan event menuju Java, struktur source, cara menjalankan dan batas bukti verifikasi. Lokasi source dan tautan permanen memakai commit `3f867ca`. Persetujuan GUI web dibedakan dari permintaan desktop di naskah soal; tidak membuat bukti izin tertulis. Tidak mengklaim implementasi OCP sempurna atau seluruh alur produksi bebas error.
+- Pengguna memberikan tiga nama/NIM dan meminta kontribusi tidak ditulis apa pun. Identitas dimasukkan sesuai pesan pengguna, tanpa kolom/placeholder kontribusi atau pembagian tugas rekaan. Narasi/tabel biasa Times New Roman 12 pt, justified dan spasi 1,5; heading 12 pt bold. Ada 22 tabel kode native berwarna sintaks dengan latar gelap/Consolas 9 pt, enam tabel data dengan header berulang/baris tidak terpecah, serta dua gambar class diagram. Hasil akhir diekspor menjadi 16 halaman A4; seluruh halaman ditinjau lewat pratinjau, kemudian heading final diperiksa ulang. Pembacaan native membuktikan isi 28 tabel sesuai rencana, dua inline image terpasang dan font tabel/kode benar.
+- Menambahkan `docs/uas/java-biasa/FoundlyJava21.java`: adaptasi belajar tanpa Spring/JPA/database/GUI, terpisah dari source aplikasi. Interface penyimpanan memori hanya untuk demo, tidak diklaim dipakai produksi. Eksekusi OpenJDK 21.0.13.1 exit 0 membuktikan perbedaan panduan melalui polymorphism, penolakan bukti kosong, perlindungan collection, aktor salah, status persetujuan/penyerahan, serta penolakan penyerahan kedua. Java/API/database/env dan deployment aplikasi tidak diubah.
+- Salinan isi Markdown/JSON dan sumber/gambar diagram disimpan di `docs/uas/laporan-google-docs/`. Prompt serah lanjut mandiri ada di `docs/uas/LANJUTKAN-LAPORAN-FOUNDLY.md`; sisa kuota mingguan tidak tersedia melalui alat sesi ini. Skrip sementara/PDF review ada di `.local/laporan-uas/` yang ignored. Tidak mengulang suite backend/database untuk pekerjaan dokumentasi/demo terpisah ini; angka tes lama dalam laporan jelas diberi status historis. `git diff --check` lulus. Perubahan lokal belum di-commit/push dan tidak ada pengumpulan LeADS. Berikutnya review pengguna terhadap isi laporan; kontribusi tetap tidak diisi tanpa instruksi baru.
+
+### 18 Desember 2026 — Pull kode terbaru ke workspace lokal
+
+- Atas permintaan pengguna, branch `main` ditarik dari `origin/main` dengan `git pull --ff-only origin main`, dari `f90b281` ke `3f867ca` (`feat: allow photo uploads up to 10 MB across all forms`). Workspace bersih sebelum pull; pembaruan selesai fast-forward tanpa konflik.
+- Verifikasi Git menunjukkan HEAD sama dengan `origin/main` (ahead/behind 0/0). Tidak menjalankan aplikasi, migrasi database, build atau tes pada pekerjaan sinkronisasi ini. Catatan ini menjadi satu perubahan dokumentasi lokal setelah pull; tidak melakukan commit/push. Pengujian runtime dapat dilakukan saat pengguna meminta menjalankan aplikasi.
+- Pemeriksaan lanjutan atas pertanyaan pengguna: build Vite lokal lulus. `https://foundlyupnvj.site/` mengarah ke domain www dan memberi HTTP 200; isi JS `index-G_qnxXoB.js` serta CSS `index-OM9P8A5O.css` live identik byte demi byte dengan hasil build commit lokal `3f867ca`. GitHub melaporkan deployment Vercel foundlyupnvj dan Railway foundly-api untuk commit tersebut sukses; health API live HTTP 200/UP. Pemeriksaan hanya baca tanpa login/mutasi data cloud; tidak menjalankan ulang tes alur bisnis atau migrasi lokal.
+
 ### 18 Desember 2026 — Batas unggah semua foto menjadi 10 MB
 
 - Pengguna meminta batas 5 atau 10 MB untuk seluruh input foto; dipilih 10 MB per foto (10 × 1024 × 1024 byte). Form laporan kehilangan/temuan, penggantian foto, tanggapan kehilangan, dan foto bukti klaim memakai batas frontend/backend yang sama. Multipart menyediakan ruang 11 MB untuk foto beserta isian formulir.
